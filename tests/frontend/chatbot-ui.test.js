@@ -26,8 +26,8 @@ test('initial state is closed, empty, and honestly unavailable', () => {
     expect(chatbot.status.value).toBe('unavailable');
     expect(chatbot.statusMessage.value).toBe(UNAVAILABLE_MESSAGE);
     expect(chatbot.canSend.value).toBe(false);
-    expect(UNAVAILABLE_MESSAGE).toContain('Layanan chatbot belum tersedia');
-    expect(UNAVAILABLE_MESSAGE).toContain('Panduan layanan');
+    expect(UNAVAILABLE_MESSAGE).toBe('Chatbot belum tersedia.');
+    expect(UNAVAILABLE_MESSAGE).not.toContain('Panduan layanan');
 });
 
 test('compact, fullscreen, close, and reopen retain shared draft and messages', () => {
@@ -249,7 +249,7 @@ test('chatbot rendering is Vue-escaped, uses verified guidance, and has no produ
     expect(combined).toContain('Panduan layanan');
     expect(combined).toContain('Pesan untuk Asisten SIPTA');
     expect(combined).toContain('Kirim');
-    expect(UNAVAILABLE_MESSAGE).toContain('Layanan chatbot belum tersedia');
+    expect(UNAVAILABLE_MESSAGE).toBe('Chatbot belum tersedia.');
 });
 
 test('composer keyboard implementation preserves IME, Shift+Enter, repeated key, and disabled-send guards', () => {
@@ -294,4 +294,50 @@ test('fullscreen presentation uses native modal dialog, shared content, dvh, saf
     expect(source).toContain("emit('close')");
     expect(source).toContain('document.body.style.overflow');
     expect(source).toContain('appScrollContainer');
+});
+
+test('Stage A.2 refines header, concise status, compact topics, conversational composer, and conditional reset', () => {
+    const panel = readFileSync(
+        'resources/js/Components/Chatbot/ChatPanel.vue',
+        'utf8',
+    );
+    const composer = readFileSync(
+        'resources/js/Components/Chatbot/ChatComposer.vue',
+        'utf8',
+    );
+    const welcome = readFileSync(
+        'resources/js/Components/Chatbot/ChatWelcome.vue',
+        'utf8',
+    );
+
+    expect(panel).toContain('min-h-[68px]');
+    expect(panel.match(/<header[\s\S]*?<\/header>/)?.[0]).not.toContain(
+        'flex-wrap',
+    );
+    expect(panel).toContain('v-if="hasConversationContent"');
+    expect(panel).toContain('aria-label="Layar penuh"');
+    expect(panel).toContain('aria-label="Percakapan baru"');
+    expect(panel).toContain('aria-label="Tutup"');
+    expect(panel).toContain('group-focus-visible:opacity-100');
+    expect(panel).toContain("emit('close')");
+
+    expect(composer).toContain('rows="1"');
+    expect(composer).toContain('maxHeight');
+    expect(composer).toContain('scrollHeight');
+    expect(composer).toContain('max-h-32');
+    expect(composer).toContain('resize-none');
+    expect(composer).toContain('disabled:bg-slate-100');
+    expect(composer).not.toContain('disabled:opacity-50');
+    expect(composer).not.toContain('Enter untuk kirim');
+    expect(composer).not.toContain('Shift+Enter');
+    expect(composer).not.toContain('chatbot-composer-help');
+
+    expect(welcome).toContain(
+        'Tanyakan seputar Tugas Akhir dan layanan akademik.',
+    );
+    expect(welcome).not.toContain('Periksa isi pesan sebelum mengirim');
+    expect(welcome).toContain('min-h-12');
+    expect(welcome).toContain('text-left');
+    expect(welcome).toContain('iconForSuggestion');
+    expect(welcome).toContain("mode === 'fullscreen' ? 'md:grid-cols-2'");
 });

@@ -9,8 +9,7 @@ import {
 
 import type { ChatMessage, ChatMode, ChatStatus } from '@/types/chatbot';
 
-export const UNAVAILABLE_MESSAGE =
-    'Layanan chatbot belum tersedia. Untuk saat ini, gunakan Panduan layanan.';
+export const UNAVAILABLE_MESSAGE = 'Chatbot belum tersedia.';
 
 export function useChatbot() {
     const mode = ref<ChatMode>('closed');
