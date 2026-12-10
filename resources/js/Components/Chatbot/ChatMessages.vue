@@ -1,7 +1,16 @@
-<script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue';
-
+<script lang="ts">
 import type { ChatMessage } from '@/types/chatbot';
+
+// Mode switches recreate this component, so its setup state dies with the
+// instance; keep the reading position at module scope instead.
+let savedTranscript: {
+    messages: readonly ChatMessage[];
+    scrollTop: number;
+} | null = null;
+</script>
+
+<script setup lang="ts">
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 interface Props {
     messages: readonly ChatMessage[];
@@ -11,6 +20,18 @@ const props = defineProps<Props>();
 
 const scrollContainer = ref<HTMLElement | null>(null);
 let isNearBottom = true;
+
+function saveTranscriptPosition() {
+    const element = scrollContainer.value;
+    if (element && props.messages.length > 0) {
+        savedTranscript = {
+            messages: props.messages,
+            scrollTop: element.scrollTop,
+        };
+        return;
+    }
+    savedTranscript = null;
+}
 
 function updateScrollPosition() {
     const element = scrollContainer.value;
@@ -40,8 +61,18 @@ watch(
 );
 
 onMounted(() => {
+    const element = scrollContainer.value;
+    if (
+        element &&
+        savedTranscript &&
+        savedTranscript.messages === props.messages
+    ) {
+        element.scrollTop = savedTranscript.scrollTop;
+    }
     updateScrollPosition();
 });
+
+onBeforeUnmount(saveTranscriptPosition);
 </script>
 
 <template>

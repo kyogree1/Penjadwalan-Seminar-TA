@@ -77,7 +77,7 @@ defineExpose({ focus });
             Pesan untuk Asisten SIPTA
         </label>
         <div
-            class="dark:bg-navy-surface flex items-end gap-1.5 rounded-2xl border border-slate-400 bg-white p-1.5 transition-colors focus-within:border-blue-600 dark:border-slate-400 dark:focus-within:border-blue-400"
+            class="dark:bg-navy-surface flex items-end gap-1.5 rounded-2xl border border-slate-400 bg-white p-1.5 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#1d4ed8] dark:border-slate-400 dark:focus-within:outline-[#93c5fd]"
         >
             <textarea
                 id="chatbot-composer"
@@ -85,7 +85,7 @@ defineExpose({ focus });
                 name="message"
                 :value="modelValue"
                 rows="1"
-                class="max-h-32 min-h-11 min-w-0 flex-1 resize-none border-0 bg-transparent px-3 py-2 text-base leading-relaxed text-slate-900 placeholder:text-slate-600 dark:text-slate-100 dark:placeholder:text-slate-300"
+                class="max-h-32 min-h-11 min-w-0 flex-1 resize-none border-0 bg-transparent px-3 py-2 text-base leading-relaxed text-slate-900 placeholder:text-slate-600 focus-visible:outline-hidden! dark:text-slate-100 dark:placeholder:text-slate-300"
                 placeholder="Tulis pertanyaan Anda"
                 autocomplete="off"
                 aria-describedby="chatbot-status"
