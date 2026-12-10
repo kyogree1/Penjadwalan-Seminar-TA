@@ -5,7 +5,7 @@ import {
     Maximize2,
     MessageCircle,
     Minimize2,
-    RotateCcw,
+    SquarePen,
     X,
 } from 'lucide-vue-next';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
@@ -135,6 +135,8 @@ function unlockScroll() {
 async function enterFullscreen() {
     await nextTick();
 
+    if (props.mode !== 'fullscreen') return;
+
     const element = rootRef.value;
     if (!(element instanceof HTMLDialogElement) || element.open) return;
 
@@ -246,7 +248,7 @@ function onKeydown(event: KeyboardEvent) {
     event.stopPropagation();
 
     if (props.confirmingNewConversation) {
-        emit('cancel-new-conversation');
+        cancelNewConversation();
         return;
     }
 
@@ -273,7 +275,7 @@ function cancelNewConversation() {
 
 function confirmNewConversation() {
     emit('confirm-new-conversation');
-    void nextTick(() => newConversationButton.value?.focus());
+    void nextTick(() => composerRef.value?.focus());
 }
 
 watch(
@@ -313,7 +315,7 @@ watch(
             <div
                 class="mx-auto flex w-full max-w-[800px] items-center justify-between gap-2"
             >
-                <div class="flex min-w-0 items-center gap-2.5">
+                <div class="flex min-w-0 flex-1 items-center gap-2.5">
                     <span
                         class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm"
                         aria-hidden="true"
@@ -322,12 +324,12 @@ watch(
                     </span>
                     <div class="min-w-0">
                         <h2
-                            class="truncate text-[18px] leading-snug font-semibold text-slate-900 dark:text-white"
+                            class="text-[18px] leading-snug font-semibold text-slate-900 dark:text-white"
                         >
                             Asisten SIPTA
                         </h2>
                         <p
-                            class="truncate text-xs leading-relaxed text-slate-600 dark:text-slate-300"
+                            class="text-xs leading-relaxed text-slate-600 dark:text-slate-300"
                         >
                             Bantuan akademik
                         </p>
@@ -377,20 +379,27 @@ watch(
                         ref="newConversationButton"
                         type="button"
                         class="group relative inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-                        :class="!isMobile ? 'w-auto gap-1.5 px-3' : 'w-11'"
+                        :class="
+                            fullscreen && !isMobile
+                                ? 'w-auto gap-1.5 px-3'
+                                : 'w-11'
+                        "
                         aria-label="Percakapan baru"
                         title="Percakapan baru"
                         @click="emit('new-conversation')"
                     >
-                        <RotateCcw
+                        <SquarePen
                             class="h-4 w-4 shrink-0"
                             aria-hidden="true"
                         />
-                        <span v-if="!isMobile" class="text-sm font-semibold">
+                        <span
+                            v-if="fullscreen && !isMobile"
+                            class="text-sm font-semibold"
+                        >
                             Percakapan baru
                         </span>
                         <span
-                            v-if="isMobile"
+                            v-if="!fullscreen || isMobile"
                             aria-hidden="true"
                             class="pointer-events-none absolute top-full right-0 z-30 mt-1 rounded-lg bg-slate-900 px-2 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
                         >

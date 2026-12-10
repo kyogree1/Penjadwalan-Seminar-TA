@@ -319,6 +319,8 @@ test('Stage A.2 refines header, concise status, compact topics, conversational c
     expect(panel).toContain('aria-label="Percakapan baru"');
     expect(panel).toContain('aria-label="Tutup"');
     expect(panel).toContain('group-focus-visible:opacity-100');
+    expect(panel).toContain('SquarePen');
+    expect(panel).toContain('v-if="fullscreen && !isMobile"');
     expect(panel).toContain("emit('close')");
 
     expect(composer).toContain('rows="1"');
@@ -340,4 +342,98 @@ test('Stage A.2 refines header, concise status, compact topics, conversational c
     expect(welcome).toContain('text-left');
     expect(welcome).toContain('iconForSuggestion');
     expect(welcome).toContain("mode === 'fullscreen' ? 'md:grid-cols-2'");
+});
+
+test('Stage B keeps full identity, single composer focus, conditional reset sizing, restoration, and safe async transitions', () => {
+    const panel = readFileSync(
+        'resources/js/Components/Chatbot/ChatPanel.vue',
+        'utf8',
+    );
+    const composer = readFileSync(
+        'resources/js/Components/Chatbot/ChatComposer.vue',
+        'utf8',
+    );
+    const header = panel.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
+
+    expect(header).toContain('Asisten SIPTA');
+    expect(header).toContain('Bantuan akademik');
+    expect(header).not.toContain('truncate');
+    expect(header).toContain('SquarePen');
+    expect(header).not.toContain('RotateCcw');
+
+    const resetButtonStart = panel.indexOf('aria-label="Percakapan baru"');
+    const newConversationStart = panel.lastIndexOf('<button', resetButtonStart);
+    const newConversation = panel.slice(
+        newConversationStart,
+        panel.indexOf('</button>', resetButtonStart),
+    );
+    expect(newConversation).toContain('v-if="hasConversationContent"');
+    expect(newConversation).toMatch(
+        /fullscreen && !isMobile\s*\?\s*'w-auto gap-1\.5 px-3'\s*:\s*'w-11'/,
+    );
+    expect(newConversation).toMatch(
+        /<span\s+v-if="fullscreen && !isMobile"\s+class="text-sm font-semibold"/,
+    );
+    expect(newConversation).toContain('v-if="!fullscreen || isMobile"');
+
+    expect(composer).toContain('focus-within:outline-2');
+    expect(composer).toContain('focus-within:outline-offset-2');
+    expect(composer).toContain('focus-within:outline-[#1d4ed8]');
+    expect(composer).toContain('focus-visible:outline-hidden!');
+    expect(composer).not.toContain('focus-within:border-blue-600');
+    expect(composer).not.toContain('dark:focus-within:border-blue-400');
+
+    expect(panel).toContain("if (props.mode !== 'fullscreen') return;");
+    expect(panel).toContain(
+        "function confirmNewConversation() {\n    emit('confirm-new-conversation');\n    void nextTick(() => composerRef.value?.focus());",
+    );
+    expect(panel).toContain('cancelNewConversation();');
+});
+
+test('Stage B completes message rendering, transcript scroll memory, status seams, identity reset, and panel keyboard guards', () => {
+    const root = readFileSync(
+        'resources/js/Components/AcademicChatbot.vue',
+        'utf8',
+    );
+    const panel = readFileSync(
+        'resources/js/Components/Chatbot/ChatPanel.vue',
+        'utf8',
+    );
+    const messages = readFileSync(
+        'resources/js/Components/Chatbot/ChatMessages.vue',
+        'utf8',
+    );
+
+    expect(messages).toContain("'Anda' : 'Asisten SIPTA'");
+    expect(messages).toContain('[overflow-wrap:anywhere] whitespace-pre-wrap');
+    expect(messages).toContain('max-w-[85%]');
+    expect(messages).toContain('{{ message.text }}');
+    expect(messages).toContain(':key="message.id"');
+
+    expect(messages).toContain('savedTranscript');
+    expect(messages).toContain('savedTranscript.messages === props.messages');
+    expect(messages).toContain('onBeforeUnmount(saveTranscriptPosition)');
+    expect(messages).toContain('remaining < 96');
+
+    expect(panel).toContain(':aria-busy="pending"');
+    expect(panel).toContain('aria-atomic="true"');
+    expect(panel).toContain('role="alert"');
+    expect(panel).toContain(':disabled="!canRetry"');
+    expect(panel).toContain('Coba lagi');
+
+    expect(panel).toContain('event.isComposing || event.keyCode === 229');
+
+    expect(root).toContain('watch(userKey, () => {');
+    expect(root).toContain('reset()');
+    expect(root).toContain('function hasBlockingDialog');
+    expect(root).toContain('restoreFocusToLauncher');
+
+    const chatbot = useChatbot();
+    chatbot.status.value = 'pending';
+    expect(chatbot.statusMessage.value).toBe('Sedang memproses.');
+    chatbot.status.value = 'error';
+    chatbot.errorMessage.value = 'Koneksi gagal.';
+    expect(chatbot.statusMessage.value).toBe('Koneksi gagal.');
+    chatbot.errorMessage.value = '';
+    expect(chatbot.statusMessage.value).toBe('Terjadi kesalahan. Coba lagi.');
 });
