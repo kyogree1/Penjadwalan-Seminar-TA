@@ -69,20 +69,37 @@ const unavailable = computed(() => props.status === 'unavailable');
 const minimizeLabel = computed(() => (props.isMobile ? 'Kembali' : 'Perkecil'));
 
 const panelStyle = computed(() => {
-    if (fullscreen.value) {
-        return {
-            paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
-            paddingRight: 'max(1rem, env(safe-area-inset-right))',
-            paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
-            paddingLeft: 'max(1rem, env(safe-area-inset-left))',
-        };
-    }
+    if (fullscreen.value) return {};
 
     return {
         right: 'max(1.5rem, env(safe-area-inset-right))',
         bottom: 'max(1.5rem, env(safe-area-inset-bottom))',
     };
 });
+
+const headerStyle = computed(() => {
+    if (!fullscreen.value) return undefined;
+
+    return {
+        paddingTop: 'max(0.5rem, env(safe-area-inset-top))',
+        paddingRight: 'max(1rem, env(safe-area-inset-right))',
+        paddingLeft: 'max(1rem, env(safe-area-inset-left))',
+    };
+});
+
+const footerStyle = computed(() => {
+    if (!fullscreen.value) return undefined;
+
+    return {
+        paddingRight: 'max(1rem, env(safe-area-inset-right))',
+        paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+        paddingLeft: 'max(1rem, env(safe-area-inset-left))',
+    };
+});
+
+const hasConversationContent = computed(
+    () => props.messages.length > 0 || props.draft.length > 0,
+);
 
 function lockScroll() {
     if (scrollState) return;
@@ -289,15 +306,16 @@ watch(
         @cancel.prevent="onCancel"
     >
         <header
-            class="dark:bg-navy-surface shrink-0 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800"
+            class="dark:bg-navy-surface min-h-[68px] shrink-0 border-b border-slate-200 bg-white px-3 py-2 dark:border-slate-800"
             :class="fullscreen ? 'px-4 sm:px-6' : ''"
+            :style="headerStyle"
         >
             <div
-                class="mx-auto flex w-full max-w-[800px] flex-wrap items-center justify-between gap-2"
+                class="mx-auto flex w-full max-w-[800px] items-center justify-between gap-2"
             >
                 <div class="flex min-w-0 items-center gap-2.5">
                     <span
-                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400"
+                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm"
                         aria-hidden="true"
                     >
                         <MessageCircle class="h-5 w-5" />
@@ -316,18 +334,25 @@ watch(
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-end gap-1.5">
+                <div class="flex shrink-0 items-center justify-end gap-1.5">
                     <button
                         v-if="!fullscreen"
                         type="button"
-                        class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-slate-800 dark:hover:text-blue-300"
+                        class="group relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-slate-800 dark:hover:text-blue-300"
+                        aria-label="Layar penuh"
+                        title="Layar penuh"
                         @click="emit('fullscreen')"
                     >
                         <Maximize2
                             class="h-4 w-4 shrink-0"
                             aria-hidden="true"
                         />
-                        <span>Layar penuh</span>
+                        <span
+                            aria-hidden="true"
+                            class="pointer-events-none absolute top-full right-0 z-30 mt-1 rounded-lg bg-slate-900 px-2 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                        >
+                            Layar penuh
+                        </span>
                     </button>
                     <button
                         v-if="fullscreen"
@@ -348,24 +373,57 @@ watch(
                         <span>{{ minimizeLabel }}</span>
                     </button>
                     <button
+                        v-if="hasConversationContent"
                         ref="newConversationButton"
                         type="button"
-                        class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                        class="group relative inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                        :class="!isMobile ? 'w-auto gap-1.5 px-3' : 'w-11'"
+                        aria-label="Percakapan baru"
+                        title="Percakapan baru"
                         @click="emit('new-conversation')"
                     >
                         <RotateCcw
                             class="h-4 w-4 shrink-0"
                             aria-hidden="true"
                         />
-                        <span>Percakapan baru</span>
+                        <span v-if="!isMobile" class="text-sm font-semibold">
+                            Percakapan baru
+                        </span>
+                        <span
+                            v-if="isMobile"
+                            aria-hidden="true"
+                            class="pointer-events-none absolute top-full right-0 z-30 mt-1 rounded-lg bg-slate-900 px-2 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                        >
+                            Percakapan baru
+                        </span>
                     </button>
                     <button
+                        v-if="!fullscreen || !isMobile"
                         type="button"
-                        class="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                        class="group relative inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                        :class="
+                            fullscreen && !isMobile
+                                ? 'w-auto gap-1.5 px-3'
+                                : 'w-11'
+                        "
+                        aria-label="Tutup"
+                        title="Tutup"
                         @click="emit('close')"
                     >
                         <X class="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>Tutup</span>
+                        <span
+                            v-if="fullscreen && !isMobile"
+                            class="text-sm font-semibold"
+                        >
+                            Tutup
+                        </span>
+                        <span
+                            v-if="!fullscreen || isMobile"
+                            aria-hidden="true"
+                            class="pointer-events-none absolute top-full right-0 z-30 mt-1 rounded-lg bg-slate-900 px-2 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                        >
+                            Tutup
+                        </span>
                     </button>
                 </div>
             </div>
@@ -384,8 +442,9 @@ watch(
         <ChatMessages v-else :messages="messages" />
 
         <footer
-            class="dark:bg-navy-surface shrink-0 border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800"
+            class="dark:bg-navy-surface shrink-0 border-t border-slate-200 bg-white px-3 py-2 dark:border-slate-800"
             :class="fullscreen ? 'px-4 sm:px-6' : ''"
+            :style="footerStyle"
         >
             <div class="mx-auto w-full max-w-[800px]">
                 <div
@@ -429,7 +488,7 @@ watch(
                     role="status"
                     aria-live="polite"
                     aria-atomic="true"
-                    class="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300"
+                    class="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300"
                     :aria-busy="pending"
                 >
                     <p class="min-w-0 flex-1">
@@ -437,7 +496,7 @@ watch(
                     </p>
                     <Link
                         :href="guidanceHref"
-                        class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-2 py-2 font-semibold text-blue-600 underline-offset-4 hover:underline dark:text-blue-400"
+                        class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2 py-2 font-semibold text-blue-600 underline-offset-4 hover:underline dark:text-blue-400"
                         @click="emit('guidance')"
                     >
                         Panduan layanan
