@@ -57,15 +57,27 @@ class KaprodiDosenTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $target->id]);
     }
 
+    public function test_koordinator_is_listed_and_update_without_keahlian_keeps_tags(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'kaprodi']));
+        $koordinator = User::factory()->create(['role' => 'koordinator', 'keahlian' => ['game', 'augmented reality']]);
+        $this->get('/kaprodi/dosen')->assertInertia(fn (Assert $page) => $page->where('dosenList.0.id', $koordinator->id)->where('dosenList.0.keahlian', ['game', 'augmented reality']));
+        $payload = ['name' => 'Koordinator', 'email' => $koordinator->email, 'nip' => '777', 'prodi' => 'S1 Informatika'];
+        $this->put('/kaprodi/dosen/'.$koordinator->id, $payload)->assertSessionHas('success');
+        $this->assertSame(['game', 'augmented reality'], $koordinator->fresh()->keahlian);
+        $this->put('/kaprodi/dosen/'.$koordinator->id, $payload + ['keahlian' => [' HCI ', 'hci']])->assertSessionHas('success');
+        $this->assertSame(['hci'], $koordinator->fresh()->keahlian);
+    }
+
     public function test_directory_serializes_only_persisted_lecturer_fields_and_empty_results(): void
     {
-        $actor = User::factory()->create(['role' => 'koordinator']);
+        $actor = User::factory()->create(['role' => 'kaprodi']);
         $this->actingAs($actor)->get('/kaprodi/dosen')->assertInertia(fn (Assert $page) => $page
             ->component('Kaprodi/Dosen')->where('dosenList', [])->missing('dbDosenList'));
         $dosen = User::factory()->create(['role' => 'dosen', 'nim_nip' => null, 'jabatan' => null]);
         $this->get('/kaprodi/dosen')->assertInertia(fn (Assert $page) => $page->where('dosenList', [[
             'id' => $dosen->id, 'name' => $dosen->name, 'email' => $dosen->email,
-            'nip' => null, 'prodi' => 'S1 Informatika', 'jabatan' => null,
+            'nip' => null, 'prodi' => 'S1 Informatika', 'jabatan' => null, 'keahlian' => [],
         ]]));
     }
 }

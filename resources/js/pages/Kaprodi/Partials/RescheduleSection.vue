@@ -62,6 +62,10 @@ export interface RescheduleRequestItem {
     catatanKoorprodi?: string;
     disetujuiAt?: string;
     disetujuiOleh?: string;
+    jenis: 'pindah_jadwal' | 'ganti_penguji';
+    pengujiPengganti?: string | null;
+    saranSlot: { tanggal: string; jam_mulai: string; jam_selesai: string }[];
+    saranPengganti: { id: number; nama: string; skor: number }[];
 }
 
 const props = defineProps<{
@@ -162,7 +166,11 @@ const selectedItem = ref<RescheduleRequestItem | null>(null);
 const formApprove = ref({
     catatan: '',
     ruangan: '',
+    slotIndex: null as number | null,
+    penggantiId: null as number | null,
 });
+const hasProposal = (item: RescheduleRequestItem) =>
+    item.jadwalUsulan.tanggal !== '—';
 const formReject = ref({
     alasan: '',
 });
@@ -173,6 +181,8 @@ const openApproveModal = (item: RescheduleRequestItem) => {
     formApprove.value = {
         catatan: `Reschedule disetujui. Jadwal baru berlaku untuk ${item.tipeUjian === 'sempro' ? 'Seminar Proposal' : 'Sidang TA'}.`,
         ruangan: item.jadwalUsulan.ruangan || item.jadwalAsli.ruangan,
+        slotIndex: hasProposal(item) || !item.saranSlot.length ? null : 0,
+        penggantiId: item.saranPengganti[0]?.id ?? null,
     };
     isModalApproveOpen.value = true;
 };
@@ -199,6 +209,11 @@ const confirmApprove = () => {
             status: 'disetujui',
             ruangan: formApprove.value.ruangan || undefined,
             catatan_kaprodi: note,
+            ...(item.jenis === 'ganti_penguji'
+                ? { penguji_pengganti_id: formApprove.value.penggantiId }
+                : formApprove.value.slotIndex !== null
+                  ? item.saranSlot[formApprove.value.slotIndex]
+                  : {}),
         },
         {
             preserveScroll: true,
@@ -706,28 +721,58 @@ const resetDecision = (item: RescheduleRequestItem) => {
                                             <CalendarClock
                                                 class="h-3.5 w-3.5"
                                             />
-                                            <span>Usulan Jadwal Baru</span>
+                                            <span>{{
+                                                item.jenis === 'ganti_penguji'
+                                                    ? 'Permintaan'
+                                                    : 'Usulan Jadwal Baru'
+                                            }}</span>
                                         </div>
                                         <p
+                                            v-if="
+                                                item.jenis === 'ganti_penguji'
+                                            "
                                             class="mt-2 text-xs font-bold text-slate-900 dark:text-white"
                                         >
-                                            {{ item.jadwalUsulan.hari }},
-                                            {{ item.jadwalUsulan.tanggal }}
-                                        </p>
-                                        <p
-                                            class="mt-0.5 text-xs text-slate-600 dark:text-slate-300"
-                                        >
-                                            {{ item.jadwalUsulan.jamMulai }} -
-                                            {{ item.jadwalUsulan.jamSelesai }}
-                                        </p>
-                                        <p
-                                            class="mt-1 flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400"
-                                        >
-                                            <MapPin class="h-3 w-3 shrink-0" />
-                                            {{
-                                                item.jadwalUsulan.ruangan ||
-                                                item.jadwalAsli.ruangan
+                                            Penguji pengganti, jadwal tetap{{
+                                                item.pengujiPengganti
+                                                    ? `: ${item.pengujiPengganti}`
+                                                    : ''
                                             }}
+                                        </p>
+                                        <template v-else-if="hasProposal(item)">
+                                            <p
+                                                class="mt-2 text-xs font-bold text-slate-900 dark:text-white"
+                                            >
+                                                {{ item.jadwalUsulan.hari }},
+                                                {{ item.jadwalUsulan.tanggal }}
+                                            </p>
+                                            <p
+                                                class="mt-0.5 text-xs text-slate-600 dark:text-slate-300"
+                                            >
+                                                {{ item.jadwalUsulan.jamMulai }}
+                                                -
+                                                {{
+                                                    item.jadwalUsulan.jamSelesai
+                                                }}
+                                            </p>
+                                            <p
+                                                class="mt-1 flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400"
+                                            >
+                                                <MapPin
+                                                    class="h-3 w-3 shrink-0"
+                                                />
+                                                {{
+                                                    item.jadwalUsulan.ruangan ||
+                                                    item.jadwalAsli.ruangan
+                                                }}
+                                            </p>
+                                        </template>
+                                        <p
+                                            v-else
+                                            class="mt-2 text-xs text-slate-600 dark:text-slate-300"
+                                        >
+                                            Dosen tidak mengusulkan waktu. Pilih
+                                            dari saran slot saat menyetujui.
                                         </p>
                                     </div>
                                 </div>
@@ -892,16 +937,76 @@ const resetDecision = (item: RescheduleRequestItem) => {
                     <div
                         class="mt-2 border-t border-emerald-200/80 pt-2 text-[11px] text-slate-700 dark:border-emerald-800 dark:text-slate-300"
                     >
-                        <span
-                            class="font-semibold text-emerald-800 dark:text-emerald-300"
-                            >Jadwal Baru yang Disetujui:</span
-                        >
-                        <p class="font-bold">
-                            {{ selectedItem.jadwalUsulan.hari }},
-                            {{ selectedItem.jadwalUsulan.tanggal }} |
-                            {{ selectedItem.jadwalUsulan.jamMulai }} -
-                            {{ selectedItem.jadwalUsulan.jamSelesai }}
-                        </p>
+                        <template v-if="selectedItem.jenis === 'ganti_penguji'">
+                            <span
+                                class="font-semibold text-emerald-800 dark:text-emerald-300"
+                                >Jadwal tetap. Pilih penguji pengganti:</span
+                            >
+                            <label
+                                v-for="option in selectedItem.saranPengganti"
+                                :key="option.id"
+                                class="mt-1 flex items-center gap-2"
+                            >
+                                <input
+                                    v-model="formApprove.penggantiId"
+                                    type="radio"
+                                    :value="option.id"
+                                />
+                                {{ option.nama }} ({{ option.skor }}% cocok
+                                bidang)
+                            </label>
+                            <p v-if="!selectedItem.saranPengganti.length">
+                                Tidak ada dosen bertag yang bebas pada jam ini.
+                            </p>
+                        </template>
+                        <template v-else>
+                            <span
+                                class="font-semibold text-emerald-800 dark:text-emerald-300"
+                                >Pilih jadwal baru (sudah dicek tidak
+                                bentrok):</span
+                            >
+                            <label
+                                v-if="hasProposal(selectedItem)"
+                                class="mt-1 flex items-center gap-2"
+                            >
+                                <input
+                                    v-model="formApprove.slotIndex"
+                                    type="radio"
+                                    :value="null"
+                                />
+                                Usulan dosen:
+                                {{ selectedItem.jadwalUsulan.hari }},
+                                {{ selectedItem.jadwalUsulan.tanggal }}
+                                {{ selectedItem.jadwalUsulan.jamMulai }}–{{
+                                    selectedItem.jadwalUsulan.jamSelesai
+                                }}
+                            </label>
+                            <label
+                                v-for="(slot, index) in selectedItem.saranSlot"
+                                :key="`${slot.tanggal}-${slot.jam_mulai}`"
+                                class="mt-1 flex items-center gap-2"
+                            >
+                                <input
+                                    v-model="formApprove.slotIndex"
+                                    type="radio"
+                                    :value="index"
+                                />
+                                {{ slot.tanggal }}
+                                {{ slot.jam_mulai.slice(0, 5) }}–{{
+                                    slot.jam_selesai.slice(0, 5)
+                                }}
+                            </label>
+                            <p
+                                v-if="
+                                    !hasProposal(selectedItem) &&
+                                    !selectedItem.saranSlot.length
+                                "
+                            >
+                                Tidak ada slot periode yang bebas. Tolak
+                                pengajuan atau atur slot periode terlebih
+                                dahulu.
+                            </p>
+                        </template>
                     </div>
                 </div>
 

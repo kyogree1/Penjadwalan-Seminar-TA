@@ -22,12 +22,13 @@ class R5OutputsTest extends TestCase
     public function test_preview_commit_and_reload_use_real_csv_and_never_update_duplicates(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'kaprodi']));
-        $csv = "name,email,nip,prodi,jabatan\r\n\"Dosen, Aktual\",actual@example.test,00012,Informatika,Lektor\r\n";
+        $csv = "name,email,nip,prodi,jabatan,keahlian\r\n\"Dosen, Aktual\",actual@example.test,00012,Informatika,Lektor,Computer Vision; YOLO\r\n";
         $this->postJson('/kaprodi/dosen/import/preview', ['file' => $this->csv($csv)])
             ->assertOk()->assertJsonPath('valid', true)->assertJsonPath('rows.0.data.nip', '00012');
         $this->assertDatabaseCount('users', 1);
         $this->post('/kaprodi/dosen/import', ['file' => $this->csv($csv)])->assertSessionHas('success');
         $this->assertDatabaseHas('users', ['name' => 'Dosen, Aktual', 'username' => '00012', 'nim_nip' => '00012', 'role' => 'dosen']);
+        $this->assertSame(['computer vision', 'yolo'], User::where('nim_nip', '00012')->first()->keahlian);
         $this->get('/kaprodi/dosen')->assertInertia(fn (Assert $page) => $page->where('dosenList.0.nip', '00012'));
         $this->postJson('/kaprodi/dosen/import/preview', ['file' => $this->csv($csv)])
             ->assertOk()->assertJsonPath('valid', false)->assertJsonStructure(['rows' => [['errors' => ['nip', 'email']]]]);
@@ -38,7 +39,7 @@ class R5OutputsTest extends TestCase
     public function test_malformed_and_duplicate_rows_are_actionable_and_atomic(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'koordinator']));
-        foreach (["wrong,header\n1,2", "name,email,nip,prodi,jabatan\n\"unclosed", "name,email,nip,prodi,jabatan\nA,a@example.test,123,IF,\nB,a@example.test,123,IF,", "name,email,nip,prodi,jabatan\nA,invalid,123,,"] as $csv) {
+        foreach (["wrong,header\n1,2", "name,email,nip,prodi,jabatan,keahlian\n\"unclosed", "name,email,nip,prodi,jabatan,keahlian\nA,a@example.test,123,IF,,\nB,a@example.test,123,IF,,", "name,email,nip,prodi,jabatan,keahlian\nA,invalid,123,,,"] as $csv) {
             $this->postJson('/kaprodi/dosen/import/preview', ['file' => $this->csv($csv)])
                 ->assertOk()->assertJsonPath('valid', false);
             $this->post('/kaprodi/dosen/import', ['file' => $this->csv($csv)])->assertSessionHasErrors('file');
@@ -71,7 +72,7 @@ class R5OutputsTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => 'kaprodi']));
         $template = $this->get('/kaprodi/dosen/template')->assertOk()->assertDownload('template-dosen.csv');
-        $this->assertSame("name,email,nip,prodi,jabatan\r\n", $template->streamedContent());
+        $this->assertSame("name,email,nip,prodi,jabatan,keahlian\r\n", $template->streamedContent());
         $export = $this->get('/kaprodi/penjadwalan/export')->assertOk()->assertDownload('jadwal.csv');
         $this->assertStringContainsString('mahasiswa', $export->streamedContent());
         $this->get('/kaprodi/penjadwalan/export?period_id=99999')->assertNotFound();

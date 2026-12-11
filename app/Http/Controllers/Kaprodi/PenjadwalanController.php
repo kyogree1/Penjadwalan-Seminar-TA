@@ -11,6 +11,7 @@ use App\Models\PengajuanJudul;
 use App\Models\Penjadwalan;
 use App\Models\SchedulePeriod;
 use App\Models\User;
+use App\Services\GeneticAlgorithm\ExpertiseMatcher;
 use App\Services\GeneticAlgorithm\RfCompatibilityService;
 use App\Services\GeneticAlgorithm\ScheduleOptimizer;
 use Carbon\Carbon;
@@ -348,7 +349,20 @@ class PenjadwalanController extends Controller
         $overflow = array_slice($candidates, $capacity);
         $candidates = array_slice($candidates, 0, $capacity);
         $periodBookings = array_filter($bookings, fn ($b) => (int) $b['period_id'] === $period->id);
-        $lecturers = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->get(['id', 'name', 'prodi', 'jabatan']);
+        if ($period->tipe === 'sidang') {
+            $sempro = Penjadwalan::where('tipe', 'sempro')->whereIn('status', ['terpublikasi', 'selesai'])->whereIn('mahasiswa_id', array_column($candidates, 'mahasiswa_id'))->latest('id')->get()->unique('mahasiswa_id')->keyBy('mahasiswa_id');
+            foreach ($candidates as &$candidate) {
+                if ($row = $sempro->get($candidate['mahasiswa_id'])) {
+                    $candidate['fixed_examiners'] = [$row->penguji_1_id, $row->penguji_2_id];
+                }
+            }
+            unset($candidate);
+        }
+        $lecturers = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->get(['id', 'name', 'prodi', 'jabatan', 'keahlian']);
+        if ($lecturers->contains(fn ($lecturer) => $lecturer->keahlian)) {
+            $fixedIds = array_merge(...array_column($candidates, 'fixed_examiners'));
+            $lecturers = $lecturers->filter(fn ($lecturer) => $lecturer->keahlian || in_array($lecturer->id, $fixedIds))->values();
+        }
         $quota = (int) ceil(2 * (count($candidates) + $used) / max(1, $lecturers->count())) + 1;
         $lecturers = $lecturers->map(function ($lecturer) use ($periodBookings, $quota) {
             $row = $lecturer->toArray();
@@ -357,7 +371,17 @@ class PenjadwalanController extends Controller
 
             return $row;
         })->all();
-        $compatibility = app(RfCompatibilityService::class)->getCompatibility($candidates, $lecturers);
+        $rf = app(RfCompatibilityService::class)->getCompatibility($candidates, $lecturers);
+        $kbk = app(ExpertiseMatcher::class)->score($candidates, $lecturers);
+        $compatibility = [];
+        foreach ($candidates as $candidate) {
+            foreach ($lecturers as $lecturer) {
+                $scores = array_filter([$rf[$candidate['pendaftaran_id']][$lecturer['id']] ?? null, $kbk[$candidate['pendaftaran_id']][$lecturer['id']] ?? null], fn ($score) => $score !== null);
+                if ($scores) {
+                    $compatibility[$candidate['pendaftaran_id']][$lecturer['id']] = array_sum($scores) / count($scores);
+                }
+            }
+        }
         $result = (new ScheduleOptimizer($data['popSize'] ?? 50, $data['maxGenerations'] ?? 100, $data['crossoverRate'] ?? .8, $data['mutationRate'] ?? .03))->optimize($candidates, $lecturers, $period->slots, $bookings, $compatibility);
         $result['unscheduled'] = array_merge($result['unscheduled'], $overflow, $excluded);
         if ($result['unscheduled']) {
@@ -366,9 +390,10 @@ class PenjadwalanController extends Controller
         }
         $result['period_id'] = $period->id;
         $result['limitations'] = [
-            ! empty($compatibility)
-                ? 'Skor kecocokan penguji 1 dihitung dengan model Random Forest (scikit-learn).'
-                : 'Skor kecocokan penguji 1 (RF Compatibility Score) memakai skor netral '.ScheduleOptimizer::NEUTRAL_SCORE.'; model RF tidak aktif.',
+            ! empty($rf)
+                ? 'Skor kecocokan penguji 1 & 2 = rata-rata skor Random Forest dan kecocokan tag keahlian dosen.'
+                : 'Model RF tidak aktif; skor kecocokan penguji 1 & 2 hanya dari tag keahlian dosen (tanpa tag = netral '.ScheduleOptimizer::NEUTRAL_SCORE.').',
+            count(array_filter(array_column($candidates, 'fixed_examiners'))).' kandidat sidang memakai penguji yang sama dengan seminar proposal.',
             'Ketersediaan waktu dosen belum tersimpan; semua dosen dianggap tersedia di setiap slot.',
             "Kuota menguji dihitung otomatis: maksimal {$quota} kali per dosen pada periode ini.",
         ];
@@ -918,8 +943,19 @@ class PenjadwalanController extends Controller
             ->get(['mahasiswa_id', 'judul_ta', 'bidang_penelitian'])
             ->keyBy('mahasiswa_id');
 
-        $rows = $schedules->map(function ($s) use ($judulMap) {
+        $matcher = app(ExpertiseMatcher::class);
+        $match = function (?User $lecturer, string $text) use ($matcher) {
+            if (! $lecturer) {
+                return 0;
+            }
+            $score = $matcher->score([['pendaftaran_id' => 0, 'judul' => $text]], [['id' => $lecturer->id, 'keahlian' => $lecturer->keahlian]]);
+
+            return (int) round(($score[0][$lecturer->id] ?? ScheduleOptimizer::NEUTRAL_SCORE) * 100);
+        };
+
+        $rows = $schedules->map(function ($s) use ($judulMap, $match) {
             $judulRecord = $judulMap->get($s->mahasiswa_id);
+            $topic = ($judulRecord?->judul_ta ?? $s->catatan).' '.$judulRecord?->bidang_penelitian;
             $judul = $judulRecord?->judul_ta ?? $s->catatan;
             $kbk = $judulRecord?->bidang_penelitian ?? ($s->mode === 'offline' ? 'AI & Data Science' : $s->mode);
 
@@ -944,9 +980,10 @@ class PenjadwalanController extends Controller
                 'pembimbing2' => $s->pembimbing2?->name ?? '',
                 'penguji1' => $s->penguji1?->name ?? '-',
                 'penguji1_id' => $s->penguji_1_id,
-                'penguji1MatchScore' => $s->penguji_1_id ? (int) round(ScheduleOptimizer::NEUTRAL_SCORE * 100) : 0,
+                'penguji1MatchScore' => $match($s->penguji1, $topic),
                 'penguji2' => $s->penguji2?->name ?? '-',
                 'penguji2_id' => $s->penguji_2_id,
+                'penguji2MatchScore' => $match($s->penguji2, $topic),
                 'hari' => $s->tanggal ? $this->getHariIndonesia((int) $s->tanggal->format('N')) : 'Senin',
                 'tanggal' => $s->tanggal ? $s->tanggal->format('d M Y') : '28 Sep 2026',
                 'tanggal_raw' => $s->tanggal ? $s->tanggal->format('Y-m-d') : '2026-09-28',
@@ -1001,6 +1038,7 @@ class PenjadwalanController extends Controller
                     'penguji1MatchScore' => 0,
                     'penguji2' => '-',
                     'penguji2_id' => null,
+                    'penguji2MatchScore' => 0,
                     'hari' => '-',
                     'tanggal' => '-',
                     'tanggal_raw' => '',

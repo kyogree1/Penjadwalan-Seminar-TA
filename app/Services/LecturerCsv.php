@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 
 class LecturerCsv
 {
-    public const HEADER = ['name', 'email', 'nip', 'prodi', 'jabatan'];
+    public const HEADER = ['name', 'email', 'nip', 'prodi', 'jabatan', 'keahlian'];
 
     public function preview(UploadedFile $file): array
     {
@@ -60,7 +60,7 @@ class LecturerCsv
             }
             $row = count($rows) + 2;
             if (count($values) !== count(self::HEADER)) {
-                $rows[] = ['row' => $row, 'data' => null, 'errors' => ['row' => 'Jumlah kolom harus 5.']];
+                $rows[] = ['row' => $row, 'data' => null, 'errors' => ['row' => 'Jumlah kolom harus '.count(self::HEADER).'.']];
 
                 continue;
             }
@@ -71,6 +71,7 @@ class LecturerCsv
                 'nip' => ['required', 'string', 'max:50', Rule::unique('users', 'username'), Rule::unique('users', 'nim_nip')],
                 'prodi' => ['required', 'string', 'max:100'],
                 'jabatan' => ['nullable', 'string', 'max:100'],
+                'keahlian' => ['nullable', 'string', 'max:1000'],
             ]);
             $errors = $validator->errors()->toArray();
             $email = strtolower($data['email']);
@@ -95,6 +96,13 @@ class LecturerCsv
         }
 
         return ['valid' => ! collect($rows)->contains(fn ($row) => count($row['errors']) > 0), 'rows' => $rows, 'errors' => []];
+    }
+
+    public static function tags(array $values): ?array
+    {
+        $tags = array_values(array_unique(array_filter(array_map(fn ($tag) => strtolower(trim($tag)), $values))));
+
+        return $tags ?: null;
     }
 
     private function invalid(string $message): array

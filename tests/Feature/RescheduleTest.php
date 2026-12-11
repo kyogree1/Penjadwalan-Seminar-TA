@@ -4,11 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\Notification;
 use App\Models\PendaftaranSempro;
+use App\Models\PengajuanJudul;
 use App\Models\Penjadwalan;
 use App\Models\RescheduleRequest;
 use App\Models\SchedulePeriod;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class RescheduleTest extends TestCase
@@ -179,5 +181,104 @@ class RescheduleTest extends TestCase
             'user_id' => $dosen1->id,
             'title' => 'Reschedule Jadwal Ditolak',
         ]);
+    }
+
+    public function test_only_examiner_can_request_substitute_and_duplicates_are_blocked(): void
+    {
+        [, $dosen1, , $pembimbing, , $schedule] = $this->createScheduleFixture();
+
+        $this->actingAs($pembimbing)
+            ->post('/pengajuan/reschedule', ['penjadwalan_id' => $schedule->id, 'alasan' => 'Dinas', 'jenis' => 'ganti_penguji'])
+            ->assertSessionHasErrors('jenis');
+
+        $this->actingAs($dosen1)
+            ->post('/pengajuan/reschedule', ['penjadwalan_id' => $schedule->id, 'alasan' => 'Dinas', 'jenis' => 'ganti_penguji'])
+            ->assertSessionHas('success');
+        $this->assertDatabaseHas('reschedule_requests', ['diminta_oleh' => $dosen1->id, 'jenis' => 'ganti_penguji', 'status' => 'menunggu']);
+
+        $this->post('/pengajuan/reschedule', ['penjadwalan_id' => $schedule->id, 'alasan' => 'Lagi'])
+            ->assertSessionHasErrors('penjadwalan_id');
+        $this->assertDatabaseCount('reschedule_requests', 1);
+    }
+
+    public function test_approving_substitute_replaces_examiner_and_notifies_all_parties(): void
+    {
+        [$mahasiswa, $dosen1, $dosen2, $pembimbing, $kaprodi, $schedule] = $this->createScheduleFixture();
+        $pengganti = User::factory()->create(['role' => 'dosen', 'name' => 'Penguji Pengganti']);
+        $req = RescheduleRequest::create(['penjadwalan_id' => $schedule->id, 'diminta_oleh' => $dosen1->id, 'jenis' => 'ganti_penguji', 'alasan' => 'Dinas', 'status' => 'menunggu']);
+
+        $this->actingAs($kaprodi)
+            ->patch("/persetujuan/reschedule/{$req->id}", ['status' => 'disetujui', 'penguji_pengganti_id' => $pembimbing->id])
+            ->assertSessionHasErrors('penguji_pengganti_id');
+        $this->assertSame($dosen1->id, $schedule->fresh()->penguji_1_id);
+
+        $this->patch("/persetujuan/reschedule/{$req->id}", ['status' => 'disetujui', 'penguji_pengganti_id' => $pengganti->id])
+            ->assertSessionHas('success');
+
+        $this->assertSame($pengganti->id, $schedule->fresh()->penguji_1_id);
+        $this->assertSame('2026-11-10', $schedule->fresh()->tanggal->format('Y-m-d'));
+        $this->assertSame($pengganti->id, $req->fresh()->penguji_pengganti_id);
+        foreach ([$mahasiswa, $dosen2, $pembimbing, $pengganti] as $party) {
+            $this->assertDatabaseHas('notifications', ['user_id' => $party->id, 'title' => 'Perubahan Jadwal Ujian']);
+        }
+        $this->assertDatabaseHas('notifications', ['user_id' => $dosen1->id, 'title' => 'Reschedule Jadwal Disetujui']);
+    }
+
+    public function test_approving_move_notifies_every_party_on_the_schedule(): void
+    {
+        [$mahasiswa, $dosen1, $dosen2, $pembimbing, $kaprodi, $schedule] = $this->createScheduleFixture();
+        $req = RescheduleRequest::create(['penjadwalan_id' => $schedule->id, 'diminta_oleh' => $dosen1->id, 'alasan' => 'Dinas', 'status' => 'menunggu']);
+
+        $this->actingAs($kaprodi)
+            ->patch("/persetujuan/reschedule/{$req->id}", ['status' => 'disetujui', 'tanggal' => '2026-11-20', 'jam_mulai' => '13:00:00', 'jam_selesai' => '14:30:00'])
+            ->assertSessionHas('success');
+
+        $this->assertSame('2026-11-20', $schedule->fresh()->tanggal->format('Y-m-d'));
+        foreach ([$mahasiswa, $dosen2, $pembimbing] as $party) {
+            $this->assertDatabaseHas('notifications', ['user_id' => $party->id, 'title' => 'Perubahan Jadwal Ujian']);
+        }
+    }
+
+    public function test_approval_screen_suggests_free_slots_and_ranked_substitutes(): void
+    {
+        $this->travelTo('2026-11-01');
+        [$mahasiswa, $dosen1, $dosen2, $pembimbing, $kaprodi, $schedule] = $this->createScheduleFixture();
+        $period = SchedulePeriod::first();
+        $period->update(['slots' => [
+            ['tanggal' => '2026-11-10', 'jam_mulai' => '09:00:00', 'jam_selesai' => '10:30:00'],
+            ['tanggal' => '2026-11-11', 'jam_mulai' => '09:00:00', 'jam_selesai' => '10:30:00'],
+            ['tanggal' => '2026-11-12', 'jam_mulai' => '09:00:00', 'jam_selesai' => '10:30:00'],
+        ]]);
+        $schedule->update(['period_id' => $period->id]);
+        PengajuanJudul::create(['mahasiswa_id' => $mahasiswa->id, 'judul_ta' => 'Deteksi Objek dengan YOLO', 'bidang_penelitian' => 'Computer Vision', 'status' => 'disetujui', 'pembimbing_1_id' => $pembimbing->id]);
+        $pembimbing->update(['keahlian' => ['yolo']]);
+        $vision = User::factory()->create(['role' => 'dosen', 'keahlian' => ['computer vision', 'yolo', 'deteksi objek']]);
+        $other = User::factory()->create(['role' => 'dosen', 'keahlian' => ['iot']]);
+        $busy = User::factory()->create(['role' => 'dosen', 'keahlian' => ['computer vision', 'yolo']]);
+        Penjadwalan::create(['tipe' => 'sempro', 'pendaftaran_id' => 99, 'mahasiswa_id' => User::factory()->create(['role' => 'mahasiswa'])->id, 'penguji_1_id' => $busy->id, 'penguji_2_id' => $dosen2->id, 'tanggal' => '2026-11-11', 'jam_mulai' => '08:30:00', 'jam_selesai' => '09:30:00', 'status' => 'terpublikasi']);
+        Penjadwalan::create(['tipe' => 'sempro', 'pendaftaran_id' => 98, 'mahasiswa_id' => User::factory()->create(['role' => 'mahasiswa'])->id, 'penguji_1_id' => $busy->id, 'penguji_2_id' => $other->id, 'tanggal' => '2026-11-10', 'jam_mulai' => '09:00:00', 'jam_selesai' => '10:00:00', 'status' => 'terpublikasi']);
+        RescheduleRequest::create(['penjadwalan_id' => $schedule->id, 'diminta_oleh' => $dosen1->id, 'alasan' => 'Dinas', 'status' => 'menunggu']);
+        RescheduleRequest::create(['penjadwalan_id' => $schedule->id, 'diminta_oleh' => $dosen1->id, 'jenis' => 'ganti_penguji', 'alasan' => 'Dinas', 'status' => 'menunggu']);
+
+        $this->actingAs($kaprodi)->get('/kaprodi/persetujuan')->assertInertia(function (Assert $page) use ($vision, $other) {
+            $requests = collect($page->toArray()['props']['dbReschedule'])->keyBy('jenis');
+            $this->assertSame([['tanggal' => '2026-11-12', 'jam_mulai' => '09:00:00', 'jam_selesai' => '10:30:00']], $requests['pindah_jadwal']['saranSlot']);
+            $this->assertSame([$vision->id], array_column($requests['ganti_penguji']['saranPengganti'], 'id'));
+            $this->assertSame(100, $requests['ganti_penguji']['saranPengganti'][0]['skor']);
+            $this->assertNotContains($other->id, array_column($requests['ganti_penguji']['saranPengganti'], 'id'));
+        });
+    }
+
+    public function test_dosen_page_exposes_role_and_absence_request_status(): void
+    {
+        [, $dosen1, , $pembimbing, , $schedule] = $this->createScheduleFixture();
+        RescheduleRequest::create(['penjadwalan_id' => $schedule->id, 'diminta_oleh' => $dosen1->id, 'alasan' => 'Dinas', 'status' => 'menunggu']);
+
+        $this->actingAs($dosen1)->get('/dosen/penilaian')->assertInertia(fn (Assert $page) => $page
+            ->where('dbJadwalUji.0.peran_saya', 'penguji')
+            ->where('dbJadwalUji.0.pengajuan_berhalangan.status', 'menunggu'));
+        $this->actingAs($pembimbing)->get('/dosen/penilaian')->assertInertia(fn (Assert $page) => $page
+            ->where('dbJadwalUji.0.peran_saya', 'pembimbing')
+            ->where('dbJadwalUji.0.pengajuan_berhalangan', null));
     }
 }

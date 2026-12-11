@@ -30,8 +30,7 @@ const pageTitle = computed(() => {
     if (
         component.startsWith('Dosen/Sempro') ||
         component.startsWith('Dosen/Sidang') ||
-        page.url.startsWith('/dosen/sempro') ||
-        page.url.startsWith('/dosen/sidang')
+        page.url.startsWith('/dosen/penilaian')
     ) {
         return 'Penjadwalan';
     }

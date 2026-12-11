@@ -169,6 +169,7 @@ const rows = (count = 1) =>
         nip: null,
         prodi: 'S1 Informatika',
         jabatan: null,
+        keahlian: [],
     }));
 const walk = (el) => [el, ...el.children.flatMap(walk)];
 const click = (root, label) => {
@@ -316,7 +317,9 @@ describe('lecturer directory actual SFC', () => {
         await nextTick();
         const input = walk(root).find((el) => el.type === 'file');
         const file = new File(
-            ['name,email,nip,prodi,jabatan\nA,a@example.test,001,IF,'],
+            [
+                'name,email,nip,prodi,jabatan,keahlian\nA,a@example.test,001,IF,,',
+            ],
             'actual.csv',
         );
         previewResponse = {

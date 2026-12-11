@@ -200,14 +200,14 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
                             Penjadwalan
                         </p>
                         <Link
-                            href="/dosen/sempro"
+                            href="/dosen/penilaian?tipe=sempro"
                             class="flex items-center gap-3 rounded-xl px-3 py-2 font-semibold text-slate-300 hover:bg-slate-800"
                             @click="emit('close')"
                         >
                             <Calendar class="h-4 w-4" /> Seminar Proposal
                         </Link>
                         <Link
-                            href="/dosen/sidang"
+                            href="/dosen/penilaian?tipe=sidang"
                             class="flex items-center gap-3 rounded-xl px-3 py-2 font-semibold text-slate-300 hover:bg-slate-800"
                             @click="emit('close')"
                         >

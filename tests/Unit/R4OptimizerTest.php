@@ -79,12 +79,12 @@ class R4OptimizerTest extends TestCase
         $this->assertSame(1, $clash['violations']);
     }
 
-    public function test_compatibility_steers_first_examiner_and_stops_at_optimum(): void
+    public function test_compatibility_steers_both_examiners_and_stops_at_optimum(): void
     {
         mt_srand(7);
-        $result = (new ScheduleOptimizer(20, 50, .8, .3))->optimize([$this->candidate()], [['id' => 11], ['id' => 12], ['id' => 13]], [$this->slots()[0]], [], [1 => [11 => 0.0, 12 => 0.0, 13 => 1.0]]);
+        $result = (new ScheduleOptimizer(20, 50, .8, .3))->optimize([$this->candidate()], [['id' => 11], ['id' => 12], ['id' => 13]], [$this->slots()[0]], [], [1 => [11 => 0.0, 12 => 1.0, 13 => 1.0]]);
         $this->assertSame('complete', $result['outcome']);
-        $this->assertSame(13, $result['schedule'][0]['penguji_1_id']);
+        $this->assertEqualsCanonicalizing([12, 13], [$result['schedule'][0]['penguji_1_id'], $result['schedule'][0]['penguji_2_id']]);
         $this->assertSame('optimal', $result['stop_reason']);
         $this->assertSame(1.0, $result['fitness']);
         $this->assertLessThan(50, $result['generations']);

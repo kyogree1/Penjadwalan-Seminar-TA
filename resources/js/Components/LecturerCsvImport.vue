@@ -108,7 +108,8 @@ const save = () => {
         <h2 class="font-bold">Import CSV dosen</h2>
         <p>
             CSV UTF-8, maksimal 1 MiB / 500 baris. Kolom:
-            name,email,nip,prodi,jabatan. NIP dipertahankan sebagai teks.
+            name,email,nip,prodi,jabatan,keahlian (tag dipisah titik koma). NIP
+            dipertahankan sebagai teks.
         </p>
         <p>
             Duplikat NIP/username dan email (semua peran atau dalam file)

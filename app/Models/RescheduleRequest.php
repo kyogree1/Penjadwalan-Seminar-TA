@@ -15,12 +15,14 @@ class RescheduleRequest extends Model
     protected $fillable = [
         'penjadwalan_id',
         'diminta_oleh',
+        'jenis',
         'alasan',
         'catatan',
         'tanggal_usulan',
         'jam_mulai_usulan',
         'jam_selesai_usulan',
         'ruangan_usulan',
+        'penguji_pengganti_id',
         'status',
         'catatan_kaprodi',
         'diputuskan_oleh',
@@ -40,6 +42,11 @@ class RescheduleRequest extends Model
     public function pemohon(): BelongsTo
     {
         return $this->belongsTo(User::class, 'diminta_oleh');
+    }
+
+    public function pengujiPengganti(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'penguji_pengganti_id');
     }
 
     public function pemutus(): BelongsTo

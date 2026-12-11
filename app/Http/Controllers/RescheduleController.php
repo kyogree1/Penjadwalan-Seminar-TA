@@ -25,6 +25,7 @@ class RescheduleController extends Controller
             'jam_mulai_usulan' => ['nullable', 'string'],
             'jam_selesai_usulan' => ['nullable', 'string'],
             'ruangan_usulan' => ['nullable', 'string', 'max:100'],
+            'jenis' => ['nullable', 'in:pindah_jadwal,ganti_penguji'],
         ]);
 
         $exam = Penjadwalan::with('mahasiswa')->findOrFail($validated['penjadwalan_id']);
@@ -47,6 +48,15 @@ class RescheduleController extends Controller
             throw ValidationException::withMessages(['penjadwalan_id' => 'Jadwal yang sudah selesai atau dibatalkan tidak dapat dijadwalkan ulang.']);
         }
 
+        $jenis = $validated['jenis'] ?? 'pindah_jadwal';
+        if ($jenis === 'ganti_penguji' && ! in_array($user->id, [$exam->penguji_1_id, $exam->penguji_2_id])) {
+            throw ValidationException::withMessages(['jenis' => 'Permintaan penguji pengganti hanya dapat diajukan oleh penguji jadwal ini.']);
+        }
+
+        if (RescheduleRequest::where('penjadwalan_id', $exam->id)->where('diminta_oleh', $user->id)->where('status', 'menunggu')->exists()) {
+            throw ValidationException::withMessages(['penjadwalan_id' => 'Anda masih memiliki pengajuan yang menunggu keputusan untuk jadwal ini.']);
+        }
+
         $jamMulai = ! empty($validated['jam_mulai_usulan']) ? $this->normalizeTime($validated['jam_mulai_usulan']) : null;
         $jamSelesai = ! empty($validated['jam_selesai_usulan']) ? $this->normalizeTime($validated['jam_selesai_usulan']) : null;
         if ($jamMulai && $jamSelesai && $jamMulai >= $jamSelesai) {
@@ -56,6 +66,7 @@ class RescheduleController extends Controller
         $reschedule = RescheduleRequest::create([
             'penjadwalan_id' => $exam->id,
             'diminta_oleh' => $user->id,
+            'jenis' => $jenis,
             'alasan' => $validated['alasan'],
             'catatan' => $validated['catatan'] ?? null,
             'tanggal_usulan' => $validated['tanggal_usulan'] ?? null,
@@ -92,6 +103,7 @@ class RescheduleController extends Controller
             'tanggal' => ['nullable', 'date'],
             'jam_mulai' => ['nullable', 'string'],
             'jam_selesai' => ['nullable', 'string'],
+            'penguji_pengganti_id' => ['nullable', 'integer', 'exists:users,id'],
         ]);
 
         $reschedule = RescheduleRequest::with(['penjadwalan.mahasiswa', 'pemohon'])->findOrFail($id);
@@ -104,24 +116,6 @@ class RescheduleController extends Controller
                     throw ValidationException::withMessages(['status' => 'Jadwal yang sudah selesai atau dibatalkan tidak dapat diubah.']);
                 }
 
-                $newDateRaw = $validated['tanggal'] ?? $reschedule->tanggal_usulan;
-                $newDate = $newDateRaw instanceof \DateTimeInterface
-                    ? $newDateRaw->format('Y-m-d')
-                    : ($newDateRaw ? Carbon::parse($newDateRaw)->format('Y-m-d') : $exam->tanggal?->format('Y-m-d'));
-
-                $newStartRaw = $validated['jam_mulai'] ?? $reschedule->jam_mulai_usulan;
-                $newStart = $newStartRaw ? $this->normalizeTime($newStartRaw) : $exam->jam_mulai;
-
-                $newEndRaw = $validated['jam_selesai'] ?? $reschedule->jam_selesai_usulan;
-                $newEnd = $newEndRaw ? $this->normalizeTime($newEndRaw) : $exam->jam_selesai;
-
-                $newRoom = $validated['ruangan'] ?? $reschedule->ruangan_usulan;
-
-                if (! $newDate || ! $newStart || ! $newEnd || $newStart >= $newEnd) {
-                    throw ValidationException::withMessages(['jam_selesai' => 'Tanggal serta rentang waktu jadwal baru yang valid wajib tersedia.']);
-                }
-
-                // Serialize and verify there are no lecturer/student schedule conflicts on the new slot
                 $otherBookings = Penjadwalan::whereIn('status', ['draft', 'terpublikasi', 'selesai'])
                     ->where('id', '!=', $exam->id)
                     ->lockForUpdate()
@@ -129,28 +123,9 @@ class RescheduleController extends Controller
                     ->map(fn ($row) => array_merge($row->toArray(), ['tanggal' => $row->tanggal->format('Y-m-d')]))
                     ->all();
 
-                $candidateRow = [
-                    'mahasiswa_id' => $exam->mahasiswa_id,
-                    'pembimbing_1_id' => $exam->pembimbing_1_id,
-                    'pembimbing_2_id' => $exam->pembimbing_2_id,
-                    'penguji_1_id' => $exam->penguji_1_id,
-                    'penguji_2_id' => $exam->penguji_2_id,
-                    'tanggal' => $newDate,
-                    'jam_mulai' => $newStart,
-                    'jam_selesai' => $newEnd,
-                ];
-
-                if ((new ScheduleOptimizer)->conflicts($candidateRow, $otherBookings)) {
-                    throw ValidationException::withMessages(['tanggal' => 'Konflik jadwal: penguji, pembimbing, atau mahasiswa sudah terjadwal pada slot baru tersebut.']);
-                }
-
-                $exam->tanggal = $newDate;
-                $exam->jam_mulai = $newStart;
-                $exam->jam_selesai = $newEnd;
-                if ($newRoom) {
-                    $exam->link_online = $newRoom;
-                }
-                $exam->save();
+                $change = $reschedule->jenis === 'ganti_penguji'
+                    ? $this->replaceExaminer($exam, $reschedule, $validated['penguji_pengganti_id'] ?? null, $otherBookings)
+                    : $this->moveSchedule($exam, $reschedule, $validated, $otherBookings);
 
                 $reschedule->status = 'disetujui';
                 $reschedule->catatan_kaprodi = $validated['catatan_kaprodi'] ?? null;
@@ -158,24 +133,24 @@ class RescheduleController extends Controller
                 $reschedule->diputuskan_at = now();
                 $reschedule->save();
 
-                // Notify requester with role-appropriate link
-                $requesterLink = $this->notificationLinkFor($reschedule->pemohon, $exam->tipe);
                 Notification::create([
                     'user_id' => $reschedule->diminta_oleh,
                     'title' => 'Reschedule Jadwal Disetujui',
-                    'message' => "Permohonan reschedule untuk mahasiswa {$exam->mahasiswa?->name} telah disetujui.",
+                    'message' => "Permohonan reschedule untuk mahasiswa {$exam->mahasiswa?->name} telah disetujui. {$change}",
                     'type' => 'success',
-                    'link' => $requesterLink,
+                    'link' => $this->notificationLinkFor($reschedule->pemohon, $exam->tipe),
                 ]);
 
-                // Also notify the student if the requester was a lecturer/kaprodi
-                if ($exam->mahasiswa_id && (int) $exam->mahasiswa_id !== (int) $reschedule->diminta_oleh) {
+                $parties = User::whereIn('id', array_filter([$exam->mahasiswa_id, $exam->pembimbing_1_id, $exam->pembimbing_2_id, $exam->penguji_1_id, $exam->penguji_2_id]))
+                    ->where('id', '!=', $reschedule->diminta_oleh)
+                    ->get();
+                foreach ($parties as $party) {
                     Notification::create([
-                        'user_id' => $exam->mahasiswa_id,
+                        'user_id' => $party->id,
                         'title' => 'Perubahan Jadwal Ujian',
-                        'message' => "Jadwal ujian {$exam->tipe} Anda diperbarui menjadi tanggal {$newDate} pukul ".substr($newStart, 0, 5).'–'.substr($newEnd, 0, 5).'.',
+                        'message' => "Jadwal ujian {$exam->tipe} mahasiswa {$exam->mahasiswa?->name} berubah. {$change}",
                         'type' => 'info',
-                        'link' => '/pendaftaran/'.($exam->tipe === 'sempro' ? 'sempro' : 'sidang'),
+                        'link' => $this->notificationLinkFor($party, $exam->tipe),
                     ]);
                 }
             } elseif ($validated['status'] === 'ditolak') {
@@ -204,6 +179,61 @@ class RescheduleController extends Controller
         });
 
         return back()->with('success', 'Keputusan reschedule jadwal berhasil diperbarui.');
+    }
+
+    private function moveSchedule(Penjadwalan $exam, RescheduleRequest $reschedule, array $validated, array $otherBookings): string
+    {
+        $newDateRaw = $validated['tanggal'] ?? $reschedule->tanggal_usulan;
+        $newDate = $newDateRaw instanceof \DateTimeInterface
+            ? $newDateRaw->format('Y-m-d')
+            : ($newDateRaw ? Carbon::parse($newDateRaw)->format('Y-m-d') : $exam->tanggal?->format('Y-m-d'));
+        $newStartRaw = $validated['jam_mulai'] ?? $reschedule->jam_mulai_usulan;
+        $newStart = $newStartRaw ? $this->normalizeTime($newStartRaw) : $exam->jam_mulai;
+        $newEndRaw = $validated['jam_selesai'] ?? $reschedule->jam_selesai_usulan;
+        $newEnd = $newEndRaw ? $this->normalizeTime($newEndRaw) : $exam->jam_selesai;
+        $newRoom = $validated['ruangan'] ?? $reschedule->ruangan_usulan;
+
+        if (! $newDate || ! $newStart || ! $newEnd || $newStart >= $newEnd) {
+            throw ValidationException::withMessages(['jam_selesai' => 'Tanggal serta rentang waktu jadwal baru yang valid wajib tersedia.']);
+        }
+
+        $candidateRow = array_merge($exam->only(['mahasiswa_id', 'pembimbing_1_id', 'pembimbing_2_id', 'penguji_1_id', 'penguji_2_id']), ['tanggal' => $newDate, 'jam_mulai' => $newStart, 'jam_selesai' => $newEnd]);
+        if ((new ScheduleOptimizer)->conflicts($candidateRow, $otherBookings)) {
+            throw ValidationException::withMessages(['tanggal' => 'Konflik jadwal: penguji, pembimbing, atau mahasiswa sudah terjadwal pada slot baru tersebut.']);
+        }
+
+        $exam->tanggal = $newDate;
+        $exam->jam_mulai = $newStart;
+        $exam->jam_selesai = $newEnd;
+        if ($newRoom) {
+            $exam->link_online = $newRoom;
+        }
+        $exam->save();
+
+        return "Jadwal baru: {$newDate} pukul ".substr($newStart, 0, 5).'–'.substr($newEnd, 0, 5).'.';
+    }
+
+    private function replaceExaminer(Penjadwalan $exam, RescheduleRequest $reschedule, ?int $substituteId, array $otherBookings): string
+    {
+        $slot = (int) $exam->penguji_1_id === (int) $reschedule->diminta_oleh ? 'penguji_1_id' : ((int) $exam->penguji_2_id === (int) $reschedule->diminta_oleh ? 'penguji_2_id' : null);
+        if (! $slot) {
+            throw ValidationException::withMessages(['penguji_pengganti_id' => 'Pemohon bukan penguji pada jadwal ini.']);
+        }
+        $substitute = $substituteId ? User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->find($substituteId) : null;
+        if (! $substitute || $substitute->id === (int) $reschedule->diminta_oleh) {
+            throw ValidationException::withMessages(['penguji_pengganti_id' => 'Pilih dosen penguji pengganti.']);
+        }
+
+        $candidateRow = array_merge($exam->only(['mahasiswa_id', 'pembimbing_1_id', 'pembimbing_2_id', 'penguji_1_id', 'penguji_2_id', 'jam_mulai', 'jam_selesai']), [$slot => $substitute->id, 'tanggal' => $exam->tanggal->format('Y-m-d')]);
+        if ((new ScheduleOptimizer)->conflicts($candidateRow, $otherBookings)) {
+            throw ValidationException::withMessages(['penguji_pengganti_id' => 'Dosen pengganti tidak valid: pembimbing, penguji yang sama, atau bentrok pada jam tersebut.']);
+        }
+
+        $exam->{$slot} = $substitute->id;
+        $exam->save();
+        $reschedule->penguji_pengganti_id = $substitute->id;
+
+        return "Penguji pengganti: {$substitute->name}.";
     }
 
     private function normalizeTime(string $time): string

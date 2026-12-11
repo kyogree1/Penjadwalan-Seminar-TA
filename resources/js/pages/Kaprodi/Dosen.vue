@@ -27,7 +27,6 @@ const masterDosenMetadata: Record<
     string,
     {
         role: string;
-        bidangKeahlian: string;
         currentQuota: number;
         maxQuota: number;
         tipe?: 'Internal ITK' | 'Dosen Eksternal';
@@ -36,84 +35,72 @@ const masterDosenMetadata: Record<
 > = {
     'devysetiorini@lecturer.itk.ac.id': {
         role: 'Dosen Penguji',
-        bidangKeahlian: 'Robotics & Automation',
         currentQuota: 4,
         maxQuota: 10,
         tipe: 'Internal ITK',
     },
     'dlukha@lecturer.itk.ac.id': {
         role: 'Dosen Penguji',
-        bidangKeahlian: 'Marine Dynamics & Simulation',
         currentQuota: 3,
         maxQuota: 8,
         tipe: 'Internal ITK',
     },
     'rosa.eliviani@lecturer.itk.ac.id': {
         role: 'Dosen Penguji',
-        bidangKeahlian: 'Biomedical Signal & Imaging',
         currentQuota: 5,
         maxQuota: 10,
         tipe: 'Internal ITK',
     },
     'nisafadhliana@lecturer.itk.ac.id': {
         role: 'Koorprodi',
-        bidangKeahlian: 'Artificial Intelligence & Machine Learning',
         currentQuota: 8,
         maxQuota: 10,
         tipe: 'Internal ITK',
     },
     'fajri@lecturer.itk.ac.id': {
         role: 'Tim KBK',
-        bidangKeahlian: 'Software Engineering & Web Systems',
         currentQuota: 7,
         maxQuota: 10,
         tipe: 'Internal ITK',
     },
     'ramadhanpaninggalih@lecturer.itk.ac.id': {
         role: 'Dosen',
-        bidangKeahlian: 'Mathematical Modeling & Data Science',
         currentQuota: 6,
         maxQuota: 10,
         tipe: 'Internal ITK',
     },
     'riska.abdullah@lecturer.itk.ac.id': {
         role: 'Dosen',
-        bidangKeahlian: 'Computer Networks & Cyber Security',
         currentQuota: 9,
         maxQuota: 10,
         tipe: 'Internal ITK',
     },
     'rizal.putra@lecturer.itk.ac.id': {
         role: 'Dosen',
-        bidangKeahlian: 'Internet of Things & Embedded Systems',
         currentQuota: 5,
         maxQuota: 10,
         tipe: 'Internal ITK',
     },
     'faisal.ridwan@lecturer.itk.ac.id': {
         role: 'Tim KBK',
-        bidangKeahlian: 'Computational Intelligence & GA',
         currentQuota: 10,
         maxQuota: 10,
         tipe: 'Internal ITK',
     },
     'dian.permata@lecturer.itk.ac.id': {
         role: 'Dosen',
-        bidangKeahlian: 'Human-Computer Interaction & UI/UX',
         currentQuota: 7,
         maxQuota: 10,
         tipe: 'Internal ITK',
     },
     'budi.wicaksono@lecturer.itk.ac.id': {
         role: 'Dosen',
-        bidangKeahlian: 'Cloud Computing & Distributed Systems',
         currentQuota: 9,
         maxQuota: 10,
         tipe: 'Internal ITK',
     },
     'hendra.gunawan@pertamina.com': {
         role: 'Penguji Eksternal',
-        bidangKeahlian: 'Enterprise Architecture & Cloud',
         currentQuota: 2,
         maxQuota: 5,
         tipe: 'Dosen Eksternal',
@@ -121,14 +108,12 @@ const masterDosenMetadata: Record<
     },
     'tejo.wahyu@lecturer.itk.ac.id': {
         role: 'Dosen',
-        bidangKeahlian: 'Software Architecture & Systems',
         currentQuota: 6,
         maxQuota: 10,
         tipe: 'Internal ITK',
     },
     'rian.kurniawan@lecturer.itk.ac.id': {
         role: 'Dosen',
-        bidangKeahlian: 'Computer Graphics & Game Dev',
         currentQuota: 5,
         maxQuota: 10,
         tipe: 'Internal ITK',
@@ -142,7 +127,6 @@ const cleanNip = (val?: string | null) => {
 
 interface DosenCustomMeta {
     role?: string;
-    bidangKeahlian?: string;
     currentQuota?: number;
     maxQuota?: number;
     tipe?: 'Internal ITK' | 'Dosen Eksternal';
@@ -210,12 +194,6 @@ const dosenList = computed(() => {
 
         const roleVal = savedMeta.role ?? d.role ?? staticMeta.role ?? 'Dosen';
 
-        const bidangKeahlianVal =
-            savedMeta.bidangKeahlian ??
-            d.bidangKeahlian ??
-            staticMeta.bidangKeahlian ??
-            '';
-
         const currentQuotaVal =
             savedMeta.currentQuota ??
             d.currentQuota ??
@@ -241,7 +219,6 @@ const dosenList = computed(() => {
             nip: cleanNip(d.nip) || null,
             prodi: prodiClean,
             role: roleVal,
-            bidangKeahlian: bidangKeahlianVal,
             currentQuota: currentQuotaVal,
             maxQuota: maxQuotaVal,
             tipe: tipeVal,
@@ -307,7 +284,7 @@ const filteredDosenList = computed(() =>
                 d.prodi,
                 d.jabatan,
                 d.role,
-                d.bidangKeahlian,
+                ...d.keahlian,
             ].some((val) => (val ?? '').toLowerCase().includes(query));
 
         const matchProdi =
@@ -472,7 +449,7 @@ const blankForm = () => ({
     prodi: 'Informatika',
     asalInstansi: '',
     role: 'Dosen',
-    bidangKeahlian: '',
+    keahlian: '',
     maxQuota: 10,
 });
 
@@ -511,7 +488,7 @@ const openModalEdit = (dosen: LecturerDirectoryEntry) => {
         prodi: cleanProdi,
         asalInstansi: isExternal ? cleanProdi : '',
         role: dosen.role ?? 'Dosen',
-        bidangKeahlian: dosen.bidangKeahlian ?? '',
+        keahlian: dosen.keahlian.join('; '),
         maxQuota: dosen.maxQuota ?? 10,
     };
     errors.value = {};
@@ -596,11 +573,14 @@ const saveDosen = () => {
         nip: cleanNip(formDosen.value.nip),
         prodi: prodiValue,
         jabatan: formDosen.value.jabatan || null,
+        keahlian: formDosen.value.keahlian
+            .split(';')
+            .map((tag) => tag.trim().toLowerCase())
+            .filter(Boolean),
     };
 
     const metaToSave: DosenCustomMeta = {
         role: formDosen.value.role,
-        bidangKeahlian: formDosen.value.bidangKeahlian,
         maxQuota: Number(formDosen.value.maxQuota) || 10,
         tipe: formDosen.value.tipe,
         asalInstansi: formDosen.value.asalInstansi,
@@ -1003,11 +983,11 @@ const executeDeleteDosen = () => {
                                     {{ dosen.name }}
                                 </p>
                                 <p
-                                    v-if="dosen.bidangKeahlian"
+                                    v-if="dosen.keahlian.length"
                                     class="mt-0.5 max-w-[220px] truncate text-[11px] font-medium text-blue-600 dark:text-blue-400"
-                                    :title="dosen.bidangKeahlian"
+                                    :title="dosen.keahlian.join(', ')"
                                 >
-                                    {{ dosen.bidangKeahlian }}
+                                    {{ dosen.keahlian.join(', ') }}
                                 </p>
                             </td>
 
@@ -1542,13 +1522,16 @@ const executeDeleteDosen = () => {
                     <label
                         class="block text-xs font-bold text-slate-700 dark:text-slate-300"
                     >
-                        Bidang Keahlian / Minat Riset
-                        <span class="text-rose-500">*</span>
+                        Tag Keahlian
+                        <span class="font-normal text-slate-500"
+                            >(pisahkan dengan titik koma, dipakai GA untuk
+                            memilih penguji)</span
+                        >
                     </label>
                     <input
-                        v-model="formDosen.bidangKeahlian"
+                        v-model="formDosen.keahlian"
                         type="text"
-                        placeholder="Contoh: Artificial Intelligence, Natural Language Processing, Software Eng."
+                        placeholder="Contoh: computer vision; yolo; deteksi objek"
                         :disabled="processing"
                         class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-900 focus:border-blue-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                     />

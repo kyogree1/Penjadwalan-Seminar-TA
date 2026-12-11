@@ -50,6 +50,56 @@ class R4SchedulingTest extends TestCase
         }
     }
 
+    public function test_ga_prefers_lecturers_whose_tags_match_the_title(): void
+    {
+        [$period, $reg] = $this->fixture();
+        PengajuanJudul::where('mahasiswa_id', $reg->mahasiswa_id)->update(['judul_ta' => 'Deteksi helm dengan YOLOv8', 'bidang_penelitian' => 'Computer Vision']);
+        $reg->update(['judul_ta' => 'Deteksi helm dengan YOLOv8']);
+        $vision = User::factory()->create(['role' => 'dosen', 'keahlian' => ['computer vision', 'yolo', 'deteksi objek']]);
+        $detection = User::factory()->create(['role' => 'dosen', 'keahlian' => ['yolo', 'deteksi']]);
+        User::factory()->count(3)->create(['role' => 'dosen', 'keahlian' => ['iot', 'qos']]);
+        mt_srand(7);
+        $row = $this->postJson('/kaprodi/penjadwalan/generate-ga', ['period_id' => $period->id, 'popSize' => 20, 'maxGenerations' => 30])->assertOk()->json('schedule.0');
+        $this->assertEqualsCanonicalizing([$vision->id, $detection->id], [$row['penguji_1_id'], $row['penguji_2_id']]);
+        $this->assertGreaterThan(50, $row['penguji2MatchScore']);
+    }
+
+    public function test_sidang_reuses_sempro_examiners(): void
+    {
+        [$period, $reg, $row] = $this->fixture('sidang');
+        $semproPeriod = $period->replicate();
+        $semproPeriod->fill(['tipe' => 'sempro'])->save();
+        Penjadwalan::create(array_merge($row, ['period_id' => $semproPeriod->id, 'tipe' => 'sempro', 'pendaftaran_id' => 999, 'tanggal' => '2026-10-01', 'status' => 'terpublikasi']));
+        User::factory()->count(4)->create(['role' => 'dosen', 'keahlian' => ['ai']]);
+        $schedule = $this->postJson('/kaprodi/penjadwalan/generate-ga', ['period_id' => $period->id, 'popSize' => 10, 'maxGenerations' => 10])->assertOk()->json('schedule.0');
+        $this->assertSame([$row['penguji_1_id'], $row['penguji_2_id']], [$schedule['penguji_1_id'], $schedule['penguji_2_id']]);
+    }
+
+    public function test_sidang_inherited_examiners_ignore_quota(): void
+    {
+        [$period, $reg, $row] = $this->fixture('sidang');
+        $semproPeriod = $period->replicate();
+        $semproPeriod->fill(['tipe' => 'sempro'])->save();
+        Penjadwalan::create(array_merge($row, ['period_id' => $semproPeriod->id, 'tipe' => 'sempro', 'pendaftaran_id' => 999, 'tanggal' => '2026-10-01', 'status' => 'terpublikasi']));
+        $other = User::factory()->create(['role' => 'mahasiswa']);
+        foreach (range(1, 6) as $i) {
+            Penjadwalan::create(array_merge($row, ['period_id' => $period->id, 'tipe' => 'sidang', 'pendaftaran_id' => 500 + $i, 'mahasiswa_id' => $other->id, 'tanggal' => '2026-11-02', 'jam_mulai' => sprintf('%02d:00:00', 7 + $i), 'jam_selesai' => sprintf('%02d:30:00', 7 + $i), 'status' => 'draft']));
+        }
+        $result = $this->postJson('/kaprodi/penjadwalan/generate-ga', ['period_id' => $period->id, 'popSize' => 10, 'maxGenerations' => 10])->assertOk()->json();
+        $this->assertSame('complete', $result['outcome']);
+        $this->assertSame([$row['penguji_1_id'], $row['penguji_2_id']], [$result['schedule'][0]['penguji_1_id'], $result['schedule'][0]['penguji_2_id']]);
+    }
+
+    public function test_saved_schedule_shows_real_match_scores_for_both_examiners(): void
+    {
+        [$period, $reg, $row] = $this->fixture();
+        PengajuanJudul::where('mahasiswa_id', $reg->mahasiswa_id)->update(['judul_ta' => 'Analisis QoS Mikrotik', 'bidang_penelitian' => 'Jaringan Komputer']);
+        User::find($row['penguji_1_id'])->update(['keahlian' => ['qos', 'mikrotik', 'jaringan komputer']]);
+        User::find($row['penguji_2_id'])->update(['keahlian' => ['game']]);
+        $this->post('/kaprodi/penjadwalan/simpan', ['period_id' => $period->id, 'schedules' => [$row]])->assertSessionHas('success');
+        $this->get('/kaprodi/penjadwalan/plotting-sempro?period_id='.$period->id)->assertInertia(fn ($page) => $page->where('schedules.0.penguji1MatchScore', 100)->where('schedules.0.penguji2MatchScore', 0));
+    }
+
     public function test_generation_batches_existing_schedule_lookup(): void
     {
         [$period] = $this->fixture();
