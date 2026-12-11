@@ -2,6 +2,8 @@
 import { Link } from '@inertiajs/vue3';
 import {
     ArrowLeft,
+    CircleAlert,
+    LoaderCircle,
     Maximize2,
     MessageCircle,
     Minimize2,
@@ -500,8 +502,18 @@ watch(
                     class="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300"
                     :aria-busy="pending"
                 >
-                    <p class="min-w-0 flex-1">
-                        {{ statusMessage }}
+                    <p
+                        v-if="status !== 'error'"
+                        class="flex min-w-0 flex-1 items-center gap-1.5"
+                    >
+                        <LoaderCircle
+                            v-if="pending"
+                            class="h-4 w-4 shrink-0 animate-spin text-blue-600 motion-reduce:animate-none dark:text-blue-400"
+                            aria-hidden="true"
+                        />
+                        <span class="min-w-0">
+                            {{ statusMessage }}
+                        </span>
                     </p>
                     <Link
                         :href="guidanceHref"
@@ -515,17 +527,27 @@ watch(
                 <div
                     v-if="status === 'error'"
                     role="alert"
-                    class="mb-3 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm leading-relaxed text-rose-950 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-100"
+                    class="mb-2 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2.5 text-sm leading-relaxed text-rose-950 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-100"
                 >
-                    <p>{{ errorMessage || statusMessage }}</p>
-                    <button
-                        type="button"
-                        class="mt-2 min-h-11 cursor-pointer rounded-xl px-3 py-2 font-semibold underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                        :disabled="!canRetry"
-                        @click="emit('retry')"
-                    >
-                        Coba lagi
-                    </button>
+                    <div class="flex items-start gap-2">
+                        <CircleAlert
+                            class="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400"
+                            aria-hidden="true"
+                        />
+                        <p class="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                            {{ errorMessage || statusMessage }}
+                        </p>
+                    </div>
+                    <div class="mt-1.5 flex justify-end">
+                        <button
+                            type="button"
+                            class="min-h-11 cursor-pointer rounded-xl px-3 py-2 font-semibold underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                            :disabled="!canRetry"
+                            @click="emit('retry')"
+                        >
+                            Coba lagi
+                        </button>
+                    </div>
                 </div>
 
                 <ChatComposer
