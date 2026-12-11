@@ -9,7 +9,7 @@ class RfCompatibilityServiceTest extends TestCase
 {
     public function test_empty_candidates_or_lecturers_returns_empty_array(): void
     {
-        $service = new RfCompatibilityService();
+        $service = new RfCompatibilityService;
         $this->assertSame([], $service->getCompatibility([], []));
         $this->assertSame([], $service->getCompatibility([['pendaftaran_id' => 1]], []));
         $this->assertSame([], $service->getCompatibility([], [['id' => 10, 'name' => 'Dosen']]));
@@ -17,7 +17,7 @@ class RfCompatibilityServiceTest extends TestCase
 
     public function test_rf_inference_calculates_compatibility_scores(): void
     {
-        $service = new RfCompatibilityService();
+        $service = new RfCompatibilityService;
         $candidates = [
             [
                 'pendaftaran_id' => 99,

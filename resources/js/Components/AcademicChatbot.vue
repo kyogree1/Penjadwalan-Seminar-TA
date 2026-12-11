@@ -12,7 +12,9 @@ import ChatPanel from './Chatbot/ChatPanel.vue';
 const page = usePage();
 const { user } = useAuth();
 const chatbotEnabled = computed(() =>
-    Boolean((page.props as { chatbot?: { enabled?: boolean } }).chatbot?.enabled),
+    Boolean(
+        (page.props as { chatbot?: { enabled?: boolean } }).chatbot?.enabled,
+    ),
 );
 
 const {

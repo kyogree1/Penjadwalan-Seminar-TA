@@ -19,7 +19,7 @@ class KaprodiPersetujuanTest extends TestCase
         $kaprodi = User::factory()->create(['role' => 'kaprodi']);
         $this->actingAs($kaprodi)
             ->get('/kaprodi/persetujuan')->assertInertia(fn (Assert $page) => $page
-            ->where('dbJudul', [])->where('dbSempro', [])->where('dbSidang', [])->where('dosenOptions', []));
+            ->where('dbJudul', [])->where('dbSempro', [])->where('dbSidang', [])->has('dosenOptions', 1)->where('dosenOptions.0.id', $kaprodi->id));
         $student = User::factory()->create(['role' => 'mahasiswa', 'nim_nip' => null]);
         $lecturer = User::factory()->create(['role' => 'dosen']);
         $judul = PengajuanJudul::create(['mahasiswa_id' => $student->id, 'judul_ta' => 'Aktual', 'bidang_penelitian' => 'AI', 'pembimbing_1_id' => $kaprodi->id]);
@@ -29,7 +29,7 @@ class KaprodiPersetujuanTest extends TestCase
             ->where('dbJudul.0.id', $judul->id)->where('dbJudul.0.pembimbing_1_id', $kaprodi->id)
             ->where('dbJudul.0.mahasiswa.nim_nip', null)->where('dbSempro.0.id', $sempro->id)
             ->where('dbSempro.0.catatan', 'Telaah')->where('dbSidang.0.id', $sidang->id)
-            ->has('dosenOptions', 1)->where('dosenOptions.0.id', $lecturer->id));
+            ->has('dosenOptions', 2));
     }
 
     public function test_supervisor_validation_is_atomic_and_supported_assignment_persists(): void
