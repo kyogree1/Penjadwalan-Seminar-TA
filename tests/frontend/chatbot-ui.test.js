@@ -437,3 +437,61 @@ test('Stage B completes message rendering, transcript scroll memory, status seam
     chatbot.errorMessage.value = '';
     expect(chatbot.statusMessage.value).toBe('Terjadi kesalahan. Coba lagi.');
 });
+
+test('Stage C.1 consolidates one accessible error alert and shows a reduced-motion pending indicator', () => {
+    const panel = readFileSync(
+        'resources/js/Components/Chatbot/ChatPanel.vue',
+        'utf8',
+    );
+
+    const errorStart = panel.indexOf('v-if="status === \'error\'"');
+    const errorBlock = panel.slice(
+        errorStart,
+        panel.indexOf('ChatComposer', errorStart),
+    );
+    expect(errorBlock).toContain('role="alert"');
+    expect(errorBlock).toContain('CircleAlert');
+    expect(errorBlock).toContain('aria-hidden="true"');
+    expect(errorBlock).toContain('{{ errorMessage || statusMessage }}');
+    expect(errorBlock).not.toContain('{{ statusMessage }}</p>');
+    expect(errorBlock).not.toContain('p-3');
+    expect(errorBlock).not.toContain('mt-2 min-h-11');
+
+    expect(panel).toContain(
+        'v-if="status !== \'error\'"\n                        class="flex min-w-0 flex-1 items-center gap-1.5"',
+    );
+    expect(panel).toContain('role="status"');
+    expect(panel).toContain('aria-live="polite"');
+    expect(panel).toContain(':aria-busy="pending"');
+    expect(panel).toContain('Panduan layanan');
+
+    const pendingIndicator = panel.match(/<LoaderCircle[\s\S]*?\/>/)?.[0];
+    expect(pendingIndicator).toBeTruthy();
+    expect(pendingIndicator).toContain('v-if="pending"');
+    expect(pendingIndicator).toContain('animate-spin');
+    expect(pendingIndicator).toContain('motion-reduce:animate-none');
+    expect(pendingIndicator).toContain('aria-hidden="true"');
+    expect(panel).toContain(
+        "pending = computed(() => props.status === 'pending')",
+    );
+    expect(panel).not.toContain('setTimeout');
+
+    expect(panel).toContain(':disabled="!canRetry"');
+    expect(panel).not.toContain(':disabled="!canRetry || !canSend"');
+});
+
+test('message rendering keeps sender labels, escaping, multiline wrapping, and scroll behavior', () => {
+    const messages = readFileSync(
+        'resources/js/Components/Chatbot/ChatMessages.vue',
+        'utf8',
+    );
+
+    expect(messages).toContain("'Anda' : 'Asisten SIPTA'");
+    expect(messages).toContain('{{ message.text }}');
+    expect(messages).not.toContain('v-html');
+    expect(messages).toContain('[overflow-wrap:anywhere] whitespace-pre-wrap');
+    expect(messages).toContain('max-w-[85%]');
+    expect(messages).toContain('overscroll-contain');
+    expect(messages).toContain('overflow-y-auto');
+    expect(messages).toContain('remaining < 96');
+});
