@@ -19,19 +19,17 @@ defineExpose({ focus });
     <button
         ref="launcherRef"
         type="button"
-        class="dark:bg-navy-surface fixed right-6 bottom-6 z-40 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-lg transition-colors hover:border-blue-300 hover:bg-slate-50 active:bg-slate-100 dark:border-slate-800 dark:text-slate-100 dark:hover:border-blue-800 dark:hover:bg-slate-800 dark:active:bg-slate-700"
+        class="fixed right-6 bottom-6 z-40 inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border border-transparent bg-blue-600 text-white shadow-lg transition-colors hover:bg-blue-700 active:bg-blue-800"
+        aria-label="Butuh bantuan?"
         aria-controls="chatbot-panel"
         aria-expanded="false"
+        title="Butuh bantuan?"
         :style="{
             right: 'max(1.5rem, env(safe-area-inset-right))',
             bottom: 'max(1.5rem, env(safe-area-inset-bottom))',
         }"
         @click="emit('open')"
     >
-        <MessageCircle
-            class="h-5 w-5 shrink-0 text-blue-600"
-            aria-hidden="true"
-        />
-        <span>Butuh bantuan?</span>
+        <MessageCircle class="h-5 w-5 shrink-0" aria-hidden="true" />
     </button>
 </template>
