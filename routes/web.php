@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\Dosen\BimbinganController as DosenBimbinganController;
 use App\Http\Controllers\Dosen\DashboardController as DosenDashboardController;
 use App\Http\Controllers\Dosen\ExamDocumentController;
@@ -63,6 +64,11 @@ Route::middleware('auth')->group(function () {
 
     // Reschedule request route (accessible by involved lecturer / student / kaprodi)
     Route::post('/pengajuan/reschedule', [RescheduleController::class, 'store'])->name('reschedule.store');
+
+    // Academic Chatbot (Gemini API)
+    Route::post('/chatbot/message', [ChatbotController::class, 'send'])
+        ->middleware('throttle:30,1')
+        ->name('chatbot.message');
 
     // ==========================================
     // PORTAL MAHASISWA

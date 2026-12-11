@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { useAuth } from '@/composables/useAuth';
@@ -8,7 +9,11 @@ import { suggestionsForRole } from '@/data/chatbotSuggestions';
 import ChatLauncher from './Chatbot/ChatLauncher.vue';
 import ChatPanel from './Chatbot/ChatPanel.vue';
 
+const page = usePage();
 const { user } = useAuth();
+const chatbotEnabled = computed(() =>
+    Boolean((page.props as { chatbot?: { enabled?: boolean } }).chatbot?.enabled),
+);
 
 const {
     mode,
@@ -32,7 +37,7 @@ const {
     requestNewConversation,
     confirmNewConversation,
     cancelNewConversation,
-} = useChatbot();
+} = useChatbot({ enabled: chatbotEnabled });
 
 const launcherRef = ref<InstanceType<typeof ChatLauncher> | null>(null);
 const guidanceHref = '/panduan';
