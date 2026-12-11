@@ -132,7 +132,7 @@ class DashboardController extends Controller
                 'pct' => (int) round(($stageSempro / $totalAdvisees) * 100),
                 'barColor' => 'bg-blue-500',
                 'dotColor' => 'bg-blue-500',
-                'href' => '/dosen/sempro',
+                'href' => '/dosen/penilaian?tipe=sempro',
             ],
             [
                 'name' => 'Sidang Tugas Akhir',
@@ -140,7 +140,7 @@ class DashboardController extends Controller
                 'pct' => (int) round(($stageSidang / $totalAdvisees) * 100),
                 'barColor' => 'bg-emerald-500',
                 'dotColor' => 'bg-emerald-500',
-                'href' => '/dosen/sidang',
+                'href' => '/dosen/penilaian?tipe=sidang',
             ],
         ];
 

@@ -6,7 +6,7 @@ export type LecturerDirectoryEntry = {
     prodi: string;
     jabatan: string | null;
     role?: string;
-    bidangKeahlian?: string;
+    keahlian: string[];
     currentQuota?: number;
     maxQuota?: number;
 };

@@ -189,159 +189,15 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // 2. Data Master Dosen (Matches Front-End masterDosenList)
-        $dosenSeedData = [
-            [
-                'name' => "Dr.Eng. Devy Setiorini Sa'adiyah, S.T., M.S.",
-                'username' => '199201212024062001',
-                'nim_nip' => '199201212024062001',
-                'prodi' => 'Teknik Mesin',
-                'email' => 'devysetiorini@lecturer.itk.ac.id',
-                'jabatan' => 'Lektor',
-            ],
-            [
-                'name' => 'Dr.Eng., Samsu Dlukha Nurcholik, S.T., M.Sc.',
-                'username' => '198903222019031008',
-                'nim_nip' => '198903222019031008',
-                'prodi' => 'Teknik Perkapalan',
-                'email' => 'dlukha@lecturer.itk.ac.id',
-                'jabatan' => 'Lektor Kepala',
-            ],
-            [
-                'name' => 'Rosa Eliviani, S.Kom., M.T.',
-                'username' => '199808102025062011',
-                'nim_nip' => '199808102025062011',
-                'prodi' => 'Teknik Biomedis',
-                'email' => 'rosa.eliviani@lecturer.itk.ac.id',
-                'jabatan' => 'Asisten Ahli',
-            ],
-            [
-                'name' => 'Nisa Rizqiya Fadhliana, S.Kom., M.T.',
-                'role' => 'koordinator',
-                'username' => '198804102019032020',
-                'nim_nip' => '198804102019032020',
-                'prodi' => 'Informatika',
-                'email' => 'nisafadhliana@lecturer.itk.ac.id',
-                'jabatan' => 'Lektor Kepala',
-            ],
-            [
-                'name' => 'Nur Fajri Azhar, S.Kom., M.Kom.',
-                'username' => '199205182019031015',
-                'nim_nip' => '199205182019031015',
-                'prodi' => 'Informatika',
-                'email' => 'fajri@lecturer.itk.ac.id',
-                'jabatan' => 'Lektor',
-            ],
-            [
-                'name' => 'Ramadhan Paninggalih, S.Si., M.Si., M.Sc.',
-                'username' => '199502272020121006',
-                'nim_nip' => '199502272020121006',
-                'prodi' => 'Informatika',
-                'email' => 'ramadhanpaninggalih@lecturer.itk.ac.id',
-                'jabatan' => 'Asisten Ahli',
-            ],
-            [
-                'name' => 'Riska Kurniyanto Abdullah, S.T., M.Kom.',
-                'username' => '198803082020121011',
-                'nim_nip' => '198803082020121011',
-                'prodi' => 'Informatika',
-                'email' => 'riska.abdullah@lecturer.itk.ac.id',
-                'jabatan' => 'Lektor',
-            ],
-            [
-                'name' => 'Rizal Kusuma Putra, M.T.',
-                'username' => '199809162024061001',
-                'nim_nip' => '199809162024061001',
-                'prodi' => 'Informatika',
-                'email' => 'rizal.putra@lecturer.itk.ac.id',
-                'jabatan' => 'Tenaga Pengajar',
-            ],
-            [
-                'name' => 'Ahmad Faisal Ridwan, S.Kom., M.Kom., Ph.D.',
-                'username' => '198901122019031012',
-                'nim_nip' => '198901122019031012',
-                'prodi' => 'Informatika',
-                'email' => 'faisal.ridwan@lecturer.itk.ac.id',
-                'jabatan' => 'Lektor Kepala',
-            ],
-            [
-                'name' => 'Dian Permata Sari, S.Kom., M.Kom.',
-                'username' => '199205182019032015',
-                'nim_nip' => '199205182019032015',
-                'prodi' => 'Informatika',
-                'email' => 'dian.permata@lecturer.itk.ac.id',
-                'jabatan' => 'Lektor',
-            ],
-            [
-                'name' => 'Dr. Budi Wicaksono, M.Kom.',
-                'username' => '198506152015041003',
-                'nim_nip' => '198506152015041003',
-                'prodi' => 'Informatika',
-                'email' => 'budi.wicaksono@lecturer.itk.ac.id',
-                'jabatan' => 'Lektor Kepala',
-            ],
-            [
-                'name' => 'Ir. Hendra Gunawan, S.T., M.T.',
-                'username' => 'EXT-2026-PERTAMINA-01',
-                'nim_nip' => 'EXT-2026-PERTAMINA-01',
-                'prodi' => 'Industri Energi & Migas',
-                'email' => 'hendra.gunawan@pertamina.com',
-                'jabatan' => 'Praktisi Ahli',
-            ],
-            [
-                'name' => 'Joko',
-                'username' => '12345',
-                'nim_nip' => '12345',
-                'prodi' => 'Informatika',
-                'email' => 'joko@itk.ac.id',
-                'jabatan' => 'Tenaga Pengajar',
-            ],
-        ];
-
-        foreach ($dosenSeedData as $d) {
-            User::updateOrCreate(
-                ['email' => $d['email']],
-                [
-                    'name' => $d['name'],
-                    'username' => $d['username'],
-                    'role' => $d['role'] ?? 'dosen',
-                    'nim_nip' => $d['nim_nip'],
-                    'prodi' => $d['prodi'],
-                    'jabatan' => $d['jabatan'],
-                    'password' => bcrypt('password'),
-                ]
-            );
-        }
-
-        $dosenTejo = User::updateOrCreate(
-            ['email' => 'tejo.wahyu@lecturer.itk.ac.id'],
-            [
-                'name' => 'Dr. Ir. Tejo Wahyu Susanto, S.T., M.Kom.',
-                'username' => '198504122010121003',
-                'role' => 'dosen',
-                'nim_nip' => '198504122010121003',
-                'prodi' => 'Informatika',
-                'jabatan' => 'Lektor',
-                'password' => bcrypt('password'),
-            ]
-        );
-
-        $dosenFaisal = User::where('email', 'faisal.ridwan@lecturer.itk.ac.id')->first();
-        $dosenDian = User::where('email', 'dian.permata@lecturer.itk.ac.id')->first();
-        $dosenBudi = User::where('email', 'budi.wicaksono@lecturer.itk.ac.id')->first();
-
-        $dosenRian = User::updateOrCreate(
-            ['email' => 'rian.kurniawan@lecturer.itk.ac.id'],
-            [
-                'name' => 'Rian Kurniawan, S.Kom., M.Eng.',
-                'username' => '199103202020121011',
-                'role' => 'dosen',
-                'nim_nip' => '199103202020121011',
-                'prodi' => 'Informatika',
-                'jabatan' => 'Asisten Ahli',
-                'password' => bcrypt('password'),
-            ]
-        );
+        // 2. Dosen Informatika ITK (14 dosen beserta tag keahlian)
+        $this->call(DosenKeahlianSeeder::class);
+        $dosen = fn (string $nip) => User::where('nim_nip', $nip)->firstOrFail();
+        $koorprodi = $dosen('198804102019032000');
+        $dosenGusti = $dosen('199307152019031008');
+        $dosenFajri = $dosen('199205182019031000');
+        $dosenBowo = $dosen('199008312020121002');
+        $dosenChandra = $dosen('199202202019031000');
+        $dosenSyamsul = $dosen('199002182019031000');
 
         // 3. Kaprodi (Koordinator Prodi)
         $kaprodi = User::updateOrCreate(
@@ -353,34 +209,6 @@ class DatabaseSeeder extends Seeder
                 'nim_nip' => '198003152005011002',
                 'prodi' => 'Informatika',
                 'jabatan' => 'Ketua Program Studi Informatika',
-                'password' => bcrypt('password'),
-            ]
-        );
-
-        // 3b. Koorprodi (Koordinator Tugas Akhir)
-        $koorprodi = User::updateOrCreate(
-            ['email' => 'koorprodi.if@itk.ac.id'],
-            [
-                'name' => 'Dra. Nurul Rahmania, M.T.',
-                'username' => 'koorprodi',
-                'role' => 'koordinator',
-                'nim_nip' => '198801012015041001',
-                'prodi' => 'Informatika',
-                'jabatan' => 'Koordinator Tugas Akhir (Koorpro)',
-                'password' => bcrypt('password'),
-            ]
-        );
-
-        // 3c. Koorprodi tambahan: Nisa Rizqiya (juga tetap dosen)
-        User::updateOrCreate(
-            ['email' => 'nisafadhliana@lecturer.itk.ac.id'],
-            [
-                'name' => 'Nisa Rizqiya Fadhliana, S.Kom., M.T.',
-                'username' => '199009182019032002',
-                'role' => 'koordinator',
-                'nim_nip' => '199009182019032002',
-                'prodi' => 'Informatika',
-                'jabatan' => 'Koordinator Tugas Akhir (Koorpro)',
                 'password' => bcrypt('password'),
             ]
         );
@@ -410,13 +238,13 @@ class DatabaseSeeder extends Seeder
         $mhsPutri = User::where('email', '11211052@student.itk.ac.id')->first();
 
         $titlesData = [
-            // 1. Azka: Koorprodi (P1 - 5 sesi), Faisal (P2 - 5 sesi)
+            // 1. Azka: Nisa (P1 - 5 sesi), Gusti (P2 - 5 sesi)
             [
                 'mahasiswa' => $mhsAzka,
                 'judul' => 'Penerapan Algoritma Genetika dan Large Language Model pada Sistem Penjadwalan Seminar Tugas Akhir',
                 'bidang' => 'Computational Intelligence & Optimasi',
                 'p1' => $koorprodi->id,
-                'p2' => $dosenFaisal->id,
+                'p2' => $dosenGusti->id,
                 'status' => 'disetujui',
                 'catatan_kaprodi' => 'Topik penelitian sangat relevan dan metodologi sudah matang. Disetujui.',
                 'sessions' => [
@@ -426,20 +254,20 @@ class DatabaseSeeder extends Seeder
                     ['tanggal' => '2026-09-24', 'dosen_id' => $koorprodi->id, 'bab' => 'Bab 3 - Mockup UI & Komponen Web', 'rangkuman' => 'Penyusunan prototype antarmuka Vue 3 + Tailwind CSS untuk pendaftaran Sempro.', 'catatan' => 'Desain responsif sudah bagus. Siapkan draf proposal lengkap.', 'status' => 'delivered'],
                     ['tanggal' => '2026-09-28', 'dosen_id' => $koorprodi->id, 'bab' => 'Bab 1-3 - Finalisasi Draf Proposal', 'rangkuman' => 'Review kelengkapan draf proposal, abstrak, dan bukti cek plagiasi Turnitin.', 'catatan' => 'Draf proposal disetujui untuk maju Seminar Proposal.', 'status' => 'delivered'],
 
-                    ['tanggal' => '2026-08-18', 'dosen_id' => $dosenFaisal->id, 'bab' => 'Bab 1 - Batasan Masalah & Variabel', 'rangkuman' => 'Penetapan batasan sistem: penjadwalan tanpa ruangan fisik, fokus kuota dosen.', 'catatan' => 'Batasan masalah sudah spesifik. Lanjutkan tinjauan pustaka Bab 2.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-09-02', 'dosen_id' => $dosenFaisal->id, 'bab' => 'Bab 3 - Representasi Kromosom GA', 'rangkuman' => 'Perancangan kromosom: gen mahasiswa, slot waktu dosen, dan dosen penguji 1 & 2.', 'catatan' => 'Representasi kromosom valid. Tentukan penalty weight.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-09-17', 'dosen_id' => $dosenFaisal->id, 'bab' => 'Bab 3 - ERD & Database Schema', 'rangkuman' => 'Struktur entitas tabel users, mahasiswa, dosen, ketersediaan_waktu, dan jadwal.', 'catatan' => 'Normalisasi tabel jadwal_seminar sudah tepat.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-10-02', 'dosen_id' => $dosenFaisal->id, 'bab' => 'Revisi Pasca Evaluasi Proposal', 'rangkuman' => 'Penyempurnaan slide presentasi seminar proposal.', 'catatan' => 'Slide presentasi sudah terstruktur dengan baik.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-10-05', 'dosen_id' => $dosenFaisal->id, 'bab' => 'Pemeriksaan Akhir Kelayakan Sempro', 'rangkuman' => 'Pengecekan akhir berkas administrasi dan validasi lembar kendali bimbingan.', 'catatan' => 'Disetujui penuh untuk pendaftaran seminar proposal.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-08-18', 'dosen_id' => $dosenGusti->id, 'bab' => 'Bab 1 - Batasan Masalah & Variabel', 'rangkuman' => 'Penetapan batasan sistem: penjadwalan tanpa ruangan fisik, fokus kuota dosen.', 'catatan' => 'Batasan masalah sudah spesifik. Lanjutkan tinjauan pustaka Bab 2.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-09-02', 'dosen_id' => $dosenGusti->id, 'bab' => 'Bab 3 - Representasi Kromosom GA', 'rangkuman' => 'Perancangan kromosom: gen mahasiswa, slot waktu dosen, dan dosen penguji 1 & 2.', 'catatan' => 'Representasi kromosom valid. Tentukan penalty weight.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-09-17', 'dosen_id' => $dosenGusti->id, 'bab' => 'Bab 3 - ERD & Database Schema', 'rangkuman' => 'Struktur entitas tabel users, mahasiswa, dosen, ketersediaan_waktu, dan jadwal.', 'catatan' => 'Normalisasi tabel jadwal_seminar sudah tepat.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-10-02', 'dosen_id' => $dosenGusti->id, 'bab' => 'Revisi Pasca Evaluasi Proposal', 'rangkuman' => 'Penyempurnaan slide presentasi seminar proposal.', 'catatan' => 'Slide presentasi sudah terstruktur dengan baik.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-10-05', 'dosen_id' => $dosenGusti->id, 'bab' => 'Pemeriksaan Akhir Kelayakan Sempro', 'rangkuman' => 'Pengecekan akhir berkas administrasi dan validasi lembar kendali bimbingan.', 'catatan' => 'Disetujui penuh untuk pendaftaran seminar proposal.', 'status' => 'delivered'],
                 ],
             ],
 
-            // 2. Reezqi: Faisal (P1), Koorprodi (P2 - 4 sesi, 1 menunggu paraf)
+            // 2. Reezqi: Gusti (P1), Nisa (P2 - 4 sesi, 1 menunggu paraf)
             [
                 'mahasiswa' => $mhsReezqi,
                 'judul' => 'Optimasi Alokasi Dosen Penguji Ujian Skripsi dengan Pendekatan Constraint Satisfaction Problem dan Algoritma Genetika',
                 'bidang' => 'Computational Intelligence & Optimasi',
-                'p1' => $dosenFaisal->id,
+                'p1' => $dosenGusti->id,
                 'p2' => $koorprodi->id,
                 'status' => 'disetujui',
                 'catatan_kaprodi' => 'Metodologi dan formulasi constraint sudah jelas. Disetujui maju seminar proposal.',
@@ -451,64 +279,64 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
 
-            // 3. Akmal: Tejo (P1), Koorprodi (P2)
+            // 3. Akmal: Fajri (P1), Nisa (P2)
             [
                 'mahasiswa' => $mhsAkmal,
                 'judul' => 'Rancang Bangun Frontend Dashboard Monitoring Progres Bimbingan Tugas Akhir Menggunakan Progressive Web Apps',
                 'bidang' => 'Software Engineering & PWA',
-                'p1' => $dosenTejo->id,
+                'p1' => $dosenFajri->id,
                 'p2' => $koorprodi->id,
                 'status' => 'menunggu',
                 'catatan_kaprodi' => 'Menunggu telaah awal calon pembimbing tugas akhir.',
                 'sessions' => [
-                    ['tanggal' => '2026-08-11', 'dosen_id' => $dosenTejo->id, 'bab' => 'Bab 1 - Pendahuluan', 'rangkuman' => 'Latar belakang kendala monitoring bimbingan via chat informal.', 'catatan' => 'Perjelas fitur PWA yang akan diimplementasikan.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-08-27', 'dosen_id' => $dosenTejo->id, 'bab' => 'Bab 2 - Service Worker & PWA', 'rangkuman' => 'Tinjauan teknologi caching Service Worker.', 'catatan' => 'Bagus.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-09-11', 'dosen_id' => $dosenTejo->id, 'bab' => 'Bab 3 - Desain Integrasi REST API', 'rangkuman' => 'Koneksi state Vue dengan endpoint server.', 'catatan' => 'Gunakan Axios atau Fetch dengan interceptor token.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-09-25', 'dosen_id' => $dosenTejo->id, 'bab' => 'Bab 3 - Penyusunan Instrumen UAT', 'rangkuman' => 'Kuesioner penerimaan pengguna untuk dosen dan mahasiswa.', 'catatan' => 'Disetujui.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-10-06', 'dosen_id' => $dosenTejo->id, 'bab' => 'Bab 1-3 - Finalisasi Berkas Sempro', 'rangkuman' => 'Validasi lembar bimbingan 5 sesi lengkap dosen pembimbing 1.', 'catatan' => 'Acc maju seminar proposal.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-08-11', 'dosen_id' => $dosenFajri->id, 'bab' => 'Bab 1 - Pendahuluan', 'rangkuman' => 'Latar belakang kendala monitoring bimbingan via chat informal.', 'catatan' => 'Perjelas fitur PWA yang akan diimplementasikan.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-08-27', 'dosen_id' => $dosenFajri->id, 'bab' => 'Bab 2 - Service Worker & PWA', 'rangkuman' => 'Tinjauan teknologi caching Service Worker.', 'catatan' => 'Bagus.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-09-11', 'dosen_id' => $dosenFajri->id, 'bab' => 'Bab 3 - Desain Integrasi REST API', 'rangkuman' => 'Koneksi state Vue dengan endpoint server.', 'catatan' => 'Gunakan Axios atau Fetch dengan interceptor token.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-09-25', 'dosen_id' => $dosenFajri->id, 'bab' => 'Bab 3 - Penyusunan Instrumen UAT', 'rangkuman' => 'Kuesioner penerimaan pengguna untuk dosen dan mahasiswa.', 'catatan' => 'Disetujui.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-10-06', 'dosen_id' => $dosenFajri->id, 'bab' => 'Bab 1-3 - Finalisasi Berkas Sempro', 'rangkuman' => 'Validasi lembar bimbingan 5 sesi lengkap dosen pembimbing 1.', 'catatan' => 'Acc maju seminar proposal.', 'status' => 'delivered'],
                 ],
             ],
 
-            // 4. Hari: Koorprodi (P1), Tejo (P2 - 4 sesi, 3 delivered, 1 process)
+            // 4. Hari: Nisa (P1), Fajri (P2 - 4 sesi, 3 delivered, 1 process)
             [
                 'mahasiswa' => $mhsHari,
                 'judul' => 'Pengembangan Antarmuka Sistem Informasi Akademik Tugas Akhir Berbasis Desain Komponen Reusable dan Responsif',
                 'bidang' => 'Human-Computer Interaction & Software Eng.',
                 'p1' => $koorprodi->id,
-                'p2' => $dosenTejo->id,
+                'p2' => $dosenFajri->id,
                 'status' => 'disetujui',
                 'catatan_kaprodi' => 'Topik penelitian disetujui. Lanjutkan persiapan Bab 1-3.',
                 'sessions' => [
-                    ['tanggal' => '2026-08-20', 'dosen_id' => $dosenTejo->id, 'bab' => 'Bab 1 - Rumusan Masalah', 'rangkuman' => 'Fokus responsivitas mobile dan dark mode.', 'catatan' => 'Revisi batasan browser target.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-09-05', 'dosen_id' => $dosenTejo->id, 'bab' => 'Bab 3 - Wireframe & Design System', 'rangkuman' => 'Presentasi mockup dashboard dan halaman bimbingan.', 'catatan' => 'Tingkatkan kontras warna pada status badge.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-09-22', 'dosen_id' => $dosenTejo->id, 'bab' => 'Bab 3 - Evaluasi Heuristik UI', 'rangkuman' => 'Kuesioner Nielsen Norman Group untuk antarmuka SIPTA.', 'catatan' => 'Rancangan kuesioner disetujui.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-09-29', 'dosen_id' => $dosenTejo->id, 'bab' => 'Bab 3 - Draf Bab 1-3 Lengkap', 'rangkuman' => 'Pengecekan tata tulis dan sitasi pustaka IEEE.', 'catatan' => 'Perbaiki penulisan abstrak bahasa inggris.', 'status' => 'process'],
+                    ['tanggal' => '2026-08-20', 'dosen_id' => $dosenFajri->id, 'bab' => 'Bab 1 - Rumusan Masalah', 'rangkuman' => 'Fokus responsivitas mobile dan dark mode.', 'catatan' => 'Revisi batasan browser target.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-09-05', 'dosen_id' => $dosenFajri->id, 'bab' => 'Bab 3 - Wireframe & Design System', 'rangkuman' => 'Presentasi mockup dashboard dan halaman bimbingan.', 'catatan' => 'Tingkatkan kontras warna pada status badge.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-09-22', 'dosen_id' => $dosenFajri->id, 'bab' => 'Bab 3 - Evaluasi Heuristik UI', 'rangkuman' => 'Kuesioner Nielsen Norman Group untuk antarmuka SIPTA.', 'catatan' => 'Rancangan kuesioner disetujui.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-09-29', 'dosen_id' => $dosenFajri->id, 'bab' => 'Bab 3 - Draf Bab 1-3 Lengkap', 'rangkuman' => 'Pengecekan tata tulis dan sitasi pustaka IEEE.', 'catatan' => 'Perbaiki penulisan abstrak bahasa inggris.', 'status' => 'process'],
                 ],
             ],
 
-            // 5. Junnior: Budi (P1), Koorprodi (P2 - 3 sesi)
+            // 5. Junnior: Chandra (P1), Nisa (P2 - 3 sesi)
             [
                 'mahasiswa' => $mhsJunnior,
                 'judul' => 'Rancang Bangun Arsitektur Microservices dan Keamanan Data pada Portal Layanan Ujian Tugas Akhir',
                 'bidang' => 'Cloud Computing & Cyber Security',
-                'p1' => $dosenBudi->id,
+                'p1' => $dosenChandra->id,
                 'p2' => $koorprodi->id,
                 'status' => 'revisi',
                 'catatan_kaprodi' => 'Perjelas studi kasus pembanding dan batasan pengujian keamanan sistem pada bagian latar belakang.',
                 'sessions' => [
-                    ['tanggal' => '2026-08-26', 'dosen_id' => $dosenTejo->id, 'bab' => 'Bab 1 - Analisis Ancaman Keamanan', 'rangkuman' => 'Penerapan JWT dan otorisasi RBAC.', 'catatan' => 'Tambahkan mitigasi serangan CSRF & XSS.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-09-12', 'dosen_id' => $dosenTejo->id, 'bab' => 'Bab 3 - Skema Komunikasi REST & Event', 'rangkuman' => 'Desain kontrak JSON API untuk backend.', 'catatan' => 'Validasi payload skema sudah bagus.', 'status' => 'delivered'],
-                    ['tanggal' => '2026-09-27', 'dosen_id' => $dosenTejo->id, 'bab' => 'Bab 3 - Deployment Docker', 'rangkuman' => 'Containerization backend services.', 'catatan' => 'Tambahkan docker-compose di lampiran.', 'status' => 'process'],
+                    ['tanggal' => '2026-08-26', 'dosen_id' => $dosenFajri->id, 'bab' => 'Bab 1 - Analisis Ancaman Keamanan', 'rangkuman' => 'Penerapan JWT dan otorisasi RBAC.', 'catatan' => 'Tambahkan mitigasi serangan CSRF & XSS.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-09-12', 'dosen_id' => $dosenFajri->id, 'bab' => 'Bab 3 - Skema Komunikasi REST & Event', 'rangkuman' => 'Desain kontrak JSON API untuk backend.', 'catatan' => 'Validasi payload skema sudah bagus.', 'status' => 'delivered'],
+                    ['tanggal' => '2026-09-27', 'dosen_id' => $dosenFajri->id, 'bab' => 'Bab 3 - Deployment Docker', 'rangkuman' => 'Containerization backend services.', 'catatan' => 'Tambahkan docker-compose di lampiran.', 'status' => 'process'],
                 ],
             ],
 
-            // 6. Bagus: Koorprodi (P1), Dian (P2)
+            // 6. Bagus: Nisa (P1), Bowo (P2)
             [
                 'mahasiswa' => $mhsBagus,
                 'judul' => 'Implementasi NLP dan Named Entity Recognition untuk Ekstraksi Otomatis Dokumen Skripsi',
                 'bidang' => 'Natural Language Processing',
                 'p1' => $koorprodi->id,
-                'p2' => $dosenDian->id,
+                'p2' => $dosenBowo->id,
                 'status' => 'menunggu',
                 'catatan_kaprodi' => 'Dalam antrean telaah oleh calon pembimbing.',
                 'sessions' => [
@@ -520,24 +348,24 @@ class DatabaseSeeder extends Seeder
                 ],
             ],
 
-            // 7. Kevin: Koorprodi (P1), Rian (P2)
+            // 7. Kevin: Nisa (P1), Syamsul (P2)
             [
                 'mahasiswa' => $mhsKevin,
                 'judul' => 'Pengembangan Sistem Deteksi Intrusi Jaringan Berbasis Deep Learning dan Packet Inspection',
                 'bidang' => 'Keamanan Siber & Jaringan',
                 'p1' => $koorprodi->id,
-                'p2' => $dosenRian->id,
+                'p2' => $dosenSyamsul->id,
                 'status' => 'menunggu',
                 'catatan_kaprodi' => 'Pengajuan usulan judul baru dari mahasiswa, menunggu review kelayakan dan metodologi.',
                 'sessions' => [],
             ],
 
-            // 8. Putri: Dian (P1), Koorprodi (P2)
+            // 8. Putri: Bowo (P1), Nisa (P2)
             [
                 'mahasiswa' => $mhsPutri,
                 'judul' => 'Sistem Rekomendasi Pemilihan Topik Skripsi Menggunakan Content-Based Filtering dan Analisis Minat Bakat',
                 'bidang' => 'Sistem Cerdas & Rekomendasi',
-                'p1' => $dosenDian->id,
+                'p1' => $dosenBowo->id,
                 'p2' => $koorprodi->id,
                 'status' => 'disetujui',
                 'catatan_kaprodi' => 'Topik penelitian sangat bagus dan metodologi filtering sesuai. Disetujui.',
@@ -697,8 +525,8 @@ class DatabaseSeeder extends Seeder
                 'email' => 'akmal.falah@student.itk.ac.id',
                 'judul' => 'Sistem Rekomendasi Pemilihan Topik Skripsi Menggunakan Content-Based Filtering dan Algoritma Genetika',
                 'kbk' => 'AI & Data Science',
-                'p1' => $dosenFaisal->id,
-                'p2' => $dosenDian->id,
+                'p1' => $dosenGusti->id,
+                'p2' => $dosenBowo->id,
             ],
             [
                 'name' => 'Hari Prasetyo',
@@ -706,8 +534,8 @@ class DatabaseSeeder extends Seeder
                 'email' => '11231030@student.itk.ac.id',
                 'judul' => 'Deteksi Serangan DDoS Menggunakan Algoritma Machine Learning pada Software Defined Network',
                 'kbk' => 'Cybersecurity',
-                'p1' => $dosenTejo->id,
-                'p2' => $dosenBudi->id,
+                'p1' => $dosenFajri->id,
+                'p2' => $dosenChandra->id,
             ],
             [
                 'name' => 'Junnior Ravelino',
@@ -715,8 +543,8 @@ class DatabaseSeeder extends Seeder
                 'email' => '11231034@student.itk.ac.id',
                 'judul' => 'Implementasi IoT untuk Monitoring Kualitas Air Tambak Berbasis LoRaWAN dan Protokol MQTT',
                 'kbk' => 'IoT & Wireless',
-                'p1' => $dosenRian->id,
-                'p2' => $dosenTejo->id,
+                'p1' => $dosenSyamsul->id,
+                'p2' => $dosenFajri->id,
             ],
             [
                 'name' => 'Bagus Prasetyo',
@@ -724,7 +552,7 @@ class DatabaseSeeder extends Seeder
                 'email' => '11211018@student.itk.ac.id',
                 'judul' => 'Pengembangan Microservices Arsitektur pada Sistem Informasi Akademik Perguruan Tinggi',
                 'kbk' => 'Software Engineering',
-                'p1' => $dosenFaisal->id,
+                'p1' => $dosenGusti->id,
                 'p2' => $koorprodi->id,
             ],
             [
@@ -733,8 +561,8 @@ class DatabaseSeeder extends Seeder
                 'email' => '11221045@student.itk.ac.id',
                 'judul' => 'Analisis Sentimen Ulasan Pengguna Aplikasi Mobile Menggunakan IndoBERT dan BiLSTM',
                 'kbk' => 'AI & Data Science',
-                'p1' => $dosenDian->id,
-                'p2' => $dosenFaisal->id,
+                'p1' => $dosenBowo->id,
+                'p2' => $dosenGusti->id,
             ],
             [
                 'name' => 'Putri Ayu Lestari',
@@ -743,7 +571,7 @@ class DatabaseSeeder extends Seeder
                 'judul' => 'Sistem Pendukung Keputusan Penilaian Kinerja Dosen Menggunakan Metode TOPSIS Terbobot',
                 'kbk' => 'Software Engineering',
                 'p1' => $koorprodi->id,
-                'p2' => $dosenBudi->id,
+                'p2' => $dosenChandra->id,
             ],
             [
                 'name' => 'Daffa Ramadhan',
@@ -751,8 +579,8 @@ class DatabaseSeeder extends Seeder
                 'email' => '11221012@student.itk.ac.id',
                 'judul' => 'Analisis Kerentanan Web Menggunakan Metode OWASP Top 10 dan Static Application Security Testing',
                 'kbk' => 'Cybersecurity',
-                'p1' => $dosenTejo->id,
-                'p2' => $dosenRian->id,
+                'p1' => $dosenFajri->id,
+                'p2' => $dosenSyamsul->id,
             ],
             [
                 'name' => 'Rahmat Hidayat',
@@ -760,8 +588,8 @@ class DatabaseSeeder extends Seeder
                 'email' => '11221067@student.itk.ac.id',
                 'judul' => 'Klasifikasi Citra Rontgen Paru-Paru Menggunakan Convolutional Neural Network (CNN) ResNet-50',
                 'kbk' => 'AI & Data Science',
-                'p1' => $dosenFaisal->id,
-                'p2' => $dosenTejo->id,
+                'p1' => $dosenGusti->id,
+                'p2' => $dosenFajri->id,
             ],
             [
                 'name' => 'Siti Nur Aisyah',
@@ -769,8 +597,8 @@ class DatabaseSeeder extends Seeder
                 'email' => '11231055@student.itk.ac.id',
                 'judul' => 'Prediksi Kelulusan Mahasiswa Tepat Waktu Menggunakan Algoritma Random Forest dan XGBoost',
                 'kbk' => 'AI & Data Science',
-                'p1' => $dosenDian->id,
-                'p2' => $dosenBudi->id,
+                'p1' => $dosenBowo->id,
+                'p2' => $dosenChandra->id,
             ],
             [
                 'name' => 'Fajar Nugroho',
@@ -778,7 +606,7 @@ class DatabaseSeeder extends Seeder
                 'email' => '11231021@student.itk.ac.id',
                 'judul' => 'Rancang Bangun CI/CD Pipeline Otomatis Menggunakan GitOps dan Kubernetes pada Cloud Server',
                 'kbk' => 'Software Engineering',
-                'p1' => $dosenBudi->id,
+                'p1' => $dosenChandra->id,
                 'p2' => $koorprodi->id,
             ],
             [
@@ -787,8 +615,8 @@ class DatabaseSeeder extends Seeder
                 'email' => '11221008@student.itk.ac.id',
                 'judul' => 'Analisis Pola Keranjang Belanja Pelanggan Menggunakan Algoritma FP-Growth pada E-Commerce',
                 'kbk' => 'AI & Data Science',
-                'p1' => $dosenDian->id,
-                'p2' => $dosenFaisal->id,
+                'p1' => $dosenBowo->id,
+                'p2' => $dosenGusti->id,
             ],
             [
                 'name' => 'Dimas Pratama',
@@ -796,8 +624,8 @@ class DatabaseSeeder extends Seeder
                 'email' => '11211033@student.itk.ac.id',
                 'judul' => 'Smart Home Energy Management System Berbasis NodeMCU ESP32 dan Dashboard Web Realtime',
                 'kbk' => 'IoT & Wireless',
-                'p1' => $dosenRian->id,
-                'p2' => $dosenTejo->id,
+                'p1' => $dosenSyamsul->id,
+                'p2' => $dosenFajri->id,
             ],
             [
                 'name' => 'Tiara Kusuma',
@@ -805,8 +633,8 @@ class DatabaseSeeder extends Seeder
                 'email' => '11221089@student.itk.ac.id',
                 'judul' => 'Peringkasan Teks Otomatis Dokumen Berita Bahasa Indonesia Menggunakan Metode TextRank',
                 'kbk' => 'AI & Data Science',
-                'p1' => $dosenFaisal->id,
-                'p2' => $dosenDian->id,
+                'p1' => $dosenGusti->id,
+                'p2' => $dosenBowo->id,
             ],
             [
                 'name' => 'Yoga Pratama',
@@ -814,8 +642,8 @@ class DatabaseSeeder extends Seeder
                 'email' => '11231077@student.itk.ac.id',
                 'judul' => 'Implementasi Infrastruktur Server Berbasis Docker Swarm untuk Peningkatan High Availability Sistem',
                 'kbk' => 'Software Engineering',
-                'p1' => $dosenBudi->id,
-                'p2' => $dosenRian->id,
+                'p1' => $dosenChandra->id,
+                'p2' => $dosenSyamsul->id,
             ],
             [
                 'name' => 'Naufal Farhan',
@@ -823,8 +651,8 @@ class DatabaseSeeder extends Seeder
                 'email' => '11221056@student.itk.ac.id',
                 'judul' => 'Verifikasi Ijazah Digital Menggunakan Smart Contract Ethereum dan Algoritma Hashing SHA-256',
                 'kbk' => 'Cybersecurity',
-                'p1' => $dosenTejo->id,
-                'p2' => $dosenFaisal->id,
+                'p1' => $dosenFajri->id,
+                'p2' => $dosenGusti->id,
             ],
             [
                 'name' => 'Gita Safitri',
@@ -833,7 +661,7 @@ class DatabaseSeeder extends Seeder
                 'judul' => 'Rancang Bangun Aplikasi Mobile Pelaporan Fasilitas Kampus Menggunakan Flutter dan Clean Architecture',
                 'kbk' => 'Software Engineering',
                 'p1' => $koorprodi->id,
-                'p2' => $dosenDian->id,
+                'p2' => $dosenBowo->id,
             ],
             [
                 'name' => 'Ilham Maulana',
@@ -842,7 +670,7 @@ class DatabaseSeeder extends Seeder
                 'judul' => 'Evaluasi Usabilitas dan Redesain Antarmuka Portal Tugas Akhir Menggunakan Metode User-Centered Design',
                 'kbk' => 'Software Engineering',
                 'p1' => $koorprodi->id,
-                'p2' => $dosenTejo->id,
+                'p2' => $dosenFajri->id,
             ],
             [
                 'name' => 'Mega Utami',
@@ -850,8 +678,8 @@ class DatabaseSeeder extends Seeder
                 'email' => '11221094@student.itk.ac.id',
                 'judul' => 'Sistem Autentikasi Multifaktor Menggunakan Time-Based One-Time Password dan Biometrik Wajah',
                 'kbk' => 'Cybersecurity',
-                'p1' => $dosenTejo->id,
-                'p2' => $dosenBudi->id,
+                'p1' => $dosenFajri->id,
+                'p2' => $dosenChandra->id,
             ],
         ];
 
@@ -905,7 +733,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'judul_ta' => 'Rancang Bangun Sistem Pengenalan Pola Wajah Real-Time Berbasis Deep Learning',
                     'bidang_penelitian' => 'Kecerdasan Buatan (AI) & Computer Vision',
-                    'pembimbing_1_id' => $dosenTejo->id,
+                    'pembimbing_1_id' => $dosenFajri->id,
                     'pembimbing_2_id' => $koorprodi->id,
                     'telah_konsultasi' => true,
                     'status' => 'disetujui',
@@ -929,10 +757,10 @@ class DatabaseSeeder extends Seeder
                 ['tipe' => 'sidang', 'pendaftaran_id' => $sidangIqbal->id],
                 [
                     'mahasiswa_id' => $mhsIqbal->id,
-                    'pembimbing_1_id' => $dosenTejo->id,
+                    'pembimbing_1_id' => $dosenFajri->id,
                     'pembimbing_2_id' => $koorprodi->id,
-                    'penguji_1_id' => $dosenFaisal->id,
-                    'penguji_2_id' => $dosenDian->id,
+                    'penguji_1_id' => $dosenGusti->id,
+                    'penguji_2_id' => $dosenBowo->id,
                     'tanggal' => now()->subMonths(1)->toDateString(),
                     'jam_mulai' => '09:00:00',
                     'jam_selesai' => '10:30:00',
@@ -942,12 +770,12 @@ class DatabaseSeeder extends Seeder
             );
 
             Penilaian::updateOrCreate(
-                ['penjadwalan_id' => $jadwalIqbal->id, 'dosen_id' => $dosenFaisal->id],
+                ['penjadwalan_id' => $jadwalIqbal->id, 'dosen_id' => $dosenGusti->id],
                 ['nilai' => 88.5, 'catatan' => 'Pemaparan dan penguasaan materi sangat baik.']
             );
 
             Penilaian::updateOrCreate(
-                ['penjadwalan_id' => $jadwalIqbal->id, 'dosen_id' => $dosenDian->id],
+                ['penjadwalan_id' => $jadwalIqbal->id, 'dosen_id' => $dosenBowo->id],
                 ['nilai' => 86.0, 'catatan' => 'Dokumentasi rapi dan metodologi tepat.']
             );
         }
@@ -955,7 +783,7 @@ class DatabaseSeeder extends Seeder
         // 9. Notifikasi Demo Lintas Portal
         $demoUsers = User::whereIn('email', [
             'akmal.falah@student.itk.ac.id',
-            'tejo.wahyu@lecturer.itk.ac.id',
+            'fajri@lecturer.itk.ac.id',
             'kaprodi.if@itk.ac.id',
             'tendik.fsti@itk.ac.id',
         ])->get()->keyBy('email');
@@ -981,9 +809,9 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        if (isset($demoUsers['tejo.wahyu@lecturer.itk.ac.id'])) {
+        if (isset($demoUsers['fajri@lecturer.itk.ac.id'])) {
             Notification::updateOrCreate(
-                ['user_id' => $demoUsers['tejo.wahyu@lecturer.itk.ac.id']->id, 'title' => 'Jadwal Ujian Menguji Ditetapkan'],
+                ['user_id' => $demoUsers['fajri@lecturer.itk.ac.id']->id, 'title' => 'Jadwal Ujian Menguji Ditetapkan'],
                 [
                     'message' => 'Anda ditugaskan sebagai Penguji pada Seminar Proposal mahasiswa Akmal Falah Maulana.',
                     'type' => 'calendar',

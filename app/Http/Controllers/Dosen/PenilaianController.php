@@ -8,6 +8,7 @@ use App\Models\PendaftaranSempro;
 use App\Models\PendaftaranSidang;
 use App\Models\Penilaian;
 use App\Models\Penjadwalan;
+use App\Models\RescheduleRequest;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -36,8 +37,10 @@ class PenilaianController extends Controller
             ->latest('tanggal')
             ->get();
 
+        $requests = RescheduleRequest::where('diminta_oleh', $user->id)->whereIn('penjadwalan_id', $jadwalUji->pluck('id'))->latest('id')->get()->unique('penjadwalan_id')->keyBy('penjadwalan_id');
+
         return Inertia::render('Dosen/Penilaian', [
-            'dbJadwalUji' => $jadwalUji->map(function ($exam) use ($user) {
+            'dbJadwalUji' => $jadwalUji->map(function ($exam) use ($user, $requests) {
                 $ids = $exam->examinerIds();
                 $scores = $exam->penilaian->whereIn('dosen_id', $ids);
                 $mine = $scores->firstWhere('dosen_id', $user->id);
@@ -50,6 +53,8 @@ class PenilaianController extends Controller
                     'jumlah_penilaian' => $scores->count(),
                     'nilai_akhir' => count($ids) === 2 && $scores->count() === 2 ? round($scores->avg('nilai'), 2) : null,
                     'dapat_menilai' => $exam->status === 'terpublikasi' && count($ids) === 2 && in_array($user->id, $ids) && ! $mine,
+                    'peran_saya' => in_array($user->id, [$exam->penguji_1_id, $exam->penguji_2_id]) ? 'penguji' : 'pembimbing',
+                    'pengajuan_berhalangan' => $requests->get($exam->id)?->only(['jenis', 'status', 'catatan_kaprodi']),
                 ]);
             }),
         ]);

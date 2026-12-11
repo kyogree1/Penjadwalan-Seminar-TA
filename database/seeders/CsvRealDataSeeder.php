@@ -21,6 +21,7 @@ class CsvRealDataSeeder extends Seeder
 
     public function run(): void
     {
+        $this->call(DosenKeahlianSeeder::class);
         $this->seedFixedRoles();
 
         $semproPath = base_path('sempro-ta.csv');
@@ -296,10 +297,10 @@ class CsvRealDataSeeder extends Seeder
             $mhs = $this->getOrCreateMahasiswa($nim, $namaMhs);
 
             // 2. Get or create Lecturers
-            $p1 = $pembimbing1Name ? $this->getOrCreateDosen($pembimbing1Name) : null;
-            $p2 = $pembimbing2Name ? $this->getOrCreateDosen($pembimbing2Name) : null;
-            $u1 = $penguji1Name ? $this->getOrCreateDosen($penguji1Name) : null;
-            $u2 = $penguji2Name ? $this->getOrCreateDosen($penguji2Name) : null;
+            $p1 = $pembimbing1Name ? $this->findDosen($pembimbing1Name) : null;
+            $p2 = $pembimbing2Name ? $this->findDosen($pembimbing2Name) : null;
+            $u1 = $penguji1Name ? $this->findDosen($penguji1Name) : null;
+            $u2 = $penguji2Name ? $this->findDosen($penguji2Name) : null;
 
             // 3. Create or update Pengajuan Judul (Status: disetujui)
             if ($judul) {
@@ -406,40 +407,14 @@ class CsvRealDataSeeder extends Seeder
         return $user;
     }
 
-    private function getOrCreateDosen(string $name): User
+    private function findDosen(string $name): ?User
     {
-        $cleanName = trim(preg_replace('/\s+/', ' ', $name));
-        if (isset($this->lecturerCache[$cleanName])) {
-            return $this->lecturerCache[$cleanName];
+        $key = DosenKeahlianSeeder::baseName($name);
+        if (! array_key_exists($key, $this->lecturerCache)) {
+            $this->lecturerCache[$key] = User::whereNotNull('keahlian')->get()->first(fn (User $user) => DosenKeahlianSeeder::baseName($user->name) === $key);
         }
 
-        // Cari by name
-        $existing = User::where('role', 'dosen')->where('name', $cleanName)->first();
-        if ($existing) {
-            $this->lecturerCache[$cleanName] = $existing;
-
-            return $existing;
-        }
-
-        // Generate synthetic NIP based on crc32
-        $nipCode = '198'.sprintf('%015d', abs(crc32($cleanName)));
-        $nip = substr($nipCode, 0, 18);
-        $email = strtolower(explode(' ', trim(preg_replace('/[^a-zA-Z\s]/', '', $cleanName)))[0] ?? 'dosen').'.'.substr($nip, -4).'@lecturer.itk.ac.id';
-
-        $user = User::create([
-            'name' => $cleanName,
-            'username' => $nip,
-            'email' => $email,
-            'role' => 'dosen',
-            'nim_nip' => $nip,
-            'prodi' => 'S1 Informatika',
-            'jabatan' => 'Dosen Pembimbing & Penguji',
-            'password' => Hash::make('password'),
-        ]);
-
-        $this->lecturerCache[$cleanName] = $user;
-
-        return $user;
+        return $this->lecturerCache[$key];
     }
 
     private function parseIndonesianDate(string $raw): string

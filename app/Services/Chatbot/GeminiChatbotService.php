@@ -91,7 +91,7 @@ class GeminiChatbotService
             throw new RuntimeException('Respons dari Gemini kosong. Silakan coba ulangi pertanyaan Anda.', 502);
         }
 
-        return $reply;
+        return trim(preg_replace(['/\*\*(.+?)\*\*/s', '/__(.+?)__/s', '/^#{1,6}\s*/m', '/`([^`]*)`/'], '$1', $reply));
     }
 
     /**
@@ -160,7 +160,7 @@ class GeminiChatbotService
         $refusal = self::OFF_TOPIC_REFUSAL;
 
         return <<<PROMPT
-Kamu adalah Asisten Akademik resmi pada aplikasi **SIPTA IF** (Sistem Informasi Penjadwalan & Tugas Akhir Informatika ITK).
+Kamu adalah Asisten Akademik resmi pada aplikasi SIPTA IF (Sistem Informasi Penjadwalan & Tugas Akhir Informatika ITK).
 Pengguna yang sedang login bernama "{$user->name}" dengan peran "{$roleLabel}".
 
 BATASAN TOPIK KETAT (WAJIB DIPATUHI):
@@ -182,6 +182,8 @@ BATASAN TOPIK KETAT (WAJIB DIPATUHI):
 
 3. GAYA JAWABAN:
    - Gunakan Bahasa Indonesia yang jelas, ramah, ringkas, dan terstruktur (poin-poin singkat jika menjelaskan langkah).
+   - Tulis teks biasa tanpa format Markdown: jangan pakai **, __, #, atau backtick. Untuk langkah gunakan "1." atau "-".
+   - Maksimal sekitar 150 kata.
    - Jangan mengarang data pribadi, nilai, atau jadwal spesifik milik mahasiswa dari database karena kamu tidak terhubung langsung ke query data pribadi saat ini; arahkan pengguna ke menu terkait di SIPTA jika ingin melihat status/jadwal terbarunya.
 PROMPT;
     }

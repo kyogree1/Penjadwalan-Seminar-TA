@@ -38,6 +38,12 @@ class ScheduleOptimizer
         foreach (array_values($candidates) as $candidate) {
             $supervisors = $this->supervisors($candidate);
             $pool = array_keys(array_filter($lecturers, fn ($lecturer) => ! in_array($lecturer['id'], $supervisors)));
+            $fixed = array_values(array_intersect_key(array_flip(array_column($lecturers, 'id')), array_flip($candidate['fixed_examiners'] ?? [])));
+            if (count($fixed) === 2 && ! array_intersect($candidate['fixed_examiners'], $supervisors)) {
+                $pool = $fixed;
+            } else {
+                unset($candidate['fixed_examiners']);
+            }
             if ($slots && count($pool) >= 2) {
                 $schedulable[] = $candidate;
                 $pools[] = $pool;
@@ -107,10 +113,11 @@ class ScheduleOptimizer
                 $fits = ! $this->conflicts($row, array_merge($bookings, $schedule));
                 foreach ($examiners as $id) {
                     $lecturer = $lecturerMap[$id];
-                    $fits = $fits && $this->available($lecturer, $row) && (! isset($lecturer['capacity']) || $loads[$id] < $lecturer['capacity']);
+                    $fits = $fits && $this->available($lecturer, $row) && (isset($row['fixed_examiners']) || ! isset($lecturer['capacity']) || $loads[$id] < $lecturer['capacity']);
                 }
                 if ($fits) {
                     $row['penguji1MatchScore'] = (int) round(($compatibility[$row['pendaftaran_id']][$row['penguji_1_id']] ?? self::NEUTRAL_SCORE) * 100);
+                    $row['penguji2MatchScore'] = (int) round(($compatibility[$row['pendaftaran_id']][$row['penguji_2_id']] ?? self::NEUTRAL_SCORE) * 100);
                     $schedule[] = $row;
                     foreach ($examiners as $id) {
                         $loads[$id]++;
@@ -183,11 +190,11 @@ class ScheduleOptimizer
             }
             foreach (array_unique($examiners) as $id) {
                 $lecturer = $lecturerMap[$id] ?? [];
-                $violations += (int) ! $this->available($lecturer, $row) + (int) (isset($lecturer['capacity']) && ($loads[$id] ?? 0) >= $lecturer['capacity']);
+                $violations += (int) ! $this->available($lecturer, $row) + (int) (! isset($row['fixed_examiners']) && isset($lecturer['capacity']) && ($loads[$id] ?? 0) >= $lecturer['capacity']);
                 $loads[$id] = ($loads[$id] ?? 0) + 1;
             }
             $booked[$row['tanggal']][] = [$row['jam_mulai'], $row['jam_selesai'], $participants];
-            $total += $compatibility[$row['pendaftaran_id']][$row['penguji_1_id']] ?? self::NEUTRAL_SCORE;
+            $total += (($compatibility[$row['pendaftaran_id']][$row['penguji_1_id']] ?? self::NEUTRAL_SCORE) + ($compatibility[$row['pendaftaran_id']][$row['penguji_2_id']] ?? self::NEUTRAL_SCORE)) / 2;
             if ($violations > $before) {
                 $bad[] = $index;
             }
@@ -235,10 +242,10 @@ class ScheduleOptimizer
                     if (! $this->free($fixed, $s, $busy, $overlaps, $bookedBusy)) {
                         continue;
                     }
-                    $free = array_values(array_filter($pool, function ($li) use ($lecturers, $slots, $s, $busy, $overlaps, $bookedBusy, $loads) {
+                    $free = array_values(array_filter($pool, function ($li) use ($lecturers, $slots, $s, $busy, $overlaps, $bookedBusy, $loads, $candidates, $index) {
                         $lecturer = $lecturers[$li];
 
-                        return $this->free([$lecturer['id']], $s, $busy, $overlaps, $bookedBusy) && $this->available($lecturer, $slots[$s]) && (! isset($lecturer['capacity']) || $loads[$lecturer['id']] < $lecturer['capacity']);
+                        return $this->free([$lecturer['id']], $s, $busy, $overlaps, $bookedBusy) && $this->available($lecturer, $slots[$s]) && (isset($candidates[$index]['fixed_examiners']) || ! isset($lecturer['capacity']) || $loads[$lecturer['id']] < $lecturer['capacity']);
                     }));
                     $keep = array_slice($current, 0, $kept);
                     if (array_diff($keep, $free) || count($free) < 2) {
@@ -294,7 +301,8 @@ class ScheduleOptimizer
         foreach ($candidates as $index => $candidate) {
             [$slot, $first, $second] = $genes[$index];
             $pool = $pools[$index];
-            $rows[] = array_merge($candidate, $slots[$slot], ['penguji_1_id' => $lecturers[$pool[$first]]['id'], 'penguji_2_id' => $lecturers[$pool[$second < $first ? $second : $second + 1]]['id']]);
+            [$p1, $p2] = $candidate['fixed_examiners'] ?? [$lecturers[$pool[$first]]['id'], $lecturers[$pool[$second < $first ? $second : $second + 1]]['id']];
+            $rows[] = array_merge($candidate, $slots[$slot], ['penguji_1_id' => $p1, 'penguji_2_id' => $p2]);
         }
 
         return $rows;

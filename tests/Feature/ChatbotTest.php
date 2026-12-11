@@ -101,6 +101,18 @@ class ChatbotTest extends TestCase
         });
     }
 
+    public function test_markdown_in_reply_is_stripped_to_plain_text(): void
+    {
+        config()->set('services.gemini.key', 'test-gemini-key');
+        config()->set('services.gemini.model', 'gemini-3.5-flash-lite');
+        Http::fake(['*' => Http::response(['candidates' => [['content' => ['parts' => [['text' => "### Langkah\n1. Buka **Pendaftaran Sempro** di `/pendaftaran/sempro`."]]]]]], 200)]);
+
+        $this->actingAs(User::factory()->create(['role' => 'mahasiswa']))
+            ->postJson('/chatbot/message', ['message' => 'Bagaimana cara daftar sempro?'])
+            ->assertOk()
+            ->assertExactJson(['reply' => "Langkah\n1. Buka Pendaftaran Sempro di /pendaftaran/sempro."]);
+    }
+
     public function test_prompt_injection_is_refused_locally_without_calling_gemini(): void
     {
         config()->set('services.gemini.key', 'test-gemini-key');

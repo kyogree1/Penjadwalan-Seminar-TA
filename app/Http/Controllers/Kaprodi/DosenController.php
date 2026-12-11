@@ -17,9 +17,9 @@ class DosenController extends Controller
 {
     public function index(): Response
     {
-        $dosenList = User::where('role', 'dosen')
+        $dosenList = User::whereIn('role', ['dosen', 'koordinator'])
             ->orderBy('id')
-            ->get(['id', 'name', 'email', 'nim_nip', 'prodi', 'jabatan'])
+            ->get(['id', 'name', 'email', 'nim_nip', 'prodi', 'jabatan', 'keahlian'])
             ->map(fn (User $user) => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -27,6 +27,7 @@ class DosenController extends Controller
                 'nip' => $user->nim_nip !== null ? preg_replace('/^NIP:\s*/i', '', $user->nim_nip) : null,
                 'prodi' => $user->prodi,
                 'jabatan' => $user->jabatan,
+                'keahlian' => $user->keahlian ?? [],
             ]);
 
         return Inertia::render('Kaprodi/Dosen', [
@@ -63,7 +64,7 @@ class DosenController extends Controller
                 User::create([
                     'name' => $data['name'], 'email' => $data['email'],
                     'username' => $data['nip'], 'nim_nip' => $data['nip'],
-                    'prodi' => $data['prodi'], 'jabatan' => $data['jabatan'] ?: null,
+                    'prodi' => $data['prodi'], 'jabatan' => $data['jabatan'] ?: null, 'keahlian' => LecturerCsv::tags(explode(';', $data['keahlian'])),
                     'role' => 'dosen', 'password' => bcrypt(Str::random(40)),
                 ]);
             }
@@ -80,6 +81,8 @@ class DosenController extends Controller
             'nip' => ['required', 'string', 'max:50', Rule::unique('users', 'username'), Rule::unique('users', 'nim_nip')],
             'prodi' => ['required', 'string', 'max:100'],
             'jabatan' => ['nullable', 'string', 'max:100'],
+            'keahlian' => ['nullable', 'array', 'max:30'],
+            'keahlian.*' => ['string', 'max:50'],
         ]);
 
         User::create([
@@ -89,6 +92,7 @@ class DosenController extends Controller
             'nim_nip' => $validated['nip'],
             'prodi' => $validated['prodi'],
             'jabatan' => $validated['jabatan'] ?? null,
+            'keahlian' => LecturerCsv::tags($validated['keahlian'] ?? []),
             'role' => 'dosen',
             'password' => bcrypt(Str::random(40)),
         ]);
@@ -98,7 +102,7 @@ class DosenController extends Controller
 
     public function update(Request $request, $id)
     {
-        $user = User::where('role', 'dosen')->findOrFail($id);
+        $user = User::whereIn('role', ['dosen', 'koordinator'])->findOrFail($id);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -106,6 +110,8 @@ class DosenController extends Controller
             'nip' => ['required', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user->id), Rule::unique('users', 'nim_nip')->ignore($user->id)],
             'prodi' => ['required', 'string', 'max:100'],
             'jabatan' => ['nullable', 'string', 'max:100'],
+            'keahlian' => ['nullable', 'array', 'max:30'],
+            'keahlian.*' => ['string', 'max:50'],
         ]);
 
         $user->update([
@@ -115,7 +121,7 @@ class DosenController extends Controller
             'nim_nip' => $validated['nip'],
             'prodi' => $validated['prodi'],
             'jabatan' => $validated['jabatan'] ?? null,
-        ]);
+        ] + ($request->has('keahlian') ? ['keahlian' => LecturerCsv::tags($validated['keahlian'] ?? [])] : []));
 
         return redirect()->back()->with('success', 'Data dosen berhasil diperbarui!');
     }

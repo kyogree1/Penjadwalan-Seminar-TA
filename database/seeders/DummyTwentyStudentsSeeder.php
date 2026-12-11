@@ -20,34 +20,13 @@ class DummyTwentyStudentsSeeder extends Seeder
     public function run(): void
     {
         $defaultPassword = Hash::make('password');
+        $this->call(DosenKeahlianSeeder::class);
 
         // =========================================================================
-        // 1. SETUP DOSEN / LECTURERS (22 Dosen Lengkap)
+        // 1. SETUP DOSEN / LECTURERS (Kaprodi; 14 dosen dari DosenKeahlianSeeder)
         // =========================================================================
         $dosenList = [
-            ['name' => "Dr.Eng. Devy Setiorini Sa'adiyah, S.T., M.S.", 'email' => 'devysetiorini@lecturer.itk.ac.id', 'nip' => '198501152014042001', 'role' => 'dosen', 'jabatan' => 'Lektor', 'bidang' => 'AI & Data Science'],
-            ['name' => 'Dr.Eng., Samsu Dlukha Nurcholik, S.T., M.Sc.', 'email' => 'dlukha@lecturer.itk.ac.id', 'nip' => '198603202015041002', 'role' => 'dosen', 'jabatan' => 'Lektor', 'bidang' => 'Computer Vision'],
-            ['name' => 'Rosa Eliviani, S.Kom., M.T.', 'email' => 'rosa.eliviani@lecturer.itk.ac.id', 'nip' => '198807122018032001', 'role' => 'dosen', 'jabatan' => 'Asisten Ahli', 'bidang' => 'Rekayasa Perangkat Lunak'],
-            ['name' => 'Nisa Rizqiya Fadhliana, S.Kom., M.T.', 'email' => 'nisafadhliana@lecturer.itk.ac.id', 'nip' => '199009182019032002', 'role' => 'koordinator', 'jabatan' => 'Asisten Ahli', 'bidang' => 'Data Science'],
-            ['name' => 'Nur Fajri Azhar, S.Kom., M.Kom.', 'email' => 'fajri@lecturer.itk.ac.id', 'nip' => '198904222017041001', 'role' => 'dosen', 'jabatan' => 'Asisten Ahli', 'bidang' => 'Keamanan Siber & Jaringan'],
-            ['name' => 'Ramadhan Paninggalih, S.Si., M.Si., M.Sc.', 'email' => 'ramadhanpaninggalih@lecturer.itk.ac.id', 'nip' => '198711052016041003', 'role' => 'dosen', 'jabatan' => 'Lektor', 'bidang' => 'Computational Intelligence & Optimasi'],
-            ['name' => 'Riska Kurniyanto Abdullah, S.T., M.Kom.', 'email' => 'riska.abdullah@lecturer.itk.ac.id', 'nip' => '198402102013041001', 'role' => 'dosen', 'jabatan' => 'Lektor', 'bidang' => 'Internet of Things'],
-            ['name' => 'Rizal Kusuma Putra, M.T.', 'email' => 'rizal.putra@lecturer.itk.ac.id', 'nip' => '199105142020031001', 'role' => 'dosen', 'jabatan' => 'Asisten Ahli', 'bidang' => 'Mobile Application'],
-            ['name' => 'Ahmad Faisal Ridwan, S.Kom., M.Kom., Ph.D.', 'email' => 'faisal.ridwan@lecturer.itk.ac.id', 'nip' => '198308252012041002', 'role' => 'dosen', 'jabatan' => 'Lektor Kepala', 'bidang' => 'AI & Data Science'],
-            ['name' => 'Dian Permata Sari, S.Kom., M.Kom.', 'email' => 'dian.permata@lecturer.itk.ac.id', 'nip' => '198712032016042001', 'role' => 'dosen', 'jabatan' => 'Lektor', 'bidang' => 'Rekayasa Perangkat Lunak'],
-            ['name' => 'Dr. Budi Wicaksono, M.Kom.', 'email' => 'budi.wicaksono@lecturer.itk.ac.id', 'nip' => '198106192010041001', 'role' => 'dosen', 'jabatan' => 'Lektor Kepala', 'bidang' => 'Natural Language Processing'],
-            ['name' => 'Ir. Hendra Gunawan, S.T., M.T.', 'email' => 'hendra.gunawan@pertamina.com', 'nip' => '197903142008041001', 'role' => 'dosen', 'jabatan' => 'Lektor', 'bidang' => 'Keamanan Siber & Jaringan'],
-            ['name' => 'Dr. Ir. Tejo Wahyu Susanto, S.T., M.Kom.', 'email' => 'tejo.wahyu@lecturer.itk.ac.id', 'nip' => '198504122010121003', 'role' => 'dosen', 'jabatan' => 'Lektor Kepala', 'bidang' => 'AI & Data Science'],
-            ['name' => 'Rian Kurniawan, S.Kom., M.Eng.', 'email' => 'rian.kurniawan@lecturer.itk.ac.id', 'nip' => '199208152021031002', 'role' => 'dosen', 'jabatan' => 'Asisten Ahli', 'bidang' => 'Computer Vision'],
-            ['name' => 'Arif Wicaksana, S.Kom., M.Kom.', 'email' => 'arif.wicaksana@lecturer.itk.ac.id', 'nip' => '199011112019031005', 'role' => 'dosen', 'jabatan' => 'Asisten Ahli', 'bidang' => 'Data Science'],
-            ['name' => 'Dewi Anggraini, S.T., M.T.', 'email' => 'dewi.anggraini@lecturer.itk.ac.id', 'nip' => '198810202018032004', 'role' => 'dosen', 'jabatan' => 'Asisten Ahli', 'bidang' => 'Rekayasa Perangkat Lunak'],
-            ['name' => 'Fitriani Siregar, S.Kom., M.Sc.', 'email' => 'fitriani.siregar@lecturer.itk.ac.id', 'nip' => '199103252020032003', 'role' => 'dosen', 'jabatan' => 'Asisten Ahli', 'bidang' => 'Natural Language Processing'],
-            ['name' => 'Galih Pratama, S.T., M.Eng.', 'email' => 'galih.pratama@lecturer.itk.ac.id', 'nip' => '198906142017041002', 'role' => 'dosen', 'jabatan' => 'Asisten Ahli', 'bidang' => 'Internet of Things'],
-            ['name' => 'Haryo Tedjo, S.Kom., M.T.', 'email' => 'haryo.tedjo@lecturer.itk.ac.id', 'nip' => '198612082015041003', 'role' => 'dosen', 'jabatan' => 'Lektor', 'bidang' => 'Keamanan Siber & Jaringan'],
-            ['name' => 'Indah Wahyuni, S.Si., M.Kom.', 'email' => 'indah.wahyuni@lecturer.itk.ac.id', 'nip' => '199304192022032001', 'role' => 'dosen', 'jabatan' => 'Asisten Ahli', 'bidang' => 'Computational Intelligence & Optimasi'],
             ['name' => 'Prof. Dr. Eng. Muhammad Ridwan, S.T., M.T.', 'email' => 'kaprodi.if@itk.ac.id', 'nip' => '198003152005011002', 'role' => 'kaprodi', 'jabatan' => 'Guru Besar', 'bidang' => 'AI & Data Science'],
-            ['name' => 'Dra. Nurul Rahmania, M.T.', 'email' => 'koorprodi.if@itk.ac.id', 'nip' => '197708222003042002', 'role' => 'koordinator', 'jabatan' => 'Lektor Kepala', 'bidang' => 'Rekayasa Perangkat Lunak'],
-            ['name' => 'Joko', 'email' => 'joko@itk.ac.id', 'nip' => '12345', 'role' => 'dosen', 'jabatan' => 'Tenaga Pengajar', 'bidang' => 'Rekayasa Perangkat Lunak'],
         ];
 
         foreach ($dosenList as $d) {
@@ -67,8 +46,7 @@ class DummyTwentyStudentsSeeder extends Seeder
         }
 
         $kaprodi = User::where('role', 'kaprodi')->first();
-        $lecturers = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])
-            ->where('prodi', 'Informatika')
+        $lecturers = User::whereNotNull('keahlian')
             ->orderBy('id')
             ->get();
         $lecturerCount = $lecturers->count();

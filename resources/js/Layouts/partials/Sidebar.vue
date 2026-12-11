@@ -54,10 +54,8 @@ const isDosenPengajuanActive = computed(
         currentUrl.value.startsWith('/dosen/bimbingan'),
 );
 
-const isDosenJadwalActive = computed(
-    () =>
-        currentUrl.value.startsWith('/dosen/sempro') ||
-        currentUrl.value.startsWith('/dosen/sidang'),
+const isDosenJadwalActive = computed(() =>
+    currentUrl.value.startsWith('/dosen/penilaian'),
 );
 
 const isKaprodiPengajuanActive = computed(
@@ -682,10 +680,12 @@ const handleAccordionClick = (
                             class="mt-1 space-y-1 pl-9"
                         >
                             <Link
-                                href="/dosen/sempro"
+                                href="/dosen/penilaian?tipe=sempro"
                                 class="block rounded-lg px-2.5 py-1.5 text-xs transition-colors"
                                 :class="[
-                                    currentUrl.startsWith('/dosen/sempro')
+                                    currentUrl.startsWith(
+                                        '/dosen/penilaian?tipe=sempro',
+                                    )
                                         ? 'bg-blue-50 font-bold text-blue-600 dark:bg-blue-950/40 dark:text-white'
                                         : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/50 dark:hover:text-slate-200',
                                 ]"
@@ -693,10 +693,12 @@ const handleAccordionClick = (
                                 Seminar Proposal
                             </Link>
                             <Link
-                                href="/dosen/sidang"
+                                href="/dosen/penilaian?tipe=sidang"
                                 class="block rounded-lg px-2.5 py-1.5 text-xs transition-colors"
                                 :class="[
-                                    currentUrl.startsWith('/dosen/sidang')
+                                    currentUrl.startsWith(
+                                        '/dosen/penilaian?tipe=sidang',
+                                    )
                                         ? 'bg-blue-50 font-bold text-blue-600 dark:bg-blue-950/40 dark:text-white'
                                         : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/50 dark:hover:text-slate-200',
                                 ]"
@@ -721,10 +723,12 @@ const handleAccordionClick = (
                             </div>
                             <div class="space-y-0.5 pt-1.5">
                                 <Link
-                                    href="/dosen/sempro"
+                                    href="/dosen/penilaian?tipe=sempro"
                                     class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs transition-colors"
                                     :class="
-                                        currentUrl.startsWith('/dosen/sempro')
+                                        currentUrl.startsWith(
+                                            '/dosen/penilaian?tipe=sempro',
+                                        )
                                             ? 'bg-blue-50 font-bold text-blue-600 dark:bg-blue-950/60 dark:text-blue-400'
                                             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
                                     "
@@ -735,10 +739,12 @@ const handleAccordionClick = (
                                     <span>Seminar Proposal</span>
                                 </Link>
                                 <Link
-                                    href="/dosen/sidang"
+                                    href="/dosen/penilaian?tipe=sidang"
                                     class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs transition-colors"
                                     :class="
-                                        currentUrl.startsWith('/dosen/sidang')
+                                        currentUrl.startsWith(
+                                            '/dosen/penilaian?tipe=sidang',
+                                        )
                                             ? 'bg-blue-50 font-bold text-blue-600 dark:bg-blue-950/60 dark:text-blue-400'
                                             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
                                     "

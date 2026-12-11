@@ -21,6 +21,12 @@ export interface ScheduleRecord {
     jumlah_penilaian?: number;
     nilai_akhir?: number | null;
     dapat_menilai?: boolean;
+    peran_saya?: 'penguji' | 'pembimbing';
+    pengajuan_berhalangan?: {
+        jenis: 'pindah_jadwal' | 'ganti_penguji';
+        status: 'menunggu' | 'disetujui' | 'ditolak';
+        catatan_kaprodi: string | null;
+    } | null;
     documents?: { label: string; url: string }[];
     mahasiswa?: {
         id: number;

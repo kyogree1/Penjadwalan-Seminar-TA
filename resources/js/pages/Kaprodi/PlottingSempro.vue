@@ -53,6 +53,7 @@ interface ScheduleRow {
     penguji1MatchScore: number;
     penguji2: string;
     penguji2_id: number;
+    penguji2MatchScore: number;
     hari: string;
     tanggal: string;
     tanggal_raw: string;
@@ -907,26 +908,33 @@ const downloadJadwal = () => {
                                         >{{ row.penguji1 }}</span
                                     >
                                     <span
+                                        v-if="row.penguji1_id"
                                         class="inline-block rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300"
                                     >
-                                        {{
-                                            Math.round(
-                                                row.penguji1MatchScore || 95,
-                                            )
-                                        }}% Kesesuaian KBK
+                                        {{ row.penguji1MatchScore }}% Kesesuaian
+                                        KBK
                                     </span>
                                 </div>
                             </td>
 
                             <td class="px-3 py-4">
-                                <span
-                                    :class="
-                                        row.penguji2
-                                            ? 'font-bold text-slate-900 dark:text-slate-200'
-                                            : 'text-slate-400 dark:text-slate-500'
-                                    "
-                                    >{{ row.penguji2 || '-' }}</span
-                                >
+                                <div class="space-y-1">
+                                    <span
+                                        :class="
+                                            row.penguji2
+                                                ? 'block leading-tight font-bold text-slate-900 dark:text-slate-200'
+                                                : 'block text-slate-400 dark:text-slate-500'
+                                        "
+                                        >{{ row.penguji2 || '-' }}</span
+                                    >
+                                    <span
+                                        v-if="row.penguji2_id"
+                                        class="inline-block rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300"
+                                    >
+                                        {{ row.penguji2MatchScore }}% Kesesuaian
+                                        KBK
+                                    </span>
+                                </div>
                             </td>
 
                             <td class="px-3 py-4">

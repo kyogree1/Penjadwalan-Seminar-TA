@@ -7,8 +7,12 @@ use App\Models\Notification;
 use App\Models\PendaftaranSempro;
 use App\Models\PendaftaranSidang;
 use App\Models\PengajuanJudul;
+use App\Models\Penjadwalan;
 use App\Models\RescheduleRequest;
+use App\Models\SchedulePeriod;
 use App\Models\User;
+use App\Services\GeneticAlgorithm\ExpertiseMatcher;
+use App\Services\GeneticAlgorithm\ScheduleOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -107,7 +111,9 @@ class PersetujuanController extends Controller
                 return $sidangArr;
             });
 
+        $suggest = $this->rescheduleAdvisor();
         $rescheduleList = RescheduleRequest::with([
+            'pengujiPengganti',
             'penjadwalan.mahasiswa',
             'penjadwalan.pembimbing1',
             'penjadwalan.pembimbing2',
@@ -118,7 +124,7 @@ class PersetujuanController extends Controller
         ])
             ->latest()
             ->get()
-            ->map(function ($req) {
+            ->map(function ($req) use ($suggest) {
                 $exam = $req->penjadwalan;
                 $mahasiswa = $exam?->mahasiswa;
                 $pemohon = $req->pemohon;
@@ -183,7 +189,9 @@ class PersetujuanController extends Controller
                     'catatanKoorprodi' => $req->catatan_kaprodi,
                     'disetujuiAt' => $req->diputuskan_at ? $req->diputuskan_at->translatedFormat('d M Y, H:i') : null,
                     'disetujuiOleh' => $pemutus?->name,
-                ];
+                    'jenis' => $req->jenis,
+                    'pengujiPengganti' => $req->pengujiPengganti?->name,
+                ] + ($req->status === 'menunggu' && $exam ? $suggest($req, $exam) : ['saranSlot' => [], 'saranPengganti' => []]);
             });
 
         return Inertia::render('Kaprodi/Persetujuan', [
@@ -193,6 +201,39 @@ class PersetujuanController extends Controller
             'dbReschedule' => $rescheduleList,
             'dosenOptions' => User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->orderBy('name')->get(['id', 'name']),
         ]);
+    }
+
+    private function rescheduleAdvisor(): \Closure
+    {
+        $bookings = Penjadwalan::whereIn('status', ['draft', 'terpublikasi', 'selesai'])->get()
+            ->map(fn ($row) => array_merge($row->toArray(), ['tanggal' => $row->tanggal->format('Y-m-d')]));
+        $lecturers = User::whereNotNull('keahlian')->get(['id', 'name', 'keahlian']);
+        $optimizer = new ScheduleOptimizer;
+        $matcher = new ExpertiseMatcher;
+        $today = now()->format('Y-m-d');
+
+        return function (RescheduleRequest $req, Penjadwalan $exam) use ($bookings, $lecturers, $optimizer, $matcher, $today) {
+            $others = $bookings->where('id', '!=', $exam->id)->values()->all();
+            $base = $exam->only(['mahasiswa_id', 'pembimbing_1_id', 'pembimbing_2_id', 'penguji_1_id', 'penguji_2_id', 'jam_mulai', 'jam_selesai']) + ['tanggal' => $exam->tanggal->format('Y-m-d')];
+
+            if ($req->jenis !== 'ganti_penguji') {
+                $slots = collect(SchedulePeriod::find($exam->period_id)?->slots ?? [])
+                    ->filter(fn ($slot) => $slot['tanggal'] >= $today && ! ($slot['tanggal'] === $base['tanggal'] && $slot['jam_mulai'] === $base['jam_mulai']))
+                    ->filter(fn ($slot) => ! $optimizer->conflicts(array_merge($base, $slot), $others))
+                    ->take(5)->values()->all();
+
+                return ['saranSlot' => $slots, 'saranPengganti' => []];
+            }
+
+            $slot = (int) $exam->penguji_1_id === (int) $req->diminta_oleh ? 'penguji_1_id' : 'penguji_2_id';
+            $title = PengajuanJudul::where('mahasiswa_id', $exam->mahasiswa_id)->where('status', 'disetujui')->latest('id')->first();
+            $pool = $lecturers->filter(fn (User $lecturer) => ! $optimizer->conflicts(array_merge($base, [$slot => $lecturer->id]), $others) && $lecturer->id !== (int) $req->diminta_oleh);
+            $scores = $matcher->score([['pendaftaran_id' => 0, 'judul' => $title?->judul_ta, 'kbk' => $title?->bidang_penelitian]], $pool->map->only(['id', 'keahlian'])->all())[0] ?? [];
+            $substitutes = $pool->map(fn (User $lecturer) => ['id' => $lecturer->id, 'nama' => $lecturer->name, 'skor' => (int) round(($scores[$lecturer->id] ?? 0) * 100)])
+                ->sortByDesc('skor')->take(5)->values()->all();
+
+            return ['saranSlot' => [], 'saranPengganti' => $substitutes];
+        };
     }
 
     public function updateJudul(Request $request, $id)

@@ -375,7 +375,7 @@ const adviseeStages = computed(() => props.adviseeStages ?? []);
                                 </p>
                             </div>
                             <Link
-                                href="/dosen/sempro"
+                                href="/dosen/penilaian"
                                 class="shrink-0 text-xs font-bold text-blue-600 transition-colors hover:text-blue-700 dark:text-blue-400"
                             >
                                 Lihat semua
