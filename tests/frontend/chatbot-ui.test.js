@@ -480,6 +480,56 @@ test('Stage C.1 consolidates one accessible error alert and shows a reduced-moti
     expect(panel).not.toContain(':disabled="!canRetry || !canSend"');
 });
 
+test('floating launcher is a 56px circular SIPTA blue icon button with name, tooltip, safe placement, and guarded single mount', () => {
+    const launcher = readFileSync(
+        'resources/js/Components/Chatbot/ChatLauncher.vue',
+        'utf8',
+    );
+    const root = readFileSync(
+        'resources/js/Components/AcademicChatbot.vue',
+        'utf8',
+    );
+    const layout = readFileSync('resources/js/Layouts/AppLayout.vue', 'utf8');
+    const chatbot = readFileSync(
+        'resources/js/composables/useChatbot.ts',
+        'utf8',
+    );
+
+    expect(launcher).toContain('MessageCircle');
+    expect(launcher).toContain('aria-label="Butuh bantuan?"');
+    expect(launcher).toContain('title="Butuh bantuan?"');
+    expect(launcher).toContain('h-14 w-14');
+    expect(launcher).toContain('rounded-full');
+    expect(launcher).toContain('bg-blue-600');
+    expect(launcher).toContain('text-white');
+    expect(launcher).toContain('hover:bg-blue-700');
+    expect(launcher).toContain('fixed');
+    expect(launcher).toContain('right-6');
+    expect(launcher).toContain('bottom-6');
+    expect(launcher).toContain('z-40');
+    expect(launcher).toContain('env(safe-area-inset-right)');
+    expect(launcher).toContain('env(safe-area-inset-bottom)');
+    expect(launcher).not.toContain('<span>');
+
+    expect(root).toContain('v-if="user"');
+    expect(root).toContain('v-if="mode === \'closed\'"');
+    expect(root).toContain('@open="onOpen"');
+    expect(root).toContain('function hasBlockingDialog');
+    expect(root).toContain('if (hasBlockingDialog()) return;');
+    expect(root).toContain('function restoreFocusToLauncher');
+    expect(root).toContain('launcherRef.value?.focus()');
+    expect(root).toContain('restoreFocusToLauncher();');
+    expect(root).toContain('watch(userKey, () => {');
+    expect(root).toContain('reset()');
+
+    expect(chatbot).toContain("const mode = ref<ChatMode>('closed');");
+    expect(chatbot).toContain(
+        "mode.value = isMobile.value ? 'fullscreen' : 'compact';",
+    );
+
+    expect((layout.match(/<AcademicChatbot\s*\/>/g) ?? []).length).toBe(1);
+});
+
 test('message rendering keeps sender labels, escaping, multiline wrapping, and scroll behavior', () => {
     const messages = readFileSync(
         'resources/js/Components/Chatbot/ChatMessages.vue',
