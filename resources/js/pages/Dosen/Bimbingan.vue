@@ -412,9 +412,36 @@ const closeStudentDrawer = () => {
     selectedAdviseeId.value = -1;
 };
 
-// Helper to count only validated/approved sessions (belum diparaf tidak dihitung)
-const getApprovedSessionCount = (mhs: LiveAdvisee) =>
-    mhs.sesiList.filter((s) => s.status === 'delivered').length;
+// Helper to count validated/approved sessions for the active stage (or a specific stage)
+const getApprovedSessionCount = (
+    mhs: LiveAdvisee,
+    tahap?: 'sempro' | 'sidang',
+) => {
+    const targetTahap = tahap ?? mhs.currentTahap ?? 'sempro';
+    return mhs.sesiList.filter(
+        (s) =>
+            s.status === 'delivered' && (s.tahap ?? 'sempro') === targetTahap,
+    ).length;
+};
+
+const activeDetailTahap = ref<'sempro' | 'sidang'>('sempro');
+watch(
+    selectedAdvisee,
+    (adv) => {
+        if (adv) {
+            activeDetailTahap.value = adv.currentTahap ?? 'sempro';
+        }
+    },
+    { immediate: true },
+);
+
+const detailStageSessions = computed(() => {
+    const adv = selectedAdvisee.value;
+    if (!adv) return [];
+    return adv.sesiList.filter(
+        (s) => (s.tahap ?? 'sempro') === activeDetailTahap.value,
+    );
+});
 
 // 4 KPI Metrics (Standard 5 sessions per supervisor)
 const totalSesiGlobal = computed(() =>
@@ -785,6 +812,22 @@ const quickParafSesi = (sesi: LiveBimbinganSession) => {
                                     <!-- LOG KONSULTASI (Hanya sesi yang sudah diparaf yang dihitung) -->
                                     <td class="px-3 py-3">
                                         <div class="space-y-1">
+                                            <span
+                                                class="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold"
+                                                :class="
+                                                    (mhs.currentTahap ??
+                                                        'sempro') === 'sidang'
+                                                        ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                                                        : 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                                                "
+                                            >
+                                                {{
+                                                    (mhs.currentTahap ??
+                                                        'sempro') === 'sidang'
+                                                        ? 'Pasca Seminar Proposal'
+                                                        : 'Tahap Sempro'
+                                                }}
+                                            </span>
                                             <div
                                                 class="flex items-center justify-between text-[11px]"
                                             >
@@ -1050,12 +1093,41 @@ const quickParafSesi = (sesi: LiveBimbinganSession) => {
                                 {{ selectedAdvisee.pembimbing2 || '—' }}
                             </span>
                         </div>
+                        <div
+                            v-if="
+                                selectedAdvisee.progressSupervisors &&
+                                selectedAdvisee.progressSupervisors.length > 0
+                            "
+                            class="flex flex-wrap gap-1.5 pt-1"
+                        >
+                            <span
+                                v-for="sup in selectedAdvisee.progressSupervisors"
+                                :key="sup.id"
+                                class="rounded-md border px-2 py-0.5 text-[10px] font-bold"
+                                :class="
+                                    (
+                                        activeDetailTahap === 'sidang'
+                                            ? sup.sidang_met
+                                            : sup.sempro_met
+                                    )
+                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                        : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300'
+                                "
+                            >
+                                {{ sup.role }}:
+                                {{
+                                    activeDetailTahap === 'sidang'
+                                        ? sup.sidang_count
+                                        : sup.sempro_count
+                                }}/5
+                            </span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Riwayat Catatan Konsultasi (Button Tambah Sesi removed) -->
+                <!-- Riwayat Catatan Konsultasi (Dipisah per Tahap Sempro & Pasca Seminar Proposal) -->
                 <div class="space-y-3">
-                    <div>
+                    <div class="flex items-center justify-between gap-2">
                         <span
                             class="text-[11px] font-black tracking-wider text-black dark:text-slate-400"
                         >
@@ -1063,10 +1135,60 @@ const quickParafSesi = (sesi: LiveBimbinganSession) => {
                         </span>
                     </div>
 
+                    <div
+                        class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-slate-800/80"
+                    >
+                        <button
+                            type="button"
+                            @click="activeDetailTahap = 'sempro'"
+                            class="cursor-pointer rounded-lg px-2 py-1.5 text-[11px] font-bold transition-all"
+                            :class="
+                                activeDetailTahap === 'sempro'
+                                    ? 'bg-white text-blue-700 shadow-2xs dark:bg-slate-900 dark:text-blue-400'
+                                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                            "
+                        >
+                            Sempro ({{
+                                getApprovedSessionCount(
+                                    selectedAdvisee,
+                                    'sempro',
+                                )
+                            }}/5)
+                        </button>
+                        <button
+                            type="button"
+                            @click="activeDetailTahap = 'sidang'"
+                            class="cursor-pointer rounded-lg px-2 py-1.5 text-[11px] font-bold transition-all"
+                            :class="
+                                activeDetailTahap === 'sidang'
+                                    ? 'bg-white text-indigo-700 shadow-2xs dark:bg-slate-900 dark:text-indigo-400'
+                                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                            "
+                        >
+                            Pasca Sempro ({{
+                                getApprovedSessionCount(
+                                    selectedAdvisee,
+                                    'sidang',
+                                )
+                            }}/5)
+                        </button>
+                    </div>
+
                     <!-- Scrollable Timeline Cards -->
                     <div class="max-h-[440px] space-y-3 overflow-y-auto pr-1">
                         <div
-                            v-for="sesi in selectedAdvisee.sesiList"
+                            v-if="detailStageSessions.length === 0"
+                            class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400"
+                        >
+                            Belum ada sesi bimbingan pada tahap
+                            {{
+                                activeDetailTahap === 'sidang'
+                                    ? 'Pasca Seminar Proposal / TA'
+                                    : 'Seminar Proposal'
+                            }}.
+                        </div>
+                        <div
+                            v-for="(sesi, sIdx) in detailStageSessions"
                             :key="sesi.id"
                             class="space-y-2.5 rounded-xl border border-slate-200/70 bg-slate-50/60 p-3.5 transition-all dark:border-slate-700/60 dark:bg-slate-800/40"
                         >
@@ -1076,7 +1198,7 @@ const quickParafSesi = (sesi: LiveBimbinganSession) => {
                                     <span
                                         class="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white"
                                     >
-                                        {{ sesi.no }}
+                                        {{ sIdx + 1 }}
                                     </span>
                                     <span
                                         class="text-xs font-black text-black dark:text-white"

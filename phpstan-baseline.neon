@@ -1,0 +1,2869 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method App\\Http\\Controllers\\AuthController\:\:login\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\AuthController\:\:logout\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/AuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\AuthController\:\:redirectBasedOnRole\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/AuthController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bimbingan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Bimbingan\>\:\:\$catatan_dosen\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bimbingan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Bimbingan\>\:\:\$mahasiswa_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Bimbingan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Bimbingan\>\:\:\$tanggal\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Bimbingan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Bimbingan\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:isMahasiswa\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Dosen\\BimbinganController\:\:paraf\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Dosen\\BimbinganController\:\:paraf\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Dosen\\BimbinganController\:\:storeSesi\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PengajuanJudul\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PengajuanJudul\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Dosen/BimbinganController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Dosen/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Dosen/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Dosen/DashboardController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PengajuanJudul\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Dosen/DashboardController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Dosen/DashboardController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PengajuanJudul\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Dosen/DashboardController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Dosen/DashboardController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Dosen/DashboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Dosen/DashboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nim_nip" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Dosen/DashboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>username" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Dosen/DashboardController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Dosen\\ExamDocumentController\:\:__invoke\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Dosen/ExamDocumentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Dosen\\ExamDocumentController\:\:fields\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Dosen/ExamDocumentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Dosen\\ExamDocumentController\:\:links\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Dosen/ExamDocumentController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$mahasiswa_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$pendaftaran_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$tipe\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$catatan\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dosen_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nilai\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:examinerIds\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:penilaian\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Dosen\\PenilaianController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Dosen\\PenilaianController\:\:store\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<\(int\|string\),array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Dosen/PenilaianController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$bimbingan1\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$bimbingan2\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Kaprodi/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DashboardController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PengajuanJudul\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DashboardController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PengajuanJudul\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\DosenController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\DosenController\:\:destroy\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\DosenController\:\:import\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\DosenController\:\:previewImport\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\DosenController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\DosenController\:\:template\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\DosenController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\DosenController\:\:update\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fputcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Kaprodi/DosenController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\MahasiswaController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\MahasiswaController\:\:destroy\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\MahasiswaController\:\:import\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\MahasiswaController\:\:previewImport\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\MahasiswaController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\MahasiswaController\:\:template\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\MahasiswaController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\MahasiswaController\:\:update\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fputcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Kaprodi/MahasiswaController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$sesi_disetujui\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$total_bimbingan\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$total_sesi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$judul_ta\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pembimbing1\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pembimbing2\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\CarbonImmutable\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nim_nip" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Kaprodi/MonitoringController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PendaftaranSempro\:\:\$status_akademik\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PendaftaranSempro\|App\\Models\\PendaftaranSidang\:\:\$status_akademik\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PendaftaranSidang\:\:\$status_akademik\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\:\:\$penjadwalan\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$capacity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$gelombang\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$is_open\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$is_published\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$slots\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$tipe\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 9
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$prodi\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:refresh\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Call to static method id\(\) on an unknown class App\\Http\\Controllers\\Kaprodi\\Auth\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Comparison operation "\<" between int\<min, \-1\> and 0 is always true\.$#'
+			identifier: smaller.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Instanceof between Carbon\\CarbonImmutable and DateTimeInterface will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:bookings\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:candidate\(\) has parameter \$registration with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:candidate\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:destroyPeriod\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:exportIcs\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:generateGa\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:getSchedulesForPeriod\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:jadwalIndex\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:plottingSemproIndex\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:plottingTaIndex\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:publish\(\) has parameter \$rows with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:readyRegistrationsQuery\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:resetPeriodSchedules\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:semproIndex\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:simpan\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:storePeriod\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:syncCalendar\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:taIndex\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:togglePeriodStatus\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:togglePublish\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:updatePlotting\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSempro\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSidang\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\SchedulePeriod\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Parameter \#1 \$key of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:contains\(\) expects App\\Models\\User\|\(callable\(App\\Models\\User, int\)\: bool\)\|int\|string, Closure\(mixed\)\: \(string\|null\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Parameter \#1 \$lecturer of closure expects App\\Models\\User\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Parameter \#1 \$period of method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:performResetSchedules\(\) expects App\\Models\\SchedulePeriod, App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Relation ''penjadwalan'' is not found in App\\Models\\SchedulePeriod model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSempro\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSidang\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\SchedulePeriod\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 11
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>bidang_penelitian" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>judul_ta" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 25
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nim_nip" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 7
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>prodi" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PendaftaranSempro\|App\\Models\\PendaftaranSidang\:\:\$status_akademik\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PengajuanJudul\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PengajuanJudul\>\:\:\$judul_ta\.$#'
+			identifier: property.notFound
+			count: 8
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PengajuanJudul\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PengajuanJudul\>\:\:\$mahasiswa_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PengajuanJudul\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PengajuanJudul\>\:\:\$pembimbing_1_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PengajuanJudul\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PengajuanJudul\>\:\:\$pembimbing_2_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PengajuanJudul\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PengajuanJudul\>\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$catatan\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$jam_mulai\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$jam_selesai\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$link_online\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mahasiswa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pembimbing1\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pembimbing2\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pembimbing_1_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pembimbing_2_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$penguji1\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$penguji2\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$penguji_2_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$penilaian\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tanggal\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tipe\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\PengajuanJudul\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PengajuanJudul\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\PengajuanJudul\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PengajuanJudul\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PersetujuanController\:\:destroyJudul\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PersetujuanController\:\:destroyJudul\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PersetujuanController\:\:handleAcademicReview\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PersetujuanController\:\:updateJudul\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PersetujuanController\:\:updateJudul\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PersetujuanController\:\:updateSempro\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PersetujuanController\:\:updateSempro\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PersetujuanController\:\:updateSidang\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\PersetujuanController\:\:updateSidang\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSempro\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSidang\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Parameter \#2 \$row of method App\\Http\\Controllers\\Kaprodi\\PersetujuanController\:\:handleAcademicReview\(\) expects App\\Models\\PendaftaranSempro\|App\\Models\\PendaftaranSidang, App\\Models\\PendaftaranSempro\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PendaftaranSempro\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Parameter \#2 \$row of method App\\Http\\Controllers\\Kaprodi\\PersetujuanController\:\:handleAcademicReview\(\) expects App\\Models\\PendaftaranSempro\|App\\Models\\PendaftaranSidang, App\\Models\\PendaftaranSidang\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PendaftaranSidang\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSempro\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSidang\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>catatan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>link_online" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nim_nip" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>penilaian" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>slots" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>tipe" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Controllers/Kaprodi/ScheduleExportController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kaprodi/ScheduleExportController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Kaprodi\\ScheduleExportController\:\:__invoke\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Kaprodi/ScheduleExportController.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Kaprodi/ScheduleExportController.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fputcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Kaprodi/ScheduleExportController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\CarbonImmutable\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Kaprodi/ScheduleExportController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$prodi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSidang\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSidang\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>bidang_penelitian" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nim_nip" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>prodi" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>username" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/KatalogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Mahasiswa/BimbinganController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Mahasiswa\\BimbinganController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/BimbinganController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Mahasiswa\\BimbinganController\:\:supervisorIds\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/BimbinganController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranJadwalController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranJadwalController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSempro\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranJadwalController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSempro\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranJadwalController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranJadwalController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nim_nip" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranJadwalController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Mahasiswa\\PendaftaranJudulController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranJudulController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Mahasiswa/PendaftaranSemproController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Mahasiswa\\PendaftaranSemproController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranSemproController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranSemproController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>gelombang" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranSemproController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>judul_ta" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranSemproController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Mahasiswa/PendaftaranSidangController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Mahasiswa\\PendaftaranSidangController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranSidangController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranSidangController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>gelombang" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranSidangController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>judul_ta" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Mahasiswa/PendaftaranSidangController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Notification\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Notification\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/NotificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\NotificationController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/NotificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\NotificationController\:\:markAllAsRead\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/NotificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\NotificationController\:\:markAsRead\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/NotificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\NotificationController\:\:markAsRead\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/NotificationController.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Response\:\:withHeaders\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/PasswordResetController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PasswordResetController\:\:edit\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PasswordResetController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PasswordResetController\:\:request\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PasswordResetController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PasswordResetController\:\:send\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PasswordResetController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PasswordResetController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/PasswordResetController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ProfileController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/ProfileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ProfileController\:\:updatePassword\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/ProfileController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Controllers/PublicScheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PublicScheduleController\:\:getPublicPeriods\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/PublicScheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PublicScheduleController\:\:getPublicSchedules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/PublicScheduleController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/PublicScheduleController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/PublicScheduleController.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to function array_values$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Http/Controllers/PublicScheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\RegistrationDocumentController\:\:__invoke\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/RegistrationDocumentController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$mahasiswa_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$pembimbing_1_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$pembimbing_2_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$penguji_1_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$penguji_2_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$tipe\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\RescheduleController\:\:moveSchedule\(\) has parameter \$otherBookings with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\RescheduleController\:\:moveSchedule\(\) has parameter \$validated with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\RescheduleController\:\:replaceExaminer\(\) has parameter \$otherBookings with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\RescheduleController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\RescheduleController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method App\\Http\\Controllers\\RescheduleController\:\:notificationLinkFor\(\) expects App\\Models\\User\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Property App\\Models\\Penjadwalan\:\:\$penguji_1_id \(int\<0, max\>\|null\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Property App\\Models\\Penjadwalan\:\:\$penguji_2_id \(int\<0, max\>\|null\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Property App\\Models\\Penjadwalan\:\:\$tanggal \(Carbon\\CarbonImmutable\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Property App\\Models\\RescheduleRequest\:\:\$diputuskan_oleh \(int\<0, max\>\|null\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Property App\\Models\\RescheduleRequest\:\:\$penguji_pengganti_id \(int\<0, max\>\|null\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<mixed, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\CarbonImmutable\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/RescheduleController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$prodi\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\ArsipController\:\:exportCsv\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSempro\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSidang\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fputcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSempro\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSidang\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nim_nip" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>prodi" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timestamp" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>username" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 4
+			path: app/Http/Controllers/Tendik/ArsipController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$email_verified_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:fill\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Cannot access offset int\<0, max\> on string\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:accountData\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:csvRows\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:destroy\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:destroy\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:import\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:preview\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:resetPassword\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:resetPassword\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:template\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:update\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:update\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\MahasiswaController\:\:validateCsvRow\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function str_contains expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fgetcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fwrite expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function rewind expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strlen expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Parameter \#1 \$value of function mb_check_encoding expects array\<string\>\|string\|null, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Parameter \#2 \$data of function fwrite expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Tendik/MahasiswaController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PendaftaranSempro\|App\\Models\\PendaftaranSidang\:\:\$catatan_kaprodi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tendik/VerifikasiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PendaftaranSempro\|App\\Models\\PendaftaranSidang\:\:\$status_akademik\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Tendik/VerifikasiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tendik/VerifikasiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tendik/VerifikasiController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\VerifikasiController\:\:serialize\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Tendik/VerifikasiController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\VerifikasiController\:\:verifyRegistration\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Tendik/VerifikasiController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\VerifikasiController\:\:verifySempro\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Tendik/VerifikasiController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\VerifikasiController\:\:verifySempro\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Tendik/VerifikasiController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\VerifikasiController\:\:verifySidang\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Tendik/VerifikasiController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Tendik\\VerifikasiController\:\:verifySidang\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Tendik/VerifikasiController.php
+
+		-
+			message: '#^Parameter \#2 \$row of method App\\Http\\Controllers\\Tendik\\VerifikasiController\:\:verifyRegistration\(\) expects App\\Models\\PendaftaranSempro\|App\\Models\\PendaftaranSidang, App\\Models\\PendaftaranSempro\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PendaftaranSempro\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Tendik/VerifikasiController.php
+
+		-
+			message: '#^Parameter \#2 \$row of method App\\Http\\Controllers\\Tendik\\VerifikasiController\:\:verifyRegistration\(\) expects App\\Models\\PendaftaranSempro\|App\\Models\\PendaftaranSidang, App\\Models\\PendaftaranSidang\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PendaftaranSidang\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Tendik/VerifikasiController.php
+
+		-
+			message: '#^Class App\\Models\\Bimbingan uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Bimbingan.php
+
+		-
+			message: '#^Method App\\Models\\Bimbingan\:\:dosen\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Bimbingan.php
+
+		-
+			message: '#^Method App\\Models\\Bimbingan\:\:mahasiswa\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Bimbingan.php
+
+		-
+			message: '#^Class App\\Models\\Notification uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Notification.php
+
+		-
+			message: '#^Method App\\Models\\Notification\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Notification.php
+
+		-
+			message: '#^Class App\\Models\\PendaftaranSempro uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PendaftaranSempro.php
+
+		-
+			message: '#^Method App\\Models\\PendaftaranSempro\:\:mahasiswa\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PendaftaranSempro.php
+
+		-
+			message: '#^Method App\\Models\\PendaftaranSempro\:\:penjadwalan\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PendaftaranSempro.php
+
+		-
+			message: '#^Class App\\Models\\PendaftaranSidang uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PendaftaranSidang.php
+
+		-
+			message: '#^Method App\\Models\\PendaftaranSidang\:\:mahasiswa\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PendaftaranSidang.php
+
+		-
+			message: '#^Method App\\Models\\PendaftaranSidang\:\:penjadwalan\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PendaftaranSidang.php
+
+		-
+			message: '#^Class App\\Models\\PengajuanJudul uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PengajuanJudul.php
+
+		-
+			message: '#^Method App\\Models\\PengajuanJudul\:\:disetujuiOleh\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PengajuanJudul.php
+
+		-
+			message: '#^Method App\\Models\\PengajuanJudul\:\:mahasiswa\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PengajuanJudul.php
+
+		-
+			message: '#^Method App\\Models\\PengajuanJudul\:\:pembimbing1\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PengajuanJudul.php
+
+		-
+			message: '#^Method App\\Models\\PengajuanJudul\:\:pembimbing2\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PengajuanJudul.php
+
+		-
+			message: '#^Method App\\Models\\Penilaian\:\:dosen\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Penilaian.php
+
+		-
+			message: '#^Method App\\Models\\Penilaian\:\:penjadwalan\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Penilaian.php
+
+		-
+			message: '#^Class App\\Models\\Penjadwalan uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Penjadwalan.php
+
+		-
+			message: '#^Method App\\Models\\Penjadwalan\:\:examinerIds\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Penjadwalan.php
+
+		-
+			message: '#^Method App\\Models\\Penjadwalan\:\:mahasiswa\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Penjadwalan.php
+
+		-
+			message: '#^Method App\\Models\\Penjadwalan\:\:pembimbing1\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Penjadwalan.php
+
+		-
+			message: '#^Method App\\Models\\Penjadwalan\:\:pembimbing2\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Penjadwalan.php
+
+		-
+			message: '#^Method App\\Models\\Penjadwalan\:\:penguji1\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Penjadwalan.php
+
+		-
+			message: '#^Method App\\Models\\Penjadwalan\:\:penguji2\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Penjadwalan.php
+
+		-
+			message: '#^Method App\\Models\\Penjadwalan\:\:penilaian\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Penjadwalan.php
+
+		-
+			message: '#^Class App\\Models\\RescheduleRequest uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/RescheduleRequest.php
+
+		-
+			message: '#^Method App\\Models\\RescheduleRequest\:\:pemohon\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/RescheduleRequest.php
+
+		-
+			message: '#^Method App\\Models\\RescheduleRequest\:\:pemutus\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/RescheduleRequest.php
+
+		-
+			message: '#^Method App\\Models\\RescheduleRequest\:\:pengujiPengganti\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/RescheduleRequest.php
+
+		-
+			message: '#^Method App\\Models\\RescheduleRequest\:\:penjadwalan\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/RescheduleRequest.php
+
+		-
+			message: '#^Method App\\Models\\SchedulePeriod\:\:penjadwalan\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/SchedulePeriod.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:pengajuanJudul\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Services\\AtomicPasswordReset\:\:reset\(\) has parameter \$credentials with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AtomicPasswordReset.php
+
+		-
+			message: '#^Offset ''sender'' on array\{sender\: string, text\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Chatbot/GeminiChatbotService.php
+
+		-
+			message: '#^Offset ''text'' on array\{sender\: string, text\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Chatbot/GeminiChatbotService.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ExpertiseMatcher\:\:score\(\) has parameter \$candidates with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ExpertiseMatcher.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ExpertiseMatcher\:\:score\(\) has parameter \$lecturers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ExpertiseMatcher.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ExpertiseMatcher\:\:score\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ExpertiseMatcher.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(non\-falsy\-string\)\: bool\)\|null, Closure\(mixed\)\: \(0\|1\|false\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/GeneticAlgorithm/ExpertiseMatcher.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\RfCompatibilityService\:\:getCompatibility\(\) has parameter \$candidates with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/RfCompatibilityService.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\RfCompatibilityService\:\:getCompatibility\(\) has parameter \$lecturers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/RfCompatibilityService.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\RfCompatibilityService\:\:getCompatibility\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/RfCompatibilityService.php
+
+		-
+			message: '#^Binary operation "\-" between int\|string\|false and 1 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:available\(\) has parameter \$lecturer with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:available\(\) has parameter \$slot with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:conflicts\(\) has parameter \$bookings with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:conflicts\(\) has parameter \$row with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:decode\(\) has parameter \$candidates with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:decode\(\) has parameter \$genes with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:decode\(\) has parameter \$lecturers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:decode\(\) has parameter \$pools with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:decode\(\) has parameter \$slots with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:decode\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:evaluateRows\(\) has parameter \$bookings with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:evaluateRows\(\) has parameter \$compatibility with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:evaluateRows\(\) has parameter \$lecturers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:evaluateRows\(\) has parameter \$rows with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:evaluateRows\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:free\(\) has parameter \$bookedBusy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:free\(\) has parameter \$busy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:free\(\) has parameter \$overlaps with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:free\(\) has parameter \$people with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:indexByDate\(\) has parameter \$bookings with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:indexByDate\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:nextGeneration\(\) has parameter \$elite with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:nextGeneration\(\) has parameter \$pools with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:nextGeneration\(\) has parameter \$population with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:nextGeneration\(\) has parameter \$scores with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:nextGeneration\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:optimize\(\) has parameter \$availableSlots with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:optimize\(\) has parameter \$bookings with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:optimize\(\) has parameter \$candidates with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:optimize\(\) has parameter \$compatibility with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:optimize\(\) has parameter \$lecturers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:optimize\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:participants\(\) has parameter \$booking with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:participants\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:repair\(\) has parameter \$bad with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:repair\(\) has parameter \$bookedBusy with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:repair\(\) has parameter \$candidates with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:repair\(\) has parameter \$genes with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:repair\(\) has parameter \$lecturerMap with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:repair\(\) has parameter \$lecturers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:repair\(\) has parameter \$overlaps with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:repair\(\) has parameter \$pools with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:repair\(\) has parameter \$slots with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:repair\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:score\(\) has parameter \$booked with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:score\(\) has parameter \$compatibility with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:score\(\) has parameter \$lecturerMap with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:score\(\) has parameter \$rows with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:score\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:spin\(\) has parameter \$weights with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:supervisors\(\) has parameter \$row with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\GeneticAlgorithm\\ScheduleOptimizer\:\:supervisors\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$arg1 of function min expects non\-empty\-array, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/GeneticAlgorithm/ScheduleOptimizer.php
+
+		-
+			message: '#^Method App\\Services\\LecturerCsv\:\:invalid\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/LecturerCsv.php
+
+		-
+			message: '#^Method App\\Services\\LecturerCsv\:\:preview\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/LecturerCsv.php
+
+		-
+			message: '#^Method App\\Services\\LecturerCsv\:\:tags\(\) has parameter \$values with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/LecturerCsv.php
+
+		-
+			message: '#^Method App\\Services\\LecturerCsv\:\:tags\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/LecturerCsv.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Services/LecturerCsv.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fgetcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/LecturerCsv.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fwrite expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/LecturerCsv.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function rewind expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/LecturerCsv.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/LecturerCsv.php
+
+		-
+			message: '#^Method App\\Services\\StudentCsv\:\:invalid\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/StudentCsv.php
+
+		-
+			message: '#^Method App\\Services\\StudentCsv\:\:preview\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/StudentCsv.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 4
+			path: app/Services/StudentCsv.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fgetcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/StudentCsv.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fwrite expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/StudentCsv.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function rewind expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/StudentCsv.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/StudentCsv.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Support/BimbinganProgress.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Support/BimbinganProgress.php
+
+		-
+			message: '#^Method App\\Support\\BimbinganProgress\:\:forStudent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/BimbinganProgress.php
+
+		-
+			message: '#^Method Database\\Seeders\\CsvRealDataSeeder\:\:parseTimeRange\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: database/seeders/CsvRealDataSeeder.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: database/seeders/CsvRealDataSeeder.php
+
+		-
+			message: '#^Property Database\\Seeders\\CsvRealDataSeeder\:\:\$lecturerCache type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: database/seeders/CsvRealDataSeeder.php
+
+		-
+			message: '#^Property Database\\Seeders\\CsvRealDataSeeder\:\:\$roomCache is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: database/seeders/CsvRealDataSeeder.php
+
+		-
+			message: '#^Property Database\\Seeders\\CsvRealDataSeeder\:\:\$roomCache type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: database/seeders/CsvRealDataSeeder.php
+
+		-
+			message: '#^Property Database\\Seeders\\CsvRealDataSeeder\:\:\$studentCache type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: database/seeders/CsvRealDataSeeder.php
+
+		-
+			message: '#^Offset ''catatan_kaprodi'' on array\{mahasiswa\: App\\Models\\User, judul\: ''Implementasi NLP…''\|''Optimasi Alokasi…''\|''Penerapan Algoritma…''\|''Pengembangan…''\|''Pengembangan Sistem…''\|''Rancang Bangun…''\|''Sistem Rekomendasi…'', bidang\: ''Cloud Computing &…''\|''Computational…''\|''Human\-Computer…''\|''Keamanan Siber &…''\|''Natural Language…''\|''Sistem Cerdas &…''\|''Software…'', p1\: int, p2\: int, status\: ''disetujui''\|''menunggu''\|''revisi'', catatan_kaprodi\: ''Dalam antrean…''\|''Menunggu telaah…''\|''Metodologi dan…''\|''Pengajuan usulan…''\|''Perjelas studi…''\|''Topik penelitian…'', sessions\: array\{\}\|array\{array\{tanggal\: ''2026\-08\-10'', dosen_id\: int, bab\: ''Bab 1 \- Pendahuluan'', rangkuman\: ''Diskusi rumusan…'', catatan\: ''Perkuat rumusan…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-08\-25'', dosen_id\: int, bab\: ''Bab 2 \- Tinjauan…'', rangkuman\: ''Kajian komparasi…'', catatan\: ''Tambahkan referensi…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-10'', dosen_id\: int, bab\: ''Bab 3 \- Use Case &…'', rangkuman\: ''Review 21 activity…'', catatan\: ''Rapikan sequence…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-24'', dosen_id\: int, bab\: ''Bab 3 \- Mockup UI &…'', rangkuman\: ''Penyusunan…'', catatan\: ''Desain responsif…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-28'', dosen_id\: int, bab\: ''Bab 1\-3 \-…'', rangkuman\: ''Review kelengkapan…'', catatan\: ''Draf proposal…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-08\-18'', dosen_id\: int, bab\: ''Bab 1 \- Batasan…'', rangkuman\: ''Penetapan batasan…'', catatan\: ''Batasan masalah…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-02'', dosen_id\: int, bab\: ''Bab 3 \-…'', rangkuman\: ''Perancangan…'', catatan\: ''Representasi…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-17'', dosen_id\: int, bab\: ''Bab 3 \- ERD &…'', rangkuman\: ''Struktur entitas…'', catatan\: ''Normalisasi tabel…'', status\: ''delivered''\}, \.\.\.\}\|array\{array\{tanggal\: ''2026\-08\-11'', dosen_id\: int, bab\: ''Bab 1 \- Pendahuluan'', rangkuman\: ''Latar belakang…'', catatan\: ''Perjelas fitur PWA…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-08\-27'', dosen_id\: int, bab\: ''Bab 2 \- Service…'', rangkuman\: ''Tinjauan teknologi…'', catatan\: ''Bagus\.'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-11'', dosen_id\: int, bab\: ''Bab 3 \- Desain…'', rangkuman\: ''Koneksi state Vue…'', catatan\: ''Gunakan Axios atau…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-25'', dosen_id\: int, bab\: ''Bab 3 \- Penyusunan…'', rangkuman\: ''Kuesioner…'', catatan\: ''Disetujui\.'', status\: ''delivered''\}, array\{tanggal\: ''2026\-10\-06'', dosen_id\: int, bab\: ''Bab 1\-3 \-…'', rangkuman\: ''Validasi lembar…'', catatan\: ''Acc maju seminar…'', status\: ''delivered''\}\}\|array\{array\{tanggal\: ''2026\-08\-14'', dosen_id\: int, bab\: ''Bab 1 \- Pendahuluan'', rangkuman\: ''Latar belakang…'', catatan\: ''Perjelas dataset…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-08\-30'', dosen_id\: int, bab\: ''Bab 2 \- Tinjauan…'', rangkuman\: ''Perbandingan…'', catatan\: ''Kajian literatur…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-15'', dosen_id\: int, bab\: ''Bab 3 \- Anotasi…'', rangkuman\: ''Proses pelabelan…'', catatan\: ''Metodologi anotasi…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-26'', dosen_id\: int, bab\: ''Bab 3 \- Skenario…'', rangkuman\: ''Parameter fine…'', catatan\: ''Siapkan draf bab 1…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-10\-04'', dosen_id\: int, bab\: ''Bab 1\-3 \- Draf…'', rangkuman\: ''Pemeriksaan akhir…'', catatan\: ''Acc maju seminar…'', status\: ''delivered''\}\}\|array\{array\{tanggal\: ''2026\-08\-16'', dosen_id\: int, bab\: ''Bab 1 \- Batasan…'', rangkuman\: ''Penetapan ruang…'', catatan\: ''Disetujui\.'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-01'', dosen_id\: int, bab\: ''Bab 3 \- Alur…'', rangkuman\: ''Diagram alir…'', catatan\: ''Bagus, lanjutkan\.'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-16'', dosen_id\: int, bab\: ''Bab 3 \- Uji Coba…'', rangkuman\: ''Simulasi jadwal 20…'', catatan\: ''Hasil uji coba awal…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-30'', dosen_id\: int, bab\: ''Bab 3 \- Draf…'', rangkuman\: ''Pemeriksaan akhir…'', catatan\: ''Periksa kembali…'', status\: ''process''\}\}\|array\{array\{tanggal\: ''2026\-08\-20'', dosen_id\: int, bab\: ''Bab 1 \- Rumusan…'', rangkuman\: ''Fokus responsivitas…'', catatan\: ''Revisi batasan…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-05'', dosen_id\: int, bab\: ''Bab 3 \- Wireframe &…'', rangkuman\: ''Presentasi mockup…'', catatan\: ''Tingkatkan kontras…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-22'', dosen_id\: int, bab\: ''Bab 3 \- Evaluasi…'', rangkuman\: ''Kuesioner Nielsen…'', catatan\: ''Rancangan kuesioner…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-29'', dosen_id\: int, bab\: ''Bab 3 \- Draf Bab 1…'', rangkuman\: ''Pengecekan tata…'', catatan\: ''Perbaiki penulisan…'', status\: ''process''\}\}\|array\{array\{tanggal\: ''2026\-08\-26'', dosen_id\: int, bab\: ''Bab 1 \- Analisis…'', rangkuman\: ''Penerapan JWT dan…'', catatan\: ''Tambahkan mitigasi…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-12'', dosen_id\: int, bab\: ''Bab 3 \- Skema…'', rangkuman\: ''Desain kontrak JSON…'', catatan\: ''Validasi payload…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-27'', dosen_id\: int, bab\: ''Bab 3 \- Deployment…'', rangkuman\: ''Containerization…'', catatan\: ''Tambahkan docker…'', status\: ''process''\}\}\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: database/seeders/DatabaseSeeder.php
+
+		-
+			message: '#^Offset ''status'' on array\{mahasiswa\: App\\Models\\User, judul\: ''Implementasi NLP…''\|''Optimasi Alokasi…''\|''Penerapan Algoritma…''\|''Pengembangan…''\|''Pengembangan Sistem…''\|''Rancang Bangun…''\|''Sistem Rekomendasi…'', bidang\: ''Cloud Computing &…''\|''Computational…''\|''Human\-Computer…''\|''Keamanan Siber &…''\|''Natural Language…''\|''Sistem Cerdas &…''\|''Software…'', p1\: int, p2\: int, status\: ''disetujui''\|''menunggu''\|''revisi'', catatan_kaprodi\: ''Dalam antrean…''\|''Menunggu telaah…''\|''Metodologi dan…''\|''Pengajuan usulan…''\|''Perjelas studi…''\|''Topik penelitian…'', sessions\: array\{\}\|array\{array\{tanggal\: ''2026\-08\-10'', dosen_id\: int, bab\: ''Bab 1 \- Pendahuluan'', rangkuman\: ''Diskusi rumusan…'', catatan\: ''Perkuat rumusan…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-08\-25'', dosen_id\: int, bab\: ''Bab 2 \- Tinjauan…'', rangkuman\: ''Kajian komparasi…'', catatan\: ''Tambahkan referensi…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-10'', dosen_id\: int, bab\: ''Bab 3 \- Use Case &…'', rangkuman\: ''Review 21 activity…'', catatan\: ''Rapikan sequence…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-24'', dosen_id\: int, bab\: ''Bab 3 \- Mockup UI &…'', rangkuman\: ''Penyusunan…'', catatan\: ''Desain responsif…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-28'', dosen_id\: int, bab\: ''Bab 1\-3 \-…'', rangkuman\: ''Review kelengkapan…'', catatan\: ''Draf proposal…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-08\-18'', dosen_id\: int, bab\: ''Bab 1 \- Batasan…'', rangkuman\: ''Penetapan batasan…'', catatan\: ''Batasan masalah…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-02'', dosen_id\: int, bab\: ''Bab 3 \-…'', rangkuman\: ''Perancangan…'', catatan\: ''Representasi…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-17'', dosen_id\: int, bab\: ''Bab 3 \- ERD &…'', rangkuman\: ''Struktur entitas…'', catatan\: ''Normalisasi tabel…'', status\: ''delivered''\}, \.\.\.\}\|array\{array\{tanggal\: ''2026\-08\-11'', dosen_id\: int, bab\: ''Bab 1 \- Pendahuluan'', rangkuman\: ''Latar belakang…'', catatan\: ''Perjelas fitur PWA…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-08\-27'', dosen_id\: int, bab\: ''Bab 2 \- Service…'', rangkuman\: ''Tinjauan teknologi…'', catatan\: ''Bagus\.'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-11'', dosen_id\: int, bab\: ''Bab 3 \- Desain…'', rangkuman\: ''Koneksi state Vue…'', catatan\: ''Gunakan Axios atau…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-25'', dosen_id\: int, bab\: ''Bab 3 \- Penyusunan…'', rangkuman\: ''Kuesioner…'', catatan\: ''Disetujui\.'', status\: ''delivered''\}, array\{tanggal\: ''2026\-10\-06'', dosen_id\: int, bab\: ''Bab 1\-3 \-…'', rangkuman\: ''Validasi lembar…'', catatan\: ''Acc maju seminar…'', status\: ''delivered''\}\}\|array\{array\{tanggal\: ''2026\-08\-14'', dosen_id\: int, bab\: ''Bab 1 \- Pendahuluan'', rangkuman\: ''Latar belakang…'', catatan\: ''Perjelas dataset…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-08\-30'', dosen_id\: int, bab\: ''Bab 2 \- Tinjauan…'', rangkuman\: ''Perbandingan…'', catatan\: ''Kajian literatur…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-15'', dosen_id\: int, bab\: ''Bab 3 \- Anotasi…'', rangkuman\: ''Proses pelabelan…'', catatan\: ''Metodologi anotasi…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-26'', dosen_id\: int, bab\: ''Bab 3 \- Skenario…'', rangkuman\: ''Parameter fine…'', catatan\: ''Siapkan draf bab 1…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-10\-04'', dosen_id\: int, bab\: ''Bab 1\-3 \- Draf…'', rangkuman\: ''Pemeriksaan akhir…'', catatan\: ''Acc maju seminar…'', status\: ''delivered''\}\}\|array\{array\{tanggal\: ''2026\-08\-16'', dosen_id\: int, bab\: ''Bab 1 \- Batasan…'', rangkuman\: ''Penetapan ruang…'', catatan\: ''Disetujui\.'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-01'', dosen_id\: int, bab\: ''Bab 3 \- Alur…'', rangkuman\: ''Diagram alir…'', catatan\: ''Bagus, lanjutkan\.'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-16'', dosen_id\: int, bab\: ''Bab 3 \- Uji Coba…'', rangkuman\: ''Simulasi jadwal 20…'', catatan\: ''Hasil uji coba awal…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-30'', dosen_id\: int, bab\: ''Bab 3 \- Draf…'', rangkuman\: ''Pemeriksaan akhir…'', catatan\: ''Periksa kembali…'', status\: ''process''\}\}\|array\{array\{tanggal\: ''2026\-08\-20'', dosen_id\: int, bab\: ''Bab 1 \- Rumusan…'', rangkuman\: ''Fokus responsivitas…'', catatan\: ''Revisi batasan…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-05'', dosen_id\: int, bab\: ''Bab 3 \- Wireframe &…'', rangkuman\: ''Presentasi mockup…'', catatan\: ''Tingkatkan kontras…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-22'', dosen_id\: int, bab\: ''Bab 3 \- Evaluasi…'', rangkuman\: ''Kuesioner Nielsen…'', catatan\: ''Rancangan kuesioner…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-29'', dosen_id\: int, bab\: ''Bab 3 \- Draf Bab 1…'', rangkuman\: ''Pengecekan tata…'', catatan\: ''Perbaiki penulisan…'', status\: ''process''\}\}\|array\{array\{tanggal\: ''2026\-08\-26'', dosen_id\: int, bab\: ''Bab 1 \- Analisis…'', rangkuman\: ''Penerapan JWT dan…'', catatan\: ''Tambahkan mitigasi…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-12'', dosen_id\: int, bab\: ''Bab 3 \- Skema…'', rangkuman\: ''Desain kontrak JSON…'', catatan\: ''Validasi payload…'', status\: ''delivered''\}, array\{tanggal\: ''2026\-09\-27'', dosen_id\: int, bab\: ''Bab 3 \- Deployment…'', rangkuman\: ''Containerization…'', catatan\: ''Tambahkan docker…'', status\: ''process''\}\}\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: database/seeders/DatabaseSeeder.php
+
+		-
+			message: '#^Parameter \#2 \$timestamp of function date expects int\|null, int\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: database/seeders/DummyTwentyStudentsSeeder.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: database/seeders/DummyTwentyStudentsSeeder.php

@@ -18,6 +18,14 @@ export interface ScheduleRecord {
     status: string;
     catatan: string | null;
     penilaian_saya?: { nilai: number; catatan: string | null } | null;
+    penilaian_penguji?: {
+        dosen_id: number;
+        nama: string;
+        peran: 'Penguji 1' | 'Penguji 2';
+        nilai: number;
+        catatan: string | null;
+        is_saya: boolean;
+    }[];
     jumlah_penilaian?: number;
     nilai_akhir?: number | null;
     dapat_menilai?: boolean;

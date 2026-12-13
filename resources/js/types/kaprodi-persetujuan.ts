@@ -18,7 +18,9 @@ export type JudulReview = {
     bidang_penelitian: string;
     status: TitleReviewStatus;
     pembimbing_1_id: number | null;
+    pembimbing_1_status?: string | null;
     pembimbing_2_id: number | null;
+    pembimbing_2_status?: string | null;
     pembimbing1: SupervisorOption | null;
     pembimbing2: SupervisorOption | null;
     catatan_kaprodi: string | null;

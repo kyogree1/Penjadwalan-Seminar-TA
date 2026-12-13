@@ -93,6 +93,8 @@ class ChatbotTest extends TestCase
             return $request->hasHeader('x-goog-api-key', 'test-gemini-key')
                 && str_contains($systemText, 'BATASAN TOPIK KETAT')
                 && str_contains($systemText, 'SIPTA IF')
+                && str_contains($systemText, 'Pengajuan TA > Bimbingan (TA-04)')
+                && ! str_contains($systemText, '(/pendaftaran/bimbingan)')
                 && str_contains($systemText, 'Alan Kartika')
                 && count($body['contents']) === 3
                 && $body['contents'][0]['role'] === 'user'

@@ -24,6 +24,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicScheduleController;
+use App\Http\Controllers\RegistrationDocumentController;
 use App\Http\Controllers\RescheduleController;
 use App\Http\Controllers\Tendik\ArsipController as TendikArsipController;
 use App\Http\Controllers\Tendik\DashboardController as TendikDashboardController;
@@ -69,6 +70,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/chatbot/message', [ChatbotController::class, 'send'])
         ->middleware('throttle:30,1')
         ->name('chatbot.message');
+
+    // Authorized PDF document access (Mahasiswa owner, Tendik, Kaprodi/Koorprodi, assigned Dosen)
+    Route::get('/dokumen/{tipe}/{id}/{field}', RegistrationDocumentController::class)->name('dokumen.show');
 
     // ==========================================
     // PORTAL MAHASISWA

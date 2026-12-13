@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import type { Auth } from '@/types/auth';
-import { computed, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
+import { AlertCircle } from 'lucide-vue-next';
 
+import BimbinganProgressCard, {
+    type BimbinganProgressData,
+} from '@/Components/BimbinganProgressCard.vue';
 import CollapsibleCard from '@/Components/CollapsibleCard.vue';
 import DosenTeamSection from '@/Components/DosenTeamSection.vue';
 import TemplateDownloadCard from '@/Components/TemplateDownloadCard.vue';
@@ -17,11 +21,13 @@ interface Props {
         lokasi_mitra?: string;
         skor_iaet?: number | string | null;
         status?: string;
+        status_akademik?: string | null;
         skor_iaet_file?: string;
         draft_laporan_file?: string;
         turnitin_file?: string;
         created_at?: string;
         catatan?: string | null;
+        catatan_kaprodi?: string | null;
     } | null;
     defaultJudul?: string | null;
     pembimbingList?: Array<{
@@ -43,9 +49,16 @@ interface Props {
         nilai_akhir?: number | null;
         catatan?: string | null;
     } | null;
+    bimbinganProgress?: BimbinganProgressData | null;
 }
 
 const props = defineProps<Props>();
+const bimbinganBlocked = computed(
+    () =>
+        !props.sidang &&
+        Boolean(props.bimbinganProgress?.has_supervisors) &&
+        !props.bimbinganProgress?.sidang_ready,
+);
 const feedback = computed(
     () => (page.props.flash as { success?: string; error?: string }) ?? {},
 );
@@ -90,10 +103,35 @@ const statusSidangConfig = computed(() => {
             bg: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
         };
     }
+    if (
+        !['terjadwal', 'selesai'].includes(props.sidang.status ?? '') &&
+        (props.sidang.status === 'ditolak' ||
+            props.sidang.status_akademik === 'ditolak')
+    ) {
+        return {
+            label: 'Ditolak',
+            bg: 'bg-rose-600 text-white',
+        };
+    }
+    if (
+        !['terjadwal', 'selesai'].includes(props.sidang.status ?? '') &&
+        props.sidang.status_akademik === 'revisi'
+    ) {
+        return {
+            label: 'Perlu Revisi',
+            bg: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
+        };
+    }
     switch (props.sidang.status) {
         case 'menunggu':
+            if (props.sidang.status_akademik === 'disetujui') {
+                return {
+                    label: 'Berkas Diverifikasi',
+                    bg: 'bg-blue-600 text-white',
+                };
+            }
             return {
-                label: 'Diajukan (Menunggu Tendik)',
+                label: 'Menunggu Validasi',
                 bg: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
             };
         case 'verifikasi_tendik':
@@ -119,6 +157,17 @@ const statusSidangConfig = computed(() => {
                 bg: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
             };
     }
+});
+
+const validatorActorLabel = computed(() => {
+    const byTendik = ['verifikasi_tendik', 'terjadwal', 'selesai'].includes(
+        props.sidang?.status ?? '',
+    );
+    const byKoor = props.sidang?.status_akademik === 'disetujui';
+    if (byTendik && byKoor) return 'Tendik & Kaprodi';
+    if (byTendik) return 'Tendik';
+    if (byKoor) return 'Kaprodi';
+    return null;
 });
 
 const riwayatItems = computed(() => {
@@ -189,6 +238,21 @@ const validationErrors = computed(() => ({
 const isFormValid = computed(() =>
     Object.values(validationErrors.value).every((error) => !error),
 );
+const errorAlertRef = ref<HTMLElement | null>(null);
+const highlightErrorAlert = ref(false);
+
+const triggerErrorScroll = async () => {
+    highlightErrorAlert.value = true;
+    await nextTick();
+    errorAlertRef.value?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+    });
+    window.setTimeout(() => {
+        highlightErrorAlert.value = false;
+    }, 3500);
+};
+
 const submitSidang = () => {
     if (form.processing) return;
     form.clearErrors();
@@ -201,6 +265,7 @@ const submitSidang = () => {
             if (validationErrors.value[field])
                 form.setError(field, validationErrors.value[field]);
         }
+        void triggerErrorScroll();
         return;
     }
     if (
@@ -216,11 +281,15 @@ const submitSidang = () => {
                 ? 'Skor IAET wajib diisi.'
                 : 'Skor IAET harus berupa angka antara 0 hingga 677.',
         );
+        void triggerErrorScroll();
         return;
     }
     form.post('/pendaftaran/sidang', {
         forceFormData: true,
         preserveScroll: true,
+        onError: () => {
+            void triggerErrorScroll();
+        },
     });
 };
 </script>
@@ -261,23 +330,83 @@ const submitSidang = () => {
             >
                 {{ statusSidangConfig.label }}
             </span>
+            <span
+                v-if="validatorActorLabel"
+                class="mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400"
+            >
+                Divalidasi oleh: {{ validatorActorLabel }}
+            </span>
         </ProfileHeaderCard>
 
-        <!-- 3. Two Column Layout -->
-        <p
-            v-for="error in form.errors"
-            :key="error"
+        <div
+            v-if="
+                props.sidang &&
+                !['terjadwal', 'selesai'].includes(props.sidang.status ?? '') &&
+                (props.sidang.status === 'ditolak' ||
+                    props.sidang.status_akademik === 'ditolak' ||
+                    props.sidang.status_akademik === 'revisi') &&
+                (props.sidang.catatan || props.sidang.catatan_kaprodi)
+            "
             role="alert"
-            class="text-sm text-rose-700"
+            class="flex items-start gap-3 rounded-2xl border p-4 text-sm"
+            :class="
+                props.sidang.status === 'ditolak' ||
+                props.sidang.status_akademik === 'ditolak'
+                    ? 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200'
+                    : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200'
+            "
         >
-            {{ error }}
-        </p>
+            <AlertCircle class="mt-0.5 h-5 w-5 shrink-0" />
+            <div>
+                <p class="font-bold">
+                    {{
+                        props.sidang.status === 'ditolak' ||
+                        props.sidang.status_akademik === 'ditolak'
+                            ? 'Pendaftaran Ditolak — Silakan Perbaiki & Ajukan Ulang'
+                            : 'Catatan Revisi Berkas'
+                    }}
+                </p>
+                <p v-if="props.sidang.catatan" class="mt-1">
+                    Tendik: {{ props.sidang.catatan }}
+                </p>
+                <p v-if="props.sidang.catatan_kaprodi" class="mt-1">
+                    Kaprodi: {{ props.sidang.catatan_kaprodi }}
+                </p>
+            </div>
+        </div>
+
+        <!-- 3. Two Column Layout -->
+        <div
+            v-if="Object.keys(form.errors).length > 0"
+            ref="errorAlertRef"
+            role="alert"
+            class="flex items-start gap-3 rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800 shadow-xs transition-all duration-300 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
+            :class="{
+                'ring-4 ring-rose-400/50 dark:ring-rose-500/40':
+                    highlightErrorAlert,
+            }"
+        >
+            <AlertCircle
+                class="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400"
+            />
+            <div class="space-y-1">
+                <p class="font-bold">Pengajuan Gagal</p>
+                <p v-for="(error, key) in form.errors" :key="key">
+                    {{ error }}
+                </p>
+            </div>
+        </div>
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div class="space-y-6 lg:col-span-2">
                 <!-- Dosen Pembimbing & Penguji (Reusable Component) -->
                 <DosenTeamSection
                     :pembimbing-list="props.pembimbingList ?? []"
                     :penguji-list="props.pengujiList ?? []"
+                />
+
+                <BimbinganProgressCard
+                    :progress="props.bimbinganProgress"
+                    stage="sidang"
                 />
 
                 <TemplateDownloadCard
@@ -405,6 +534,23 @@ const submitSidang = () => {
                                     >PDF, maks. 10 MB</span
                                 >
                             </div>
+                            <p
+                                v-if="
+                                    props.sidang?.id &&
+                                    props.sidang?.draft_laporan_file
+                                "
+                                class="text-xs text-slate-600 dark:text-slate-300"
+                            >
+                                Berkas tersimpan:
+                                <a
+                                    :href="`/dokumen/sidang/${props.sidang.id}/draft_laporan_file`"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="font-semibold text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
+                                >
+                                    Lihat PDF Tersimpan
+                                </a>
+                            </p>
                         </div>
 
                         <!-- Input Bukti Plagiasi Turnitin -->
@@ -443,10 +589,36 @@ const submitSidang = () => {
                                     >PDF, maks. 10 MB</span
                                 >
                             </div>
+                            <p
+                                v-if="
+                                    props.sidang?.id &&
+                                    props.sidang?.turnitin_file
+                                "
+                                class="text-xs text-slate-600 dark:text-slate-300"
+                            >
+                                Berkas tersimpan:
+                                <a
+                                    :href="`/dokumen/sidang/${props.sidang.id}/turnitin_file`"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="font-semibold text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
+                                >
+                                    Lihat PDF Tersimpan
+                                </a>
+                            </p>
                         </div>
 
                         <p
-                            v-if="!isFormValid"
+                            v-if="bimbinganBlocked"
+                            class="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-800 dark:bg-amber-950/30 dark:text-amber-200"
+                            role="alert"
+                        >
+                            Syarat bimbingan Sidang TA belum terpenuhi: minimal
+                            5x bimbingan pasca seminar proposal disetujui oleh
+                            masing-masing dosen pembimbing.
+                        </p>
+                        <p
+                            v-else-if="!isFormValid"
                             class="rounded-xl bg-blue-50 p-3 text-sm text-blue-800 dark:bg-blue-950/30 dark:text-blue-200"
                             role="status"
                         >
@@ -457,7 +629,11 @@ const submitSidang = () => {
                         <div class="flex justify-end pt-2">
                             <button
                                 type="submit"
-                                :disabled="!isFormValid || form.processing"
+                                :disabled="
+                                    !isFormValid ||
+                                    bimbinganBlocked ||
+                                    form.processing
+                                "
                                 class="w-full rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition-all hover:bg-blue-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                             >
                                 Ajukan Pendaftaran Sidang

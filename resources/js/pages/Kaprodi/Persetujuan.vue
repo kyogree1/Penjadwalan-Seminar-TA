@@ -1174,7 +1174,7 @@ const submitAcademicReview = (
                     >
                         {{
                             selectedJudul.abstrak ||
-                            'Penelitian ini berfokus pada analisis, pemodelan arsitektur, dan evaluasi hasil komputasi tugas akhir mahasiswa program studi Informatika ITK.'
+                            'Belum ada ringkasan ide / abstrak.'
                         }}
                     </p>
                 </div>
@@ -1189,32 +1189,76 @@ const submitAcademicReview = (
                     >
                     <div class="space-y-1.5 text-xs">
                         <div
-                            class="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/40"
+                            class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/40"
                         >
+                            <div>
+                                <span
+                                    class="text-[11px] font-normal text-black dark:text-slate-400"
+                                    >Pembimbing 1:
+                                </span>
+                                <b
+                                    class="font-bold text-black dark:text-slate-200"
+                                    :title="getSupervisorName(1, selectedJudul)"
+                                >
+                                    {{ getSupervisorName(1, selectedJudul) }}
+                                </b>
+                            </div>
                             <span
-                                class="text-[11px] font-normal text-black dark:text-slate-400"
-                                >Pembimbing 1:
-                            </span>
-                            <b
-                                class="font-bold text-black dark:text-slate-200"
-                                :title="getSupervisorName(1, selectedJudul)"
+                                v-if="selectedJudul.pembimbing_1_id"
+                                class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold capitalize"
+                                :class="
+                                    selectedJudul.pembimbing_1_status ===
+                                    'disetujui'
+                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                        : selectedJudul.pembimbing_1_status ===
+                                                'revisi' ||
+                                            selectedJudul.pembimbing_1_status ===
+                                                'ditolak'
+                                          ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                                          : 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                                "
                             >
-                                {{ getSupervisorName(1, selectedJudul) }}
-                            </b>
+                                {{
+                                    selectedJudul.pembimbing_1_status ||
+                                    'menunggu'
+                                }}
+                            </span>
                         </div>
                         <div
-                            class="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/40"
+                            class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/40"
                         >
+                            <div>
+                                <span
+                                    class="text-[11px] font-normal text-black dark:text-slate-400"
+                                    >Pembimbing 2:
+                                </span>
+                                <b
+                                    class="font-bold text-black dark:text-slate-200"
+                                    :title="getSupervisorName(2, selectedJudul)"
+                                >
+                                    {{ getSupervisorName(2, selectedJudul) }}
+                                </b>
+                            </div>
                             <span
-                                class="text-[11px] font-normal text-black dark:text-slate-400"
-                                >Pembimbing 2:
-                            </span>
-                            <b
-                                class="font-bold text-black dark:text-slate-200"
-                                :title="getSupervisorName(2, selectedJudul)"
+                                v-if="selectedJudul.pembimbing_2_id"
+                                class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold capitalize"
+                                :class="
+                                    selectedJudul.pembimbing_2_status ===
+                                    'disetujui'
+                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                        : selectedJudul.pembimbing_2_status ===
+                                                'revisi' ||
+                                            selectedJudul.pembimbing_2_status ===
+                                                'ditolak'
+                                          ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                                          : 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                                "
                             >
-                                {{ getSupervisorName(2, selectedJudul) }}
-                            </b>
+                                {{
+                                    selectedJudul.pembimbing_2_status ||
+                                    'menunggu'
+                                }}
+                            </span>
                         </div>
                     </div>
                 </div>

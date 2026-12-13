@@ -19,6 +19,7 @@ class Bimbingan extends Model
         'rangkuman',
         'keterangan',
         'status',
+        'tahap',
         'catatan_dosen',
     ];
 

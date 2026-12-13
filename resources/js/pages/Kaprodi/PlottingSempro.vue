@@ -61,6 +61,7 @@ interface ScheduleRow {
     selesai: string;
     ruangan: string;
     nilai: string | null;
+    validator_label?: string | null;
 }
 
 interface DosenOption {
@@ -873,6 +874,12 @@ const downloadJadwal = () => {
                                             class="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/10 dark:text-blue-400"
                                         >
                                             {{ row.kbk }}
+                                        </span>
+                                        <span
+                                            v-if="row.validator_label"
+                                            class="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
+                                        >
+                                            Validasi: {{ row.validator_label }}
                                         </span>
                                         <span
                                             class="flex items-center gap-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400"

@@ -20,13 +20,18 @@ interface Props {
         id?: number;
         judul_ta?: string;
         bidang_penelitian?: string;
+        abstrak?: string | null;
         pembimbing_1_id?: number | null;
+        pembimbing_1_status?: string | null;
         pembimbing_2_id?: number | null;
+        pembimbing_2_status?: string | null;
         pembimbing_1?: { id: number; name: string } | null;
         pembimbing_2?: { id: number; name: string } | null;
         telah_konsultasi?: boolean;
         status?: string;
         catatan_kaprodi?: string | null;
+        revisi_oleh_peran?: string | null;
+        revisi_oleh_nama?: string | null;
     } | null;
     dosenList?: Array<{ id: number | string; name: string }>;
 }
@@ -63,6 +68,7 @@ const supervisorValue = (
 const form = useForm({
     judul_ta: props.pengajuan?.judul_ta || '',
     bidang_penelitian: props.pengajuan?.bidang_penelitian || '',
+    abstrak: props.pengajuan?.abstrak || '',
     pembimbing_1: supervisorValue(
         props.pengajuan?.pembimbing_1_id,
         props.pengajuan?.pembimbing_1,
@@ -78,6 +84,7 @@ watch(
     (record) => {
         form.judul_ta = record?.judul_ta ?? '';
         form.bidang_penelitian = record?.bidang_penelitian ?? '';
+        form.abstrak = record?.abstrak ?? '';
         form.pembimbing_1 = supervisorValue(
             record?.pembimbing_1_id,
             record?.pembimbing_1,
@@ -119,6 +126,41 @@ const isFormValid = computed(() => {
         form.pembimbing_1 !== '' &&
         form.telah_konsultasi
     );
+});
+
+const hasPembimbing2 = computed(() =>
+    Boolean(props.pengajuan?.pembimbing_2_id || props.pengajuan?.pembimbing_2),
+);
+
+const approvalProgressText = computed(() => {
+    if (applicationStatus.value === 'disetujui') {
+        return hasPembimbing2.value
+            ? 'Judul tugas akhir Anda telah disetujui oleh Dosen Pembimbing 1 dan Dosen Pembimbing 2. Anda dapat melanjutkan ke tahapan bimbingan logbook dan pendaftaran seminar proposal.'
+            : 'Judul tugas akhir Anda telah disetujui oleh Dosen Pembimbing 1. Anda dapat melanjutkan ke tahapan bimbingan logbook dan pendaftaran seminar proposal.';
+    }
+    if (applicationStatus.value === 'diajukan') {
+        const p1Done = props.pengajuan?.pembimbing_1_status === 'disetujui';
+        const p2Done = props.pengajuan?.pembimbing_2_status === 'disetujui';
+        if (hasPembimbing2.value) {
+            if (p1Done && !p2Done) {
+                return 'Disetujui oleh Dosen Pembimbing 1. Menunggu persetujuan Dosen Pembimbing 2.';
+            }
+            if (!p1Done && p2Done) {
+                return 'Disetujui oleh Dosen Pembimbing 2. Menunggu persetujuan Dosen Pembimbing 1.';
+            }
+            return 'Menunggu persetujuan Dosen Pembimbing 1 dan Dosen Pembimbing 2.';
+        }
+        return 'Menunggu persetujuan Dosen Pembimbing 1.';
+    }
+    return '';
+});
+
+const revisiActorLabel = computed(() => {
+    const peran = props.pengajuan?.revisi_oleh_peran;
+    const nama = props.pengajuan?.revisi_oleh_nama;
+    if (peran && nama) return `${peran} (${nama})`;
+    if (peran) return peran;
+    return 'Dosen Pembimbing';
 });
 
 const submitForm = () => {
@@ -186,9 +228,27 @@ const submitForm = () => {
                     Pengajuan Judul Telah Disetujui
                 </h3>
                 <p class="mt-1 text-xs text-emerald-800 dark:text-emerald-300">
-                    Judul tugas akhir Anda telah disetujui secara resmi oleh
-                    Koordinator / Program Studi. Anda dapat melanjutkan ke
-                    tahapan bimbingan logbook dan pendaftaran seminar proposal.
+                    {{ approvalProgressText }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Banner Progress Persetujuan Pembimbing (Saat Menunggu) -->
+        <div
+            v-if="applicationStatus === 'diajukan'"
+            class="flex items-start gap-3.5 rounded-2xl border border-blue-200 bg-blue-50/90 p-5 shadow-xs dark:border-blue-900/60 dark:bg-blue-950/30"
+        >
+            <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs"
+            >
+                <Clock class="h-5 w-5" />
+            </div>
+            <div class="flex-1">
+                <h3 class="text-sm font-bold text-blue-950 dark:text-blue-100">
+                    Menunggu Persetujuan Pembimbing
+                </h3>
+                <p class="mt-1 text-xs text-blue-800 dark:text-blue-300">
+                    {{ approvalProgressText }}
                 </p>
             </div>
         </div>
@@ -244,7 +304,13 @@ const submitForm = () => {
                     <h4
                         class="text-sm font-bold text-amber-900 dark:text-amber-200"
                     >
-                        Catatan Revisi dari Koordinator / Kaprodi
+                        Catatan
+                        {{
+                            applicationStatus === 'ditolak'
+                                ? 'Penolakan'
+                                : 'Revisi'
+                        }}
+                        dari {{ revisiActorLabel }}
                     </h4>
                     <p class="mt-1 text-xs text-amber-800 dark:text-amber-300">
                         {{ props.pengajuan.catatan_kaprodi }}
@@ -305,6 +371,28 @@ const submitForm = () => {
                         required
                         :readonly="!canEditForm"
                         class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                        :class="{
+                            'cursor-not-allowed opacity-60': !canEditForm,
+                        }"
+                    />
+                </div>
+
+                <!-- Ringkasan Ide / Abstrak -->
+                <div class="space-y-1.5">
+                    <label
+                        for="abstrak"
+                        class="block text-sm font-bold text-slate-800 dark:text-slate-200"
+                    >
+                        Ringkasan Ide / Abstrak
+                    </label>
+                    <textarea
+                        id="abstrak"
+                        v-model="form.abstrak"
+                        rows="4"
+                        maxlength="3000"
+                        placeholder="Tuliskan ringkasan ide penelitian, latar belakang singkat, atau abstrak..."
+                        :readonly="!canEditForm"
+                        class="w-full rounded-xl border border-slate-300 bg-slate-50/50 p-3 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                         :class="{
                             'cursor-not-allowed opacity-60': !canEditForm,
                         }"

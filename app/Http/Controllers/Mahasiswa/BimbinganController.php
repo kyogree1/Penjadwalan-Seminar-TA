@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bimbingan;
+use App\Models\PendaftaranSempro;
+use App\Models\PendaftaranSidang;
 use App\Models\PengajuanJudul;
 use App\Models\Penjadwalan;
 use App\Models\User;
+use App\Support\BimbinganProgress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -73,12 +76,38 @@ class BimbinganController extends Controller
             ];
         }
 
+        $blockReason = $this->bimbinganBlockReason($user->id);
+
         return Inertia::render('Pendaftaran/Bimbingan', [
             'bimbinganList' => $bimbinganList,
             'dosenList' => $dosenList,
             'pembimbingList' => $pembimbingList,
             'pengujiList' => $pengujiList,
+            'canAddBimbingan' => $blockReason === null,
+            'bimbinganLockReason' => $blockReason,
+            'bimbinganProgress' => BimbinganProgress::forStudent($user->id),
         ]);
+    }
+
+    private function bimbinganBlockReason(int $studentId): ?string
+    {
+        $sidang = PendaftaranSidang::where('mahasiswa_id', $studentId)
+            ->latest('id')
+            ->first();
+
+        if ($sidang && in_array($sidang->status, ['menunggu', 'verifikasi_tendik', 'terjadwal', 'selesai'], true)) {
+            return 'Anda sudah mendaftar Sidang Tugas Akhir sehingga tidak dapat menambah logbook bimbingan baru.';
+        }
+
+        $sempro = PendaftaranSempro::where('mahasiswa_id', $studentId)
+            ->latest('id')
+            ->first();
+
+        if ($sempro && in_array($sempro->status, ['menunggu', 'verifikasi_tendik', 'terjadwal'], true)) {
+            return 'Anda sedang dalam tahap Seminar Proposal (belum selesai dinilai), sehingga belum dapat menambah logbook bimbingan baru.';
+        }
+
+        return null;
     }
 
     // This is an assigned-supervisor logbook, not a pre-assignment consultation queue.
@@ -101,6 +130,10 @@ class BimbinganController extends Controller
 
         $user = Auth::user();
 
+        if ($blockReason = $this->bimbinganBlockReason($user->id)) {
+            throw ValidationException::withMessages(['bimbingan' => $blockReason]);
+        }
+
         // Cari dosen
         $dosenId = is_numeric($validated['dosen'])
             ? (int) $validated['dosen']
@@ -117,6 +150,7 @@ class BimbinganController extends Controller
             'rangkuman' => $validated['rangkuman'],
             'keterangan' => $validated['keterangan'],
             'status' => 'process',
+            'tahap' => BimbinganProgress::currentTahap($user->id),
         ]);
 
         return redirect()->back()->with('success', 'Logbook bimbingan berhasil ditambahkan!');

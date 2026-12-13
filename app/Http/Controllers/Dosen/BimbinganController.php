@@ -7,6 +7,7 @@ use App\Models\Bimbingan;
 use App\Models\Notification;
 use App\Models\PengajuanJudul;
 use App\Models\User;
+use App\Support\BimbinganProgress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -33,24 +34,31 @@ class BimbinganController extends Controller
             ->whereIn('mahasiswa_id', $titles->pluck('mahasiswa_id'))
             ->orderBy('tanggal')->orderBy('id')->get()->groupBy('mahasiswa_id');
 
-        $advisees = $titles->map(fn ($title) => [
-            'id' => $title->mahasiswa_id,
-            'nama' => $title->mahasiswa->name,
-            'nim' => $title->mahasiswa->nim_nip ?? $title->mahasiswa->username,
-            'judul' => $title->judul_ta,
-            'roleAs' => $title->pembimbing_1_id === $user->id ? 'Pembimbing 1' : 'Pembimbing 2',
-            'pembimbing1' => $title->pembimbing1?->name ?? '—',
-            'pembimbing2' => $title->pembimbing2?->name,
-            'sesiList' => ($sessions->get($title->mahasiswa_id) ?? collect())->map(fn ($session, $index) => [
-                'id' => $session->id,
-                'no' => $index + 1,
-                'tanggal' => $session->tanggal->format('Y-m-d'),
-                'rangkuman' => $session->rangkuman,
-                'keterangan' => $session->keterangan,
-                'status' => $session->status,
-                'catatanDosen' => $session->catatan_dosen,
-            ])->values()->all(),
-        ])->sortBy('nama')->values();
+        $advisees = $titles->map(function ($title) use ($user, $sessions) {
+            $progress = BimbinganProgress::forStudent($title->mahasiswa_id);
+
+            return [
+                'id' => $title->mahasiswa_id,
+                'nama' => $title->mahasiswa->name,
+                'nim' => $title->mahasiswa->nim_nip ?? $title->mahasiswa->username,
+                'judul' => $title->judul_ta,
+                'roleAs' => $title->pembimbing_1_id === $user->id ? 'Pembimbing 1' : 'Pembimbing 2',
+                'pembimbing1' => $title->pembimbing1?->name ?? '—',
+                'pembimbing2' => $title->pembimbing2?->name,
+                'currentTahap' => $progress['current_tahap'],
+                'progressSupervisors' => $progress['supervisors'],
+                'sesiList' => ($sessions->get($title->mahasiswa_id) ?? collect())->map(fn ($session, $index) => [
+                    'id' => $session->id,
+                    'no' => $index + 1,
+                    'tanggal' => $session->tanggal->format('Y-m-d'),
+                    'rangkuman' => $session->rangkuman,
+                    'keterangan' => $session->keterangan,
+                    'status' => $session->status,
+                    'tahap' => $session->tahap ?? 'sempro',
+                    'catatanDosen' => $session->catatan_dosen,
+                ])->values()->all(),
+            ];
+        })->sortBy('nama')->values();
 
         return Inertia::render('Dosen/Bimbingan', ['advisees' => $advisees]);
     }

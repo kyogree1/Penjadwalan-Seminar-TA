@@ -26,7 +26,7 @@ class PenilaianController extends Controller
         // Cari seminar di mana dosen ini bertindak sebagai pembimbing atau penguji
         $jadwalUji = Penjadwalan::with([
             'mahasiswa:id,name,username,nim_nip',
-            'penilaian',
+            'penilaian.dosen:id,name',
         ])
             ->where(function ($q) use ($user) {
                 $q->where('penguji_1_id', $user->id)
@@ -44,14 +44,33 @@ class PenilaianController extends Controller
                 $ids = $exam->examinerIds();
                 $scores = $exam->penilaian->whereIn('dosen_id', $ids);
                 $mine = $scores->firstWhere('dosen_id', $user->id);
+                $isComplete = count($ids) === 2 && $scores->count() === 2;
+                $penilaianPenguji = $isComplete
+                    ? collect($ids)->map(function ($examinerId, $idx) use ($scores, $user) {
+                        $row = $scores->firstWhere('dosen_id', $examinerId);
+                        if (! $row) {
+                            return null;
+                        }
+
+                        return [
+                            'dosen_id' => $row->dosen_id,
+                            'nama' => $row->dosen?->name ?? 'Dosen Penguji',
+                            'peran' => $idx === 0 ? 'Penguji 1' : 'Penguji 2',
+                            'nilai' => (float) $row->nilai,
+                            'catatan' => $row->catatan,
+                            'is_saya' => $row->dosen_id === $user->id,
+                        ];
+                    })->filter()->values()->all()
+                    : [];
                 $data = $exam->toArray();
                 unset($data['penilaian']);
 
                 return array_merge($data, [
                     'documents' => ExamDocumentController::links($exam, $user->id),
                     'penilaian_saya' => $mine?->only(['nilai', 'catatan']),
+                    'penilaian_penguji' => $penilaianPenguji,
                     'jumlah_penilaian' => $scores->count(),
-                    'nilai_akhir' => count($ids) === 2 && $scores->count() === 2 ? round($scores->avg('nilai'), 2) : null,
+                    'nilai_akhir' => $isComplete ? round($scores->avg('nilai'), 2) : null,
                     'dapat_menilai' => $exam->status === 'terpublikasi' && count($ids) === 2 && in_array($user->id, $ids) && ! $mine,
                     'peran_saya' => in_array($user->id, [$exam->penguji_1_id, $exam->penguji_2_id]) ? 'penguji' : 'pembimbing',
                     'pengajuan_berhalangan' => $requests->get($exam->id)?->only(['jenis', 'status', 'catatan_kaprodi']),

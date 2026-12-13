@@ -35,6 +35,24 @@ class VerifikasiController extends Controller
             ? ['lembar_kehadiran_file' => 'Lembar Kehadiran', 'proposal_file' => 'Proposal', 'turnitin_file' => 'Turnitin', 'iaet_file' => 'Skor IAET']
             : ['skor_iaet_file' => 'Skor IAET', 'draft_laporan_file' => 'Draft Laporan', 'turnitin_file' => 'Turnitin'];
 
+        $byTendik = in_array($row->status, ['verifikasi_tendik', 'terjadwal', 'selesai'], true);
+        $byKoor = $row->status_akademik === 'disetujui';
+        $validatorLabel = match (true) {
+            $byTendik && $byKoor => 'Tendik & Kaprodi',
+            $byTendik => 'Tendik',
+            $byKoor => 'Kaprodi',
+            default => null,
+        };
+
+        $rejectedByTendik = $row->status === 'ditolak';
+        $rejectedByKoor = $row->status_akademik === 'ditolak';
+        $rejectionActor = match (true) {
+            $rejectedByTendik && $rejectedByKoor => 'Tendik & Kaprodi',
+            $rejectedByTendik => 'Tendik',
+            $rejectedByKoor => 'Kaprodi',
+            default => null,
+        };
+
         return [
             'id' => $row->id,
             'tipe' => $type,
@@ -43,54 +61,57 @@ class VerifikasiController extends Controller
             'judul' => $row->judul_ta,
             'tanggalDaftar' => $row->created_at?->toISOString(),
             'status' => $row->status,
+            'status_akademik' => $row->status_akademik,
+            'validator_label' => $validatorLabel,
+            'rejection_actor' => $rejectionActor,
             'catatan' => $row->catatan,
+            'catatan_kaprodi' => $row->catatan_kaprodi,
             'dokumen' => collect($fields)->map(fn ($label, $field) => [
-                'label' => $label, 'path' => $row->{$field},
+                'label' => $label,
+                'path' => $row->{$field},
+                'url' => $row->{$field} ? "/dokumen/{$type}/{$row->id}/{$field}" : null,
             ])->values()->all(),
         ];
     }
 
     public function verifySempro(Request $request, $id)
     {
-        $validated = $request->validate([
-            'status' => ['required', 'in:verifikasi_tendik,ditolak,menunggu'],
-            'catatan' => ['nullable', 'string'],
-        ]);
-
-        $sempro = PendaftaranSempro::findOrFail($id);
-        if (in_array($sempro->status, ['terjadwal', 'selesai'])) {
-            throw ValidationException::withMessages(['status' => 'Pendaftaran terjadwal atau selesai tidak dapat diverifikasi ulang.']);
-        }
-        $sempro->update($validated);
-
-        $statusLabel = match ($validated['status']) {
-            'verifikasi_tendik' => 'diverifikasi dan dinyatakan lengkap oleh Tendik',
-            'ditolak' => 'ditolak oleh Tendik',
-            default => 'berstatus menunggu verifikasi',
-        };
-        Notification::create([
-            'user_id' => $sempro->mahasiswa_id,
-            'title' => 'Verifikasi Berkas Seminar Proposal',
-            'message' => "Berkas pendaftaran Seminar Proposal Anda {$statusLabel}.".(! empty($validated['catatan']) ? " Catatan: {$validated['catatan']}" : ''),
-            'type' => $validated['status'] === 'ditolak' ? 'warning' : 'info',
-            'link' => '/pendaftaran/sempro',
-        ]);
-
-        return redirect()->back()->with('success', 'Verifikasi berkas Seminar Proposal berhasil disimpan!');
+        return $this->verifyRegistration(
+            $request,
+            PendaftaranSempro::findOrFail($id),
+            'Seminar Proposal',
+            '/pendaftaran/sempro'
+        );
     }
 
     public function verifySidang(Request $request, $id)
+    {
+        return $this->verifyRegistration(
+            $request,
+            PendaftaranSidang::findOrFail($id),
+            'Sidang TA',
+            '/pendaftaran/sidang'
+        );
+    }
+
+    private function verifyRegistration(Request $request, PendaftaranSempro|PendaftaranSidang $row, string $label, string $link)
     {
         $validated = $request->validate([
             'status' => ['required', 'in:verifikasi_tendik,ditolak,menunggu'],
             'catatan' => ['nullable', 'string'],
         ]);
 
-        $sidang = PendaftaranSidang::findOrFail($id);
-        if (in_array($sidang->status, ['terjadwal', 'selesai'])) {
+        if (in_array($row->status, ['terjadwal', 'selesai'])) {
             throw ValidationException::withMessages(['status' => 'Pendaftaran terjadwal atau selesai tidak dapat diverifikasi ulang.']);
         }
-        $sidang->update($validated);
+        if ($validated['status'] === 'ditolak' && trim((string) ($validated['catatan'] ?? '')) === '') {
+            throw ValidationException::withMessages(['catatan' => 'Alasan penolakan wajib diisi.']);
+        }
+        if ($validated['status'] === 'verifikasi_tendik' && $row->status_akademik === 'ditolak') {
+            throw ValidationException::withMessages(['status' => 'Berkas sudah ditolak oleh Kaprodi. Tunggu mahasiswa mengajukan ulang.']);
+        }
+
+        $row->update($validated);
 
         $statusLabel = match ($validated['status']) {
             'verifikasi_tendik' => 'diverifikasi dan dinyatakan lengkap oleh Tendik',
@@ -98,13 +119,13 @@ class VerifikasiController extends Controller
             default => 'berstatus menunggu verifikasi',
         };
         Notification::create([
-            'user_id' => $sidang->mahasiswa_id,
-            'title' => 'Verifikasi Berkas Sidang TA',
-            'message' => "Berkas pendaftaran Sidang TA Anda {$statusLabel}.".(! empty($validated['catatan']) ? " Catatan: {$validated['catatan']}" : ''),
+            'user_id' => $row->mahasiswa_id,
+            'title' => "Verifikasi Berkas {$label}",
+            'message' => "Berkas pendaftaran {$label} Anda {$statusLabel}.".(! empty($validated['catatan']) ? " Catatan: {$validated['catatan']}" : ''),
             'type' => $validated['status'] === 'ditolak' ? 'warning' : 'info',
-            'link' => '/pendaftaran/sidang',
+            'link' => $link,
         ]);
 
-        return redirect()->back()->with('success', 'Verifikasi berkas Sidang TA berhasil disimpan!');
+        return redirect()->back()->with('success', "Verifikasi berkas {$label} berhasil disimpan!");
     }
 }

@@ -13,8 +13,12 @@ export interface VerificationApplicant {
     judul: string;
     tanggalDaftar: string | null;
     status: VerificationStatus;
+    status_akademik?: string | null;
+    validator_label?: string | null;
+    rejection_actor?: string | null;
     catatan: string | null;
-    dokumen: { label: string; path: string | null }[];
+    catatan_kaprodi?: string | null;
+    dokumen: { label: string; path: string | null; url?: string | null }[];
 }
 
 export interface TendikVerificationProps {

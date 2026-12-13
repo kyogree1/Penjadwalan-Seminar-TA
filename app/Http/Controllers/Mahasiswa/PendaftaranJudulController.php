@@ -18,7 +18,8 @@ class PendaftaranJudulController extends Controller
         $user = Auth::user();
 
         // Ambil riwayat pengajuan judul mahasiswa saat ini
-        $pengajuan = PengajuanJudul::where('mahasiswa_id', $user->id)
+        $pengajuan = PengajuanJudul::with(['pembimbing1:id,name', 'pembimbing2:id,name'])
+            ->where('mahasiswa_id', $user->id)
             ->latest()
             ->first();
 
@@ -38,6 +39,7 @@ class PendaftaranJudulController extends Controller
         $validated = $request->validate([
             'judul_ta' => ['required', 'string', 'max:255'],
             'bidang_penelitian' => ['required', 'string', 'max:100'],
+            'abstrak' => ['nullable', 'string', 'max:3000'],
             'pembimbing_1' => ['nullable', 'integer', Rule::exists('users', 'id')->whereIn('role', ['dosen', 'kaprodi', 'koordinator'])],
             'pembimbing_2' => ['nullable', 'integer', 'different:pembimbing_1', Rule::exists('users', 'id')->whereIn('role', ['dosen', 'kaprodi', 'koordinator'])],
             'telah_konsultasi' => ['boolean'],
@@ -53,10 +55,15 @@ class PendaftaranJudulController extends Controller
             [
                 'judul_ta' => $validated['judul_ta'],
                 'bidang_penelitian' => $validated['bidang_penelitian'],
+                'abstrak' => $validated['abstrak'] ?? null,
                 'pembimbing_1_id' => $pemb1Id,
+                'pembimbing_1_status' => $pemb1Id ? 'menunggu' : null,
                 'pembimbing_2_id' => $pemb2Id,
+                'pembimbing_2_status' => $pemb2Id ? 'menunggu' : null,
                 'telah_konsultasi' => $validated['telah_konsultasi'] ?? false,
                 'status' => 'menunggu',
+                'revisi_oleh_peran' => null,
+                'revisi_oleh_nama' => null,
                 'disetujui_oleh' => null,
                 'disetujui_at' => null,
             ]

@@ -8,6 +8,7 @@ use App\Models\PengajuanJudul;
 use App\Models\Penilaian;
 use App\Models\Penjadwalan;
 use App\Models\SchedulePeriod;
+use App\Support\BimbinganProgress;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -91,6 +92,7 @@ class PendaftaranSidangController extends Controller
             'pembimbingList' => $pembimbingList,
             'pengujiList' => $pengujiList,
             'pelaksanaan' => $pelaksanaan,
+            'bimbinganProgress' => BimbinganProgress::forStudent($user->id),
         ]);
     }
 
@@ -113,6 +115,15 @@ class PendaftaranSidangController extends Controller
         $existing = PendaftaranSidang::where('mahasiswa_id', $user->id)->first();
         if ($existing && in_array($existing->status, ['terjadwal', 'selesai'])) {
             throw ValidationException::withMessages(['judul_ta' => 'Pendaftaran terjadwal atau selesai tidak dapat diubah.']);
+        }
+
+        if (! $existing) {
+            $progress = BimbinganProgress::forStudent($user->id);
+            if ($progress['has_supervisors'] && ! $progress['sidang_ready']) {
+                throw ValidationException::withMessages([
+                    'bimbingan' => 'Syarat bimbingan Sidang Tugas Akhir belum terpenuhi (minimal 5x bimbingan pasca seminar proposal disetujui untuk masing-masing dosen pembimbing).',
+                ]);
+            }
         }
 
         $periods = SchedulePeriod::where('tipe', 'sidang')->where('is_open', true)->get();
@@ -140,6 +151,8 @@ class PendaftaranSidangController extends Controller
                 'gelombang' => $wave,
                 'status' => 'menunggu',
                 'status_akademik' => 'menunggu',
+                'catatan' => null,
+                'catatan_kaprodi' => null,
             ], $uploaded)
         );
 

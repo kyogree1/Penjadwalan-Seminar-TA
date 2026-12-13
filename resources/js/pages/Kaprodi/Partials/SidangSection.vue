@@ -35,6 +35,7 @@ export interface SidangStudentItem {
     subtab: 'bimbingan' | 'uji';
     judul: string;
     statusBerkas: string;
+    statusActor?: string | null;
     persetujuan: string;
     nilai: string;
     revisi: string;
@@ -139,11 +140,43 @@ watch(
                             item.judul_ta ||
                             'Judul Sidang Akhir Skripsi Mahasiswa',
                         statusBerkas:
-                            item.status_akademik === 'disetujui'
-                                ? 'Selesai Validasi'
+                            item.status === 'ditolak' ||
+                            item.status_akademik === 'ditolak'
+                                ? 'Ditolak'
                                 : item.status_akademik === 'revisi'
                                   ? 'Perlu Revisi Berkas'
-                                  : 'Menunggu Validasi',
+                                  : item.status_akademik === 'disetujui' ||
+                                      [
+                                          'verifikasi_tendik',
+                                          'terjadwal',
+                                          'selesai',
+                                      ].includes(item.status)
+                                    ? 'Disetujui'
+                                    : 'Menunggu Validasi',
+                        statusActor: (() => {
+                            if (
+                                item.status === 'ditolak' &&
+                                item.status_akademik === 'ditolak'
+                            )
+                                return 'Ditolak oleh Tendik & Kaprodi';
+                            if (item.status === 'ditolak')
+                                return 'Ditolak oleh Tendik';
+                            if (item.status_akademik === 'ditolak')
+                                return 'Ditolak oleh Kaprodi';
+                            if (item.status_akademik === 'revisi')
+                                return 'Revisi oleh Kaprodi';
+                            const byTendik = [
+                                'verifikasi_tendik',
+                                'terjadwal',
+                                'selesai',
+                            ].includes(item.status);
+                            const byKoor = item.status_akademik === 'disetujui';
+                            if (byTendik && byKoor)
+                                return 'Disetujui oleh Tendik & Kaprodi';
+                            if (byTendik) return 'Disetujui oleh Tendik';
+                            if (byKoor) return 'Disetujui oleh Kaprodi';
+                            return null;
+                        })(),
                         persetujuan:
                             item.status === 'disetujui'
                                 ? 'Disetujui Pembimbing'
@@ -163,6 +196,9 @@ watch(
                                           item.draft_laporan_file
                                               .split('/')
                                               .pop() || 'Naskah_Skripsi.pdf',
+                                      url: item.id
+                                          ? `/dokumen/sidang/${item.id}/draft_laporan_file`
+                                          : undefined,
                                   }
                                 : null,
                             item.turnitin_file
@@ -170,6 +206,9 @@ watch(
                                       name:
                                           item.turnitin_file.split('/').pop() ||
                                           'Turnitin.pdf',
+                                      url: item.id
+                                          ? `/dokumen/sidang/${item.id}/turnitin_file`
+                                          : undefined,
                                   }
                                 : null,
                             item.skor_iaet_file
@@ -178,6 +217,9 @@ watch(
                                           item.skor_iaet_file
                                               .split('/')
                                               .pop() || 'IAET.pdf',
+                                      url: item.id
+                                          ? `/dokumen/sidang/${item.id}/skor_iaet_file`
+                                          : undefined,
                                   }
                                 : null,
                         ].filter(Boolean) as SidangFile[],
@@ -361,6 +403,13 @@ const validateDocument = (isApproved: boolean) => {
     if (!target) return;
 
     if (isApproved) {
+        if (target.statusBerkas === 'Ditolak') {
+            showToast(
+                'Berkas sudah ditolak. Tunggu mahasiswa mengajukan ulang.',
+                true,
+            );
+            return;
+        }
         router.patch(
             `/persetujuan/sidang/${target.id}`,
             {
@@ -369,7 +418,8 @@ const validateDocument = (isApproved: boolean) => {
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    target.statusBerkas = 'Selesai Validasi';
+                    target.statusBerkas = 'Disetujui';
+                    target.statusActor = 'Disetujui oleh Kaprodi';
                     target.persetujuan = 'Disetujui Pembimbing';
                     showToast(
                         `Berkas sidang untuk "${target.nama}" berhasil disetujui!`,
@@ -384,30 +434,71 @@ const validateDocument = (isApproved: boolean) => {
             },
         );
     } else {
-        router.patch(
-            `/persetujuan/sidang/${target.id}`,
-            {
-                status_akademik: 'revisi',
-                catatan_kaprodi: 'Perlu revisi berkas sidang.',
-            },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
+        openNoteModal('revisi');
+    }
+};
+
+const showNoteModal = ref(false);
+const noteMode = ref<'revisi' | 'ditolak'>('revisi');
+const noteInput = ref('');
+const noteError = ref('');
+
+const openNoteModal = (mode: 'revisi' | 'ditolak') => {
+    if (!selectedStudent.value) return;
+    noteMode.value = mode;
+    noteError.value = '';
+    noteInput.value =
+        mode === 'ditolak'
+            ? ''
+            : selectedStudent.value.revisi &&
+                selectedStudent.value.revisi !== 'Tidak Ada'
+              ? selectedStudent.value.revisi
+              : 'Perlu revisi berkas sidang.';
+    showNoteModal.value = true;
+};
+
+const submitNoteDecision = () => {
+    const target = selectedStudent.value;
+    if (!target) return;
+    const trimmed = noteInput.value.trim();
+    if (noteMode.value === 'ditolak' && !trimmed) {
+        noteError.value = 'Alasan penolakan wajib diisi.';
+        return;
+    }
+    const finalNote = trimmed || 'Perlu revisi berkas sidang.';
+    noteError.value = '';
+    router.patch(
+        `/persetujuan/sidang/${target.id}`,
+        {
+            status_akademik: noteMode.value,
+            catatan_kaprodi: finalNote,
+        },
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                if (noteMode.value === 'ditolak') {
+                    target.statusBerkas = 'Ditolak';
+                    target.statusActor = 'Ditolak oleh Kaprodi';
+                    showToast(`Berkas sidang "${target.nama}" ditolak.`, true);
+                } else {
                     target.statusBerkas = 'Perlu Revisi Berkas';
+                    target.statusActor = 'Revisi oleh Kaprodi';
                     showToast(
                         `Catatan revisi berkas dikirimkan kepada "${target.nama}".`,
-                        true,
                     );
-                },
-                onError: (errs) => {
-                    const msg =
-                        Object.values(errs).join(' ') ||
-                        'Gagal menyimpan catatan revisi.';
-                    showToast(msg, true);
-                },
+                }
+                target.revisi = finalNote;
+                showNoteModal.value = false;
             },
-        );
-    }
+            onError: (errs) => {
+                const msg =
+                    Object.values(errs).join(' ') ||
+                    'Gagal menyimpan keputusan berkas.';
+                noteError.value = msg;
+                showToast(msg, true);
+            },
+        },
+    );
 };
 
 // Modal Nilai Sidang
@@ -632,10 +723,10 @@ const isPengujiConfirmed = (
 
 // Badge styling helpers (NO DOTS)
 const getStatusBadge = (status: string) => {
-    if (status === 'Selesai Validasi') {
+    if (status === 'Disetujui' || status === 'Selesai Validasi') {
         return 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/80 dark:bg-emerald-950/60 dark:text-emerald-300';
     }
-    if (status === 'Perlu Revisi Berkas') {
+    if (status === 'Ditolak' || status === 'Perlu Revisi Berkas') {
         return 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/80 dark:bg-rose-950/60 dark:text-rose-300';
     }
     return 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/80 dark:bg-amber-950/60 dark:text-amber-300';
@@ -1022,6 +1113,17 @@ const getPersetujuanBadge = (persetujuan: string) => {
                                         >
                                             {{ mhs.statusBerkas }}
                                         </span>
+                                        <p
+                                            v-if="mhs.statusActor"
+                                            class="mt-1 text-[10px] font-medium whitespace-normal"
+                                            :class="
+                                                mhs.statusBerkas === 'Ditolak'
+                                                    ? 'text-rose-600 dark:text-rose-400'
+                                                    : 'text-emerald-700 dark:text-emerald-400'
+                                            "
+                                        >
+                                            {{ mhs.statusActor }}
+                                        </p>
                                     </td>
 
                                     <!-- PERSETUJUAN (NO DOTS) -->
@@ -1482,7 +1584,17 @@ const getPersetujuanBadge = (persetujuan: string) => {
                                         {{ f.name }}
                                     </span>
                                 </div>
+                                <a
+                                    v-if="f.url"
+                                    :href="f.url"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="shrink-0 text-[11px] font-bold text-blue-600 hover:underline dark:text-blue-400"
+                                >
+                                    Buka PDF
+                                </a>
                                 <button
+                                    v-else
                                     type="button"
                                     @click="showToast('Mengunduh ' + f.name)"
                                     class="shrink-0 cursor-pointer text-[11px] font-bold text-blue-600 hover:underline dark:text-blue-400"
@@ -1503,17 +1615,27 @@ const getPersetujuanBadge = (persetujuan: string) => {
                             >
                                 <button
                                     type="button"
+                                    :disabled="
+                                        selectedStudent.statusBerkas ===
+                                            'Ditolak' ||
+                                        selectedStudent.statusBerkas ===
+                                            'Disetujui'
+                                    "
                                     @click="validateDocument(true)"
-                                    class="flex-1 cursor-pointer rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-95"
+                                    class="flex-1 cursor-pointer rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                    ✓ Setujui Berkas
+                                    ✓ Setujui
                                 </button>
                                 <button
                                     type="button"
-                                    @click="validateDocument(false)"
-                                    class="cursor-pointer rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold text-black transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                    :disabled="
+                                        selectedStudent.statusBerkas ===
+                                        'Ditolak'
+                                    "
+                                    @click="openNoteModal('ditolak')"
+                                    class="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                    Revisi
+                                    Tolak
                                 </button>
                             </div>
 
@@ -1543,6 +1665,99 @@ const getPersetujuanBadge = (persetujuan: string) => {
                         <p class="font-normal">
                             Klik nama mahasiswa untuk melihat file
                         </p>
+                    </div>
+
+                    <!-- MODAL: CATATAN REVISI / TOLAK BERKAS SIDANG -->
+                    <div
+                        v-if="showNoteModal"
+                        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+                    >
+                        <div
+                            class="dark:bg-navy-surface w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800"
+                        >
+                            <div
+                                class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800"
+                            >
+                                <h3
+                                    class="text-sm font-black text-black dark:text-white"
+                                >
+                                    {{
+                                        noteMode === 'ditolak'
+                                            ? 'Tolak Berkas Sidang TA'
+                                            : 'Catatan Revisi Berkas Sidang TA'
+                                    }}
+                                </h3>
+                                <button
+                                    type="button"
+                                    @click="showNoteModal = false"
+                                    class="cursor-pointer text-black hover:text-black/70 dark:text-slate-400 dark:hover:text-slate-200"
+                                >
+                                    <X class="h-4 w-4" />
+                                </button>
+                            </div>
+
+                            <div class="space-y-1">
+                                <p
+                                    class="text-xs font-bold text-black dark:text-white"
+                                >
+                                    Mahasiswa: {{ selectedStudent?.nama }}
+                                </p>
+                                <label
+                                    class="block pt-2 text-xs font-bold text-black dark:text-white"
+                                >
+                                    {{
+                                        noteMode === 'ditolak'
+                                            ? 'Alasan Penolakan (Wajib diisi):'
+                                            : 'Instruksi / Catatan Revisi:'
+                                    }}
+                                </label>
+                                <textarea
+                                    v-model="noteInput"
+                                    rows="4"
+                                    :placeholder="
+                                        noteMode === 'ditolak'
+                                            ? 'Tuliskan alasan penolakan berkas secara jelas...'
+                                            : 'Tuliskan kekurangan berkas yang harus diperbaiki mahasiswa...'
+                                    "
+                                    class="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs font-normal text-black placeholder:text-black/60 focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
+                                />
+                                <p
+                                    v-if="noteError"
+                                    class="text-xs font-semibold text-rose-600"
+                                    role="alert"
+                                >
+                                    {{ noteError }}
+                                </p>
+                            </div>
+
+                            <div
+                                class="flex items-center justify-end gap-2 pt-2"
+                            >
+                                <button
+                                    type="button"
+                                    @click="showNoteModal = false"
+                                    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-black hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="submitNoteDecision"
+                                    class="cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-white transition-all"
+                                    :class="
+                                        noteMode === 'ditolak'
+                                            ? 'bg-rose-600 hover:bg-rose-700'
+                                            : 'bg-blue-600 hover:bg-blue-700'
+                                    "
+                                >
+                                    {{
+                                        noteMode === 'ditolak'
+                                            ? 'Tolak Berkas'
+                                            : 'Kirim Catatan Revisi'
+                                    }}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -160,8 +160,23 @@ const openEditModal = (period: PeriodItem) => {
     showFormModal.value = true;
 };
 
+const dateRangeError = computed(() => {
+    if (
+        formData.value.start_date &&
+        formData.value.end_date &&
+        formData.value.end_date < formData.value.start_date
+    ) {
+        return 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
+    }
+    return '';
+});
+
 const submitForm = () => {
     if (formLoading.value) return;
+    if (dateRangeError.value) {
+        showToast(`Gagal: ${dateRangeError.value}`, true);
+        return;
+    }
     formLoading.value = true;
 
     const payload = {
@@ -716,9 +731,21 @@ const handleDelete = () => {
                             v-model="formData.end_date"
                             type="date"
                             required
-                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 shadow-xs focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            :class="[
+                                'w-full rounded-xl border bg-white px-3.5 py-2 text-xs text-slate-800 shadow-xs focus:ring-1 dark:bg-slate-800 dark:text-slate-200',
+                                dateRangeError
+                                    ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500 dark:border-rose-500'
+                                    : 'border-slate-300 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-700',
+                            ]"
                         />
                     </div>
+                </div>
+
+                <div
+                    v-if="dateRangeError"
+                    class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300"
+                >
+                    Gagal: {{ dateRangeError }}
                 </div>
 
                 <div>

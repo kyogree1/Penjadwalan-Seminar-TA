@@ -270,11 +270,15 @@ class PersetujuanController extends Controller
             throw ValidationException::withMessages(['status' => 'Draft belum diajukan.']);
         }
 
+        $isP1 = $user && $p1 && (int) $user->id === (int) $p1;
+        $isP2 = $user && $p2 && (int) $user->id === (int) $p2;
+        $isSupervisorReviewer = $isP1 || $isP2;
+
+        $p1Status = $judul->pembimbing_1_status ?? ($p1 ? 'menunggu' : null);
+        $p2Status = $judul->pembimbing_2_status ?? ($p2 ? 'menunggu' : null);
+
         $updateData = [
-            'status' => $validated['status'],
             'catatan_kaprodi' => $validated['catatan_kaprodi'] ?? null,
-            'disetujui_oleh' => $validated['status'] === 'disetujui' ? $user->id : null,
-            'disetujui_at' => $validated['status'] === 'disetujui' ? now() : null,
         ];
         if (array_key_exists('pembimbing_1_id', $validated)) {
             $updateData['pembimbing_1_id'] = $validated['pembimbing_1_id'];
@@ -282,20 +286,69 @@ class PersetujuanController extends Controller
         if (array_key_exists('pembimbing_2_id', $validated)) {
             $updateData['pembimbing_2_id'] = $validated['pembimbing_2_id'];
         }
+
+        if ($isSupervisorReviewer) {
+            if ($isP1) {
+                $p1Status = $validated['status'];
+            }
+            if ($isP2) {
+                $p2Status = $validated['status'];
+            }
+            $updateData['pembimbing_1_status'] = $p1 ? $p1Status : null;
+            $updateData['pembimbing_2_status'] = $p2 ? $p2Status : null;
+
+            if ($validated['status'] === 'disetujui') {
+                $allSupervisorsApproved = $p1Status === 'disetujui' && (! $p2 || $p2Status === 'disetujui');
+                $updateData['status'] = $allSupervisorsApproved ? 'disetujui' : 'menunggu';
+                $updateData['disetujui_oleh'] = $allSupervisorsApproved ? $user->id : null;
+                $updateData['disetujui_at'] = $allSupervisorsApproved ? now() : null;
+                $updateData['revisi_oleh_peran'] = null;
+                $updateData['revisi_oleh_nama'] = null;
+            } else {
+                $updateData['status'] = $validated['status'];
+                $updateData['disetujui_oleh'] = null;
+                $updateData['disetujui_at'] = null;
+                $updateData['revisi_oleh_peran'] = $isP1 ? 'Dosen Pembimbing 1' : 'Dosen Pembimbing 2';
+                $updateData['revisi_oleh_nama'] = $user->name;
+            }
+        } else {
+            $updateData['status'] = $validated['status'];
+            $updateData['disetujui_oleh'] = $validated['status'] === 'disetujui' ? $user->id : null;
+            $updateData['disetujui_at'] = $validated['status'] === 'disetujui' ? now() : null;
+            if ($validated['status'] === 'disetujui') {
+                $updateData['pembimbing_1_status'] = $p1 ? 'disetujui' : null;
+                $updateData['pembimbing_2_status'] = $p2 ? 'disetujui' : null;
+                $updateData['revisi_oleh_peran'] = null;
+                $updateData['revisi_oleh_nama'] = null;
+            } else {
+                $updateData['revisi_oleh_peran'] = 'Koordinator TA / Kaprodi';
+                $updateData['revisi_oleh_nama'] = $user?->name;
+            }
+        }
+
         $judul->update($updateData);
 
         // Notify student of title approval / revision / rejection
-        $statusIndo = match ($validated['status']) {
-            'disetujui' => 'disetujui',
-            'revisi' => 'diminta revisi',
-            'ditolak' => 'ditolak',
-            default => $validated['status'],
+        $actorLabel = $isSupervisorReviewer
+            ? (($isP1 ? 'Dosen Pembimbing 1' : 'Dosen Pembimbing 2')." ({$user->name})")
+            : 'Koordinator TA';
+        $notifMessage = match (true) {
+            $updateData['status'] === 'disetujui' && $isSupervisorReviewer => $p2
+                ? "Pengajuan judul TA Anda '{$judul->judul_ta}' telah disetujui oleh Dosen Pembimbing 1 dan Dosen Pembimbing 2."
+                : "Pengajuan judul TA Anda '{$judul->judul_ta}' telah disetujui oleh {$actorLabel}.",
+            $updateData['status'] === 'menunggu' && $isSupervisorReviewer => "Pengajuan judul TA Anda '{$judul->judul_ta}' telah disetujui oleh {$actorLabel}. Menunggu persetujuan ".($isP1 ? 'Dosen Pembimbing 2' : 'Dosen Pembimbing 1').'.',
+            $validated['status'] === 'revisi' => "Pengajuan judul TA Anda '{$judul->judul_ta}' diminta revisi oleh {$actorLabel}.",
+            $validated['status'] === 'ditolak' => "Pengajuan judul TA Anda '{$judul->judul_ta}' ditolak oleh {$actorLabel}.",
+            default => "Pengajuan judul TA Anda '{$judul->judul_ta}' telah {$validated['status']} oleh {$actorLabel}.",
         };
+        if (! empty($validated['catatan_kaprodi'])) {
+            $notifMessage .= " Catatan: {$validated['catatan_kaprodi']}";
+        }
         Notification::create([
             'user_id' => $judul->mahasiswa_id,
             'title' => 'Status Pengajuan Judul TA',
-            'message' => "Pengajuan judul TA Anda '{$judul->judul_ta}' telah {$statusIndo} oleh Koordinator TA.".(! empty($validated['catatan_kaprodi']) ? " Catatan: {$validated['catatan_kaprodi']}" : ''),
-            'type' => $validated['status'] === 'disetujui' ? 'success' : 'warning',
+            'message' => $notifMessage,
+            'type' => $updateData['status'] === 'disetujui' ? 'success' : ($updateData['status'] === 'menunggu' ? 'info' : 'warning'),
             'link' => '/pendaftaran/judul',
         ]);
 
@@ -331,48 +384,26 @@ class PersetujuanController extends Controller
 
     public function updateSempro(Request $request, $id)
     {
-        $row = PendaftaranSempro::findOrFail($id);
-        $validated = $request->validate([
-            'status' => ['sometimes', 'in:menunggu,verifikasi_tendik,terjadwal,selesai,ditolak'],
-            'status_akademik' => ['sometimes', 'in:menunggu,disetujui,revisi,ditolak'],
-            'catatan_kaprodi' => ['nullable', 'string'],
-            'catatan' => ['nullable', 'string'],
-        ]);
-        if (isset($validated['status']) && $validated['status'] !== $row->status) {
-            throw ValidationException::withMessages(['status' => 'Status administrasi dan ujian bukan keputusan akademik.']);
-        }
-        if (in_array($row->status, ['terjadwal', 'selesai']) && isset($validated['status_akademik']) && $validated['status_akademik'] !== $row->status_akademik) {
-            throw ValidationException::withMessages(['status_akademik' => 'Review jadwal aktif atau selesai tidak dapat diubah.']);
-        }
-        if (! array_key_exists('catatan_kaprodi', $validated) && array_key_exists('catatan', $validated)) {
-            $validated['catatan_kaprodi'] = $validated['catatan'];
-        }
-        $row->update(array_intersect_key($validated, array_flip(['status_akademik', 'catatan_kaprodi'])));
-
-        // Notify mahasiswa about academic review result
-        if (isset($validated['status_akademik'])) {
-            $statusIndo = match ($validated['status_akademik']) {
-                'disetujui' => 'disetujui',
-                'revisi' => 'diminta revisi',
-                'ditolak' => 'ditolak',
-                default => $validated['status_akademik'],
-            };
-            Notification::create([
-                'user_id' => $row->mahasiswa_id,
-                'title' => 'Tinjauan Akademik Seminar Proposal',
-                'message' => "Status akademik pendaftaran Seminar Proposal Anda telah {$statusIndo} oleh Koordinator TA."
-                    .(! empty($validated['catatan_kaprodi']) ? " Catatan: {$validated['catatan_kaprodi']}" : ''),
-                'type' => $validated['status_akademik'] === 'disetujui' ? 'success' : 'warning',
-                'link' => '/pendaftaran/sempro',
-            ]);
-        }
-
-        return redirect()->back()->with('success', 'Tinjauan akademik berhasil disimpan!');
+        return $this->handleAcademicReview(
+            $request,
+            PendaftaranSempro::findOrFail($id),
+            'Seminar Proposal',
+            '/pendaftaran/sempro'
+        );
     }
 
     public function updateSidang(Request $request, $id)
     {
-        $row = PendaftaranSidang::findOrFail($id);
+        return $this->handleAcademicReview(
+            $request,
+            PendaftaranSidang::findOrFail($id),
+            'Sidang TA',
+            '/pendaftaran/sidang'
+        );
+    }
+
+    private function handleAcademicReview(Request $request, PendaftaranSempro|PendaftaranSidang $row, string $label, string $link)
+    {
         $validated = $request->validate([
             'status' => ['sometimes', 'in:menunggu,verifikasi_tendik,terjadwal,selesai,ditolak'],
             'status_akademik' => ['sometimes', 'in:menunggu,disetujui,revisi,ditolak'],
@@ -388,9 +419,14 @@ class PersetujuanController extends Controller
         if (! array_key_exists('catatan_kaprodi', $validated) && array_key_exists('catatan', $validated)) {
             $validated['catatan_kaprodi'] = $validated['catatan'];
         }
+        if (($validated['status_akademik'] ?? null) === 'ditolak' && trim((string) ($validated['catatan_kaprodi'] ?? '')) === '') {
+            throw ValidationException::withMessages(['catatan_kaprodi' => 'Alasan penolakan wajib diisi.']);
+        }
+        if (($validated['status_akademik'] ?? null) === 'disetujui' && $row->status === 'ditolak') {
+            throw ValidationException::withMessages(['status_akademik' => 'Berkas sudah ditolak oleh Tendik. Tunggu mahasiswa mengajukan ulang.']);
+        }
         $row->update(array_intersect_key($validated, array_flip(['status_akademik', 'catatan_kaprodi'])));
 
-        // Notify mahasiswa about academic review result
         if (isset($validated['status_akademik'])) {
             $statusIndo = match ($validated['status_akademik']) {
                 'disetujui' => 'disetujui',
@@ -400,11 +436,11 @@ class PersetujuanController extends Controller
             };
             Notification::create([
                 'user_id' => $row->mahasiswa_id,
-                'title' => 'Tinjauan Akademik Sidang TA',
-                'message' => "Status akademik pendaftaran Sidang TA Anda telah {$statusIndo} oleh Koordinator TA."
+                'title' => "Tinjauan Akademik {$label}",
+                'message' => "Status akademik pendaftaran {$label} Anda telah {$statusIndo} oleh Kaprodi."
                     .(! empty($validated['catatan_kaprodi']) ? " Catatan: {$validated['catatan_kaprodi']}" : ''),
                 'type' => $validated['status_akademik'] === 'disetujui' ? 'success' : 'warning',
-                'link' => '/pendaftaran/sidang',
+                'link' => $link,
             ]);
         }
 

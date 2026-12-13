@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
-import { CheckCircle2, FileText, Info, Search } from 'lucide-vue-next';
+import {
+    CheckCircle2,
+    ExternalLink,
+    FileText,
+    Info,
+    Search,
+} from 'lucide-vue-next';
 
 import Button from '@/Components/Button.vue';
 import Card from '@/Components/Card.vue';
@@ -16,6 +22,9 @@ import { STATUS_VERIFIKASI } from '@/lib/status';
 
 const props = defineProps<TendikVerificationProps>();
 const activeTab = ref<'sempro' | 'sidang'>('sidang');
+const statusFilter = ref<'all' | 'menunggu' | 'terverifikasi' | 'ditolak'>(
+    'all',
+);
 const searchQuery = ref('');
 const applicants = computed(() => props.pengajuan);
 const jumlahSidang = computed(
@@ -24,15 +33,42 @@ const jumlahSidang = computed(
 const jumlahSempro = computed(
     () => applicants.value.filter((a) => a.tipe === 'sempro').length,
 );
+const isVerifiedStatus = (status: VerificationApplicant['status']) =>
+    ['verifikasi_tendik', 'terjadwal', 'selesai'].includes(status);
+const isRejectedApplicant = (app: VerificationApplicant) =>
+    app.status === 'ditolak' || app.status_akademik === 'ditolak';
+const isApprovedApplicant = (app: VerificationApplicant) =>
+    !isRejectedApplicant(app) &&
+    (isVerifiedStatus(app.status) || app.status_akademik === 'disetujui');
+const isLockedStatus = (app: VerificationApplicant) =>
+    ['terjadwal', 'selesai'].includes(app.status) || isRejectedApplicant(app);
+const currentTypeApplicants = computed(() =>
+    applicants.value.filter((a) => a.tipe === activeTab.value),
+);
+const statusCounts = computed(() => ({
+    all: currentTypeApplicants.value.length,
+    menunggu: currentTypeApplicants.value.filter((a) => a.status === 'menunggu')
+        .length,
+    terverifikasi: currentTypeApplicants.value.filter((a) =>
+        isVerifiedStatus(a.status),
+    ).length,
+    ditolak: currentTypeApplicants.value.filter((a) => a.status === 'ditolak')
+        .length,
+}));
 const filteredApplicants = computed(() => {
     const query = searchQuery.value.trim().toLowerCase();
-    return applicants.value.filter(
-        (app) =>
-            app.tipe === activeTab.value &&
-            [app.nama, app.nim, app.judul].some((value) =>
-                value?.toLowerCase().includes(query),
-            ),
-    );
+    return currentTypeApplicants.value.filter((app) => {
+        const matchesStatus =
+            statusFilter.value === 'all' ||
+            (statusFilter.value === 'menunggu' && app.status === 'menunggu') ||
+            (statusFilter.value === 'terverifikasi' &&
+                isVerifiedStatus(app.status)) ||
+            (statusFilter.value === 'ditolak' && app.status === 'ditolak');
+        const matchesQuery = [app.nama, app.nim, app.judul].some((value) =>
+            value?.toLowerCase().includes(query),
+        );
+        return matchesStatus && matchesQuery;
+    });
 });
 
 // Modal State
@@ -76,6 +112,12 @@ const openVerification = (app: VerificationApplicant) => {
 const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
     const app = activeApplicant.value;
     if (!app || saving.value) return;
+    if (status === 'verifikasi_tendik' && isVerifiedStatus(app.status)) return;
+    if (isLockedStatus(app)) return;
+    if (status === 'ditolak' && !tendikNotes.value.trim()) {
+        error.value = 'Alasan penolakan wajib diisi sebelum menolak berkas.';
+        return;
+    }
     saving.value = true;
     error.value = '';
     router.patch(
@@ -203,6 +245,41 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                 </div>
             </div>
 
+            <!-- Status Filter Pills -->
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+                <button
+                    v-for="pill in [
+                        {
+                            key: 'all',
+                            label: `Semua (${statusCounts.all})`,
+                        },
+                        {
+                            key: 'menunggu',
+                            label: `Belum Diverifikasi (${statusCounts.menunggu})`,
+                        },
+                        {
+                            key: 'terverifikasi',
+                            label: `Terverifikasi Tendik (${statusCounts.terverifikasi})`,
+                        },
+                        {
+                            key: 'ditolak',
+                            label: `Ditolak (${statusCounts.ditolak})`,
+                        },
+                    ] as const"
+                    :key="pill.key"
+                    type="button"
+                    class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
+                    :class="
+                        statusFilter === pill.key
+                            ? 'border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/50 dark:text-blue-300'
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800'
+                    "
+                    @click="statusFilter = pill.key"
+                >
+                    {{ pill.label }}
+                </button>
+            </div>
+
             <div class="mt-4 overflow-x-auto">
                 <table
                     v-if="filteredApplicants.length"
@@ -275,10 +352,34 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                                 <StatusBadge
                                     size="sm"
                                     :variant="
-                                        STATUS_VERIFIKASI[app.status].variant
+                                        isRejectedApplicant(app)
+                                            ? 'rose'
+                                            : isApprovedApplicant(app)
+                                              ? 'emerald'
+                                              : STATUS_VERIFIKASI[app.status]
+                                                    .variant
                                     "
-                                    :text="STATUS_VERIFIKASI[app.status].label"
+                                    :text="
+                                        isRejectedApplicant(app)
+                                            ? 'Ditolak'
+                                            : isApprovedApplicant(app)
+                                              ? 'Terverifikasi'
+                                              : STATUS_VERIFIKASI[app.status]
+                                                    .label
+                                    "
                                 />
+                                <p
+                                    v-if="app.rejection_actor"
+                                    class="mt-1 text-[11px] font-medium text-rose-700 dark:text-rose-400"
+                                >
+                                    Ditolak oleh: {{ app.rejection_actor }}
+                                </p>
+                                <p
+                                    v-else-if="app.validator_label"
+                                    class="mt-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400"
+                                >
+                                    Oleh: {{ app.validator_label }}
+                                </p>
                             </td>
                             <td class="px-4 py-3.5 text-right" @click.stop>
                                 <Button
@@ -384,13 +485,19 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                         >Status:
                         <strong class="capitalize">{{
                             activeApplicant.status.replace('_', ' ')
-                        }}</strong></span
+                        }}</strong>
+                        <template v-if="activeApplicant.validator_label">
+                            · Divalidasi oleh:
+                            <strong>{{
+                                activeApplicant.validator_label
+                            }}</strong>
+                        </template></span
                     >
                 </div>
             </div>
 
             <!-- Daftar Dokumen Syarat -->
-            <div class="space-y-2.5">
+            <div class="space-y-2.5 overflow-x-hidden">
                 <p
                     class="text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
@@ -399,9 +506,9 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                 <div
                     v-for="(item, idx) in activeApplicant.dokumen"
                     :key="idx"
-                    class="flex items-start justify-between gap-3 rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-900/60"
+                    class="flex flex-col gap-3 rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-900/60"
                 >
-                    <div class="flex items-start gap-3">
+                    <div class="flex min-w-0 flex-1 items-start gap-3">
                         <div
                             class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border"
                             :class="
@@ -412,7 +519,7 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                         >
                             <FileText class="h-3.5 w-3.5" />
                         </div>
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                             <p
                                 class="font-semibold text-slate-900 dark:text-white"
                             >
@@ -420,21 +527,37 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                             </p>
                             <p
                                 class="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400"
+                                :title="item.path || 'Berkas belum diunggah'"
                             >
                                 {{ item.path || 'Berkas belum diunggah' }}
                             </p>
                         </div>
                     </div>
-                    <span
-                        class="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold"
-                        :class="
-                            item.path
-                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-                        "
-                    >
-                        {{ item.path ? 'Tersedia' : 'Kosong' }}
-                    </span>
+                    <div class="flex shrink-0 items-center justify-end gap-2">
+                        <a
+                            v-if="item.url || item.path"
+                            :href="
+                                item.url ??
+                                `/dokumen/${activeApplicant.tipe}/${activeApplicant.id}/${idx}`
+                            "
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
+                        >
+                            <ExternalLink class="h-3 w-3" />
+                            <span>Buka PDF</span>
+                        </a>
+                        <span
+                            class="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                            :class="
+                                item.path
+                                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                    : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                            "
+                        >
+                            {{ item.path ? 'Tersedia' : 'Kosong' }}
+                        </span>
+                    </div>
                 </div>
             </div>
 
@@ -443,7 +566,7 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                 <label
                     class="block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
-                    Catatan Petugas Tendik (Opsional)
+                    Catatan / Alasan Penolakan (Wajib diisi jika menolak berkas)
                 </label>
                 <textarea
                     v-model="tendikNotes"
@@ -473,8 +596,9 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
         >
             <Info class="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
             <p>
-                Path berkas adalah data tersimpan, bukan bukti dokumen telah
-                diperiksa secara fisik. Pratinjau dokumen belum tersedia.
+                Klik tombol <strong>Buka PDF</strong> pada masing-masing berkas
+                untuk memeriksa keaslian dan kelengkapan dokumen sebelum
+                memverifikasi.
             </p>
         </div>
 
@@ -492,7 +616,7 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                 <div class="flex items-center gap-2">
                     <Button
                         v-if="activeApplicant"
-                        :disabled="saving"
+                        :disabled="saving || isLockedStatus(activeApplicant)"
                         variant="danger"
                         size="sm"
                         @click="submitVerification('ditolak')"
@@ -501,12 +625,20 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                     </Button>
                     <Button
                         v-if="activeApplicant"
-                        :disabled="saving"
+                        :disabled="
+                            saving ||
+                            isVerifiedStatus(activeApplicant.status) ||
+                            isRejectedApplicant(activeApplicant)
+                        "
                         variant="primary"
                         size="sm"
                         @click="submitVerification('verifikasi_tendik')"
                     >
-                        Verifikasi Berkas
+                        {{
+                            isVerifiedStatus(activeApplicant.status)
+                                ? 'Sudah Terverifikasi'
+                                : 'Verifikasi Berkas'
+                        }}
                     </Button>
                 </div>
             </div>

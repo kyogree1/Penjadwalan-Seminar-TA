@@ -332,7 +332,7 @@ class PenjadwalanController extends Controller
         $excluded = [];
         $scheduledIds = Penjadwalan::where('tipe', $period->tipe)
             ->where('status', '!=', 'dibatalkan')->pluck('pendaftaran_id')->flip();
-        foreach ($class::whereIn('status', ['verifikasi_tendik', 'terjadwal'])->where('status_akademik', 'disetujui')->where('gelombang', $period->gelombang)->orderBy('id')->get() as $registration) {
+        foreach ($this->readyRegistrationsQuery($class, $period->gelombang, true)->orderBy('id')->get() as $registration) {
             if ($scheduledIds->has($registration->id)) {
                 continue;
             }
@@ -417,6 +417,8 @@ class PenjadwalanController extends Controller
             'slots.*.tanggal' => ['required_with:slots', 'date_format:Y-m-d'],
             'slots.*.jam_mulai' => ['required_with:slots', 'date_format:H:i:s'],
             'slots.*.jam_selesai' => ['required_with:slots', 'date_format:H:i:s'],
+        ], [
+            'end_date.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
         ]);
 
         $data['semester'] = $data['semester'] ?? 'Gasal';
@@ -425,6 +427,12 @@ class PenjadwalanController extends Controller
         $data['start_date'] = $data['start_date'] ?? now()->format('Y-m-d');
         $data['end_date'] = $data['end_date'] ?? now()->addDays(30)->format('Y-m-d');
         $data['is_open'] = (bool) ($data['is_open'] ?? false);
+
+        if ($data['end_date'] < $data['start_date']) {
+            throw ValidationException::withMessages([
+                'end_date' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
+            ]);
+        }
 
         if (empty($data['slots'])) {
             $defaultDate = $data['start_date'];
@@ -726,7 +734,7 @@ class PenjadwalanController extends Controller
                 $class = $this->registrationClass($input['tipe']);
                 $registration = $class::lockForUpdate()->find($input['pendaftaran_id']);
                 $existing = Penjadwalan::where('tipe', $input['tipe'])->where('pendaftaran_id', $input['pendaftaran_id'])->lockForUpdate()->first();
-                if (! $registration || $registration->mahasiswa_id !== $input['mahasiswa_id'] || $registration->status_akademik !== 'disetujui' || ! in_array($registration->status, ['verifikasi_tendik', 'terjadwal'], true) || ($registration->status === 'terjadwal' && ! $existing) || $registration->gelombang !== $period->gelombang) {
+                if (! $registration || $registration->mahasiswa_id !== $input['mahasiswa_id'] || ! $this->isRegistrationReady($registration, true) || ($registration->status === 'terjadwal' && ! $existing) || $registration->gelombang !== $period->gelombang) {
                     throw ValidationException::withMessages(['schedules' => 'Pendaftaran belum siap/tidak cocok.']);
                 }
                 if ($existing && ($existing->period_id !== $periodId || $existing->status === 'selesai' || $existing->penilaian()->exists() || ($overrideId && $existing->id !== $overrideId))) {
@@ -821,8 +829,8 @@ class PenjadwalanController extends Controller
                 if ($existing) {
                     $schedule = $existing;
                 } else {
-                    if ($reg->status_akademik !== 'disetujui' || ! in_array($reg->status, ['verifikasi_tendik', 'terjadwal'], true)) {
-                        throw ValidationException::withMessages(['schedules' => 'Pendaftaran mahasiswa belum terverifikasi dan disetujui.']);
+                    if (! $this->isRegistrationReady($reg, true)) {
+                        throw ValidationException::withMessages(['schedules' => 'Pendaftaran mahasiswa belum divalidasi oleh Tendik atau Kaprodi.']);
                     }
 
                     $period = $period ?? SchedulePeriod::where('tipe', $tipe)->where('gelombang', $reg->gelombang)->first();
@@ -953,8 +961,14 @@ class PenjadwalanController extends Controller
             return (int) round(($score[0][$lecturer->id] ?? ScheduleOptimizer::NEUTRAL_SCORE) * 100);
         };
 
-        $rows = $schedules->map(function ($s) use ($judulMap, $match) {
+        $registrationClass = $this->registrationClass($tipe);
+        $registrationMap = $registrationClass::whereIn('id', $schedules->pluck('pendaftaran_id')->filter()->all())
+            ->get(['id', 'status', 'status_akademik'])
+            ->keyBy('id');
+
+        $rows = $schedules->map(function ($s) use ($judulMap, $match, $registrationMap) {
             $judulRecord = $judulMap->get($s->mahasiswa_id);
+            $regRecord = $s->pendaftaran_id ? $registrationMap->get($s->pendaftaran_id) : null;
             $topic = ($judulRecord?->judul_ta ?? $s->catatan).' '.$judulRecord?->bidang_penelitian;
             $judul = $judulRecord?->judul_ta ?? $s->catatan;
             $kbk = $judulRecord?->bidang_penelitian ?? ($s->mode === 'offline' ? 'AI & Data Science' : $s->mode);
@@ -991,6 +1005,7 @@ class PenjadwalanController extends Controller
                 'selesai' => $s->jam_selesai ? substr($s->jam_selesai, 0, 5) : '10:30',
                 'ruangan' => $s->link_online ?? '-',
                 'nilai' => $nilaiHuruf,
+                'validator_label' => $this->validatorLabelFromStatuses($regRecord?->status, $regRecord?->status_akademik),
                 'is_scheduled' => true,
             ];
         })->all();
@@ -1004,10 +1019,8 @@ class PenjadwalanController extends Controller
                 ->filter()
                 ->all();
 
-            $unregistered = $class::with('mahasiswa')
-                ->where('gelombang', $period->gelombang)
-                ->where('status', 'verifikasi_tendik')
-                ->where('status_akademik', 'disetujui')
+            $unregistered = $this->readyRegistrationsQuery($class, $period->gelombang, false)
+                ->with('mahasiswa')
                 ->whereNotIn('id', $anyScheduledPendaftaranIds)
                 ->orderBy('id')
                 ->get();
@@ -1046,12 +1059,63 @@ class PenjadwalanController extends Controller
                     'selesai' => '-',
                     'ruangan' => '-',
                     'nilai' => null,
+                    'validator_label' => $this->validatorLabelFromStatuses($reg->status, $reg->status_akademik),
                     'is_scheduled' => false,
                 ];
             }
         }
 
         return $rows;
+    }
+
+    /**
+     * OR-rule readiness: validasi oleh Tendik (status = verifikasi_tendik) ATAU Koordinator TA (status_akademik = disetujui),
+     * selama tidak ditolak atau diminta revisi.
+     */
+    private function readyRegistrationsQuery(string $class, int $gelombang, bool $includeScheduled)
+    {
+        $allowedStatuses = $includeScheduled ? ['verifikasi_tendik', 'terjadwal'] : ['verifikasi_tendik'];
+
+        return $class::where('gelombang', $gelombang)
+            ->where('status', '!=', 'ditolak')
+            ->where('status', '!=', 'selesai')
+            ->whereNotIn('status_akademik', ['revisi', 'ditolak'])
+            ->where(function ($q) use ($allowedStatuses) {
+                $q->whereIn('status', $allowedStatuses)
+                    ->orWhere('status_akademik', 'disetujui');
+            });
+    }
+
+    private function isRegistrationReady(PendaftaranSempro|PendaftaranSidang $reg, bool $includeScheduled): bool
+    {
+        if (in_array($reg->status, ['ditolak', 'selesai'], true)) {
+            return false;
+        }
+        if (in_array($reg->status_akademik, ['revisi', 'ditolak'], true)) {
+            return false;
+        }
+
+        $allowedStatuses = $includeScheduled ? ['verifikasi_tendik', 'terjadwal'] : ['verifikasi_tendik'];
+
+        return in_array($reg->status, $allowedStatuses, true) || $reg->status_akademik === 'disetujui';
+    }
+
+    private function validatorLabelFromStatuses(?string $status, ?string $statusAkademik): ?string
+    {
+        $byTendik = in_array($status, ['verifikasi_tendik', 'terjadwal', 'selesai'], true);
+        $byKoor = $statusAkademik === 'disetujui';
+
+        if ($byTendik && $byKoor) {
+            return 'Tendik & Kaprodi';
+        }
+        if ($byTendik) {
+            return 'Tendik';
+        }
+        if ($byKoor) {
+            return 'Kaprodi';
+        }
+
+        return null;
     }
 
     private function extractAngkatan(?string $nim): string
