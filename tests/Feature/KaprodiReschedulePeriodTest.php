@@ -40,6 +40,7 @@ class KaprodiReschedulePeriodTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo('2026-09-01');
 
         $this->kaprodi = User::factory()->create([
             'role' => 'kaprodi',

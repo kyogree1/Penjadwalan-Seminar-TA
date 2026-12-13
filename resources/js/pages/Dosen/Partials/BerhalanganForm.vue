@@ -17,6 +17,20 @@ const form = useForm({
     jam_selesai_usulan: '',
 });
 
+const sessions = [
+    ['08:00', '10:00'],
+    ['10:20', '12:20'],
+    ['13:15', '15:15'],
+    ['16:10', '18:10'],
+];
+const pickSession = (event: Event) => {
+    const [mulai, selesai] = sessions[
+        Number((event.target as HTMLSelectElement).value)
+    ] ?? ['', ''];
+    form.jam_mulai_usulan = mulai;
+    form.jam_selesai_usulan = selesai;
+};
+
 const submit = () => {
     if (form.processing) return;
     form.post('/pengajuan/reschedule', {
@@ -99,21 +113,23 @@ const submit = () => {
                         class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900"
                     />
                 </label>
-                <label class="text-sm">
-                    Jam mulai
-                    <input
-                        v-model="form.jam_mulai_usulan"
-                        type="time"
+                <label class="text-sm sm:col-span-2">
+                    Usulan sesi (opsional)
+                    <select
                         class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900"
-                    />
-                </label>
-                <label class="text-sm">
-                    Jam selesai
-                    <input
-                        v-model="form.jam_selesai_usulan"
-                        type="time"
-                        class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-900"
-                    />
+                        @change="pickSession"
+                    >
+                        <option value="">Pilih sesi</option>
+                        <option
+                            v-for="([mulai, selesai], index) in sessions"
+                            :key="mulai"
+                            :value="index"
+                        >
+                            {{ mulai.replace(':', '.') }}–{{
+                                selesai.replace(':', '.')
+                            }}
+                        </option>
+                    </select>
                 </label>
             </div>
 

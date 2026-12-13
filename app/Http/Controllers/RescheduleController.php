@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Kaprodi\PenjadwalanController;
 use App\Models\Notification;
 use App\Models\Penjadwalan;
 use App\Models\RescheduleRequest;
+use App\Models\SchedulePeriod;
 use App\Models\User;
 use App\Services\GeneticAlgorithm\ScheduleOptimizer;
 use Carbon\Carbon;
@@ -200,6 +202,12 @@ class RescheduleController extends Controller
         $candidateRow = array_merge($exam->only(['mahasiswa_id', 'pembimbing_1_id', 'pembimbing_2_id', 'penguji_1_id', 'penguji_2_id']), ['tanggal' => $newDate, 'jam_mulai' => $newStart, 'jam_selesai' => $newEnd]);
         if ((new ScheduleOptimizer)->conflicts($candidateRow, $otherBookings)) {
             throw ValidationException::withMessages(['tanggal' => 'Konflik jadwal: penguji, pembimbing, atau mahasiswa sudah terjadwal pada slot baru tersebut.']);
+        }
+        if (($period = SchedulePeriod::find($exam->period_id)) && ! $period->allowsSlot($candidateRow, true)) {
+            throw ValidationException::withMessages(['tanggal' => PenjadwalanController::MOVE_SLOT_MESSAGE]);
+        }
+        if ((new ScheduleOptimizer)->slotTaken($candidateRow, $otherBookings)) {
+            throw ValidationException::withMessages(['tanggal' => 'Sudah ada seminar lain pada waktu tersebut. Seminar tidak boleh berjalan bersamaan.']);
         }
 
         $exam->tanggal = $newDate;

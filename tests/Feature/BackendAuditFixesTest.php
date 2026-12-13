@@ -133,7 +133,7 @@ class BackendAuditFixesTest extends TestCase
             'start_date' => '2026-11-01',
             'end_date' => '2026-11-30',
             'is_open' => false,
-            'slots' => [['tanggal' => '2026-11-25', 'jam_mulai' => '09:00:00', 'jam_selesai' => '10:30:00']],
+            'slots' => [['tanggal' => '2026-11-25', 'jam_mulai' => '09:00:00', 'jam_selesai' => '10:30:00'], ['tanggal' => '2026-11-26', 'jam_mulai' => '09:00:00', 'jam_selesai' => '10:30:00']],
         ]);
 
         $schedule1 = Penjadwalan::create([

@@ -47,26 +47,31 @@ class Penjadwalan extends Model
         return array_values(array_unique(array_filter([$this->penguji_1_id, $this->penguji_2_id])));
     }
 
+    /** @return BelongsTo<User, $this> */
     public function mahasiswa(): BelongsTo
     {
         return $this->belongsTo(User::class, 'mahasiswa_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function pembimbing1(): BelongsTo
     {
         return $this->belongsTo(User::class, 'pembimbing_1_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function pembimbing2(): BelongsTo
     {
         return $this->belongsTo(User::class, 'pembimbing_2_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function penguji1(): BelongsTo
     {
         return $this->belongsTo(User::class, 'penguji_1_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function penguji2(): BelongsTo
     {
         return $this->belongsTo(User::class, 'penguji_2_id');

@@ -67,6 +67,10 @@ class KaprodiDosenTest extends TestCase
         $this->assertSame(['game', 'augmented reality'], $koordinator->fresh()->keahlian);
         $this->put('/kaprodi/dosen/'.$koordinator->id, $payload + ['keahlian' => [' HCI ', 'hci']])->assertSessionHas('success');
         $this->assertSame(['hci'], $koordinator->fresh()->keahlian);
+        $this->put('/kaprodi/dosen/'.$koordinator->id, $payload + ['kuota_menguji' => 3])->assertSessionHas('success');
+        $this->put('/kaprodi/dosen/'.$koordinator->id, $payload)->assertSessionHas('success');
+        $this->assertSame(3, $koordinator->fresh()->kuota_menguji);
+        $this->put('/kaprodi/dosen/'.$koordinator->id, $payload + ['kuota_menguji' => 26])->assertSessionHasErrors('kuota_menguji');
     }
 
     public function test_directory_serializes_only_persisted_lecturer_fields_and_empty_results(): void
@@ -78,6 +82,7 @@ class KaprodiDosenTest extends TestCase
         $this->get('/kaprodi/dosen')->assertInertia(fn (Assert $page) => $page->where('dosenList', [[
             'id' => $dosen->id, 'name' => $dosen->name, 'email' => $dosen->email,
             'nip' => null, 'prodi' => 'S1 Informatika', 'jabatan' => null, 'keahlian' => [],
+            'role' => 'Dosen', 'kuota_menguji' => null, 'beban_menguji' => 0,
         ]]));
     }
 }

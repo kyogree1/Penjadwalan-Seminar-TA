@@ -126,7 +126,7 @@ class PendaftaranSidangController extends Controller
             }
         }
 
-        $periods = SchedulePeriod::where('tipe', 'sidang')->where('is_open', true)->get();
+        $periods = SchedulePeriod::where('tipe', 'sidang')->terbuka()->get();
         if ($periods->count() > 1 || ($periods->isEmpty() && ! $existing)) {
             throw ValidationException::withMessages(['gelombang' => 'Harus tersedia tepat satu periode penjadwalan terbuka untuk pendaftaran. Hubungi koordinator.']);
         }

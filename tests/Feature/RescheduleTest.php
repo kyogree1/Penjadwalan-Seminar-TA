@@ -257,15 +257,20 @@ class RescheduleTest extends TestCase
         $busy = User::factory()->create(['role' => 'dosen', 'keahlian' => ['computer vision', 'yolo']]);
         Penjadwalan::create(['tipe' => 'sempro', 'pendaftaran_id' => 99, 'mahasiswa_id' => User::factory()->create(['role' => 'mahasiswa'])->id, 'penguji_1_id' => $busy->id, 'penguji_2_id' => $dosen2->id, 'tanggal' => '2026-11-11', 'jam_mulai' => '08:30:00', 'jam_selesai' => '09:30:00', 'status' => 'terpublikasi']);
         Penjadwalan::create(['tipe' => 'sempro', 'pendaftaran_id' => 98, 'mahasiswa_id' => User::factory()->create(['role' => 'mahasiswa'])->id, 'penguji_1_id' => $busy->id, 'penguji_2_id' => $other->id, 'tanggal' => '2026-11-10', 'jam_mulai' => '09:00:00', 'jam_selesai' => '10:00:00', 'status' => 'terpublikasi']);
+        $full = User::factory()->create(['role' => 'dosen', 'keahlian' => ['computer vision', 'yolo', 'deteksi objek'], 'kuota_menguji' => 1]);
+        Penjadwalan::create(['period_id' => $period->id, 'tipe' => 'sempro', 'pendaftaran_id' => 97, 'mahasiswa_id' => User::factory()->create(['role' => 'mahasiswa'])->id, 'penguji_1_id' => $full->id, 'penguji_2_id' => $other->id, 'tanggal' => '2026-11-20', 'jam_mulai' => '08:00:00', 'jam_selesai' => '10:00:00', 'status' => 'terpublikasi']);
         RescheduleRequest::create(['penjadwalan_id' => $schedule->id, 'diminta_oleh' => $dosen1->id, 'alasan' => 'Dinas', 'status' => 'menunggu']);
         RescheduleRequest::create(['penjadwalan_id' => $schedule->id, 'diminta_oleh' => $dosen1->id, 'jenis' => 'ganti_penguji', 'alasan' => 'Dinas', 'status' => 'menunggu']);
 
-        $this->actingAs($kaprodi)->get('/kaprodi/persetujuan')->assertInertia(function (Assert $page) use ($vision, $other) {
+        $this->actingAs($kaprodi)->get('/kaprodi/persetujuan')->assertInertia(function (Assert $page) use ($vision, $other, $full) {
             $requests = collect($page->toArray()['props']['dbReschedule'])->keyBy('jenis');
-            $this->assertSame([['tanggal' => '2026-11-12', 'jam_mulai' => '09:00:00', 'jam_selesai' => '10:30:00']], $requests['pindah_jadwal']['saranSlot']);
+            $this->assertSame(['2026-11-12 09:00:00', '2026-12-01 08:00:00', '2026-12-01 10:20:00', '2026-12-01 13:15:00', '2026-12-01 16:10:00'], array_map(fn ($slot) => $slot['tanggal'].' '.$slot['jam_mulai'], $requests['pindah_jadwal']['saranSlot']));
             $this->assertSame([$vision->id], array_column($requests['ganti_penguji']['saranPengganti'], 'id'));
             $this->assertSame(100, $requests['ganti_penguji']['saranPengganti'][0]['skor']);
             $this->assertNotContains($other->id, array_column($requests['ganti_penguji']['saranPengganti'], 'id'));
+            $this->assertNotContains($full->id, array_column($requests['ganti_penguji']['saranPengganti'], 'id'));
+            $this->assertSame(['hari' => null, 'tanggal' => null, 'jamMulai' => null, 'jamSelesai' => null, 'ruangan' => null], $requests['pindah_jadwal']['jadwalUsulan']);
+            $this->assertSame('Deteksi Objek dengan YOLO', $requests['pindah_jadwal']['judulTa']);
         });
     }
 

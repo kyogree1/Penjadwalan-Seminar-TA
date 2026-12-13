@@ -22,6 +22,8 @@ use Inertia\Inertia;
 
 class PenjadwalanController extends Controller
 {
+    public const MOVE_SLOT_MESSAGE = 'Pemindahan jadwal harus di sesi 08.00, 10.20, 13.15, atau 16.10 (2 jam), pada slot periode atau hari kerja setelah tanggal selesai periode.';
+
     public function index(Request $request)
     {
         $tipe = $request->query('tipe');
@@ -56,7 +58,8 @@ class PenjadwalanController extends Controller
                     'capacity' => $period->capacity,
                     'start_date' => $period->start_date ? $period->start_date->format('Y-m-d') : null,
                     'end_date' => $period->end_date ? $period->end_date->format('Y-m-d') : null,
-                    'is_open' => (bool) $period->is_open,
+                    'is_open' => $period->pendaftaranTerbuka(),
+                    'tutup_pendaftaran' => $period->tutup_pendaftaran?->format('Y-m-d'),
                     'is_published' => (bool) $period->is_published,
                     'slots' => $period->slots ?? [],
                 ];
@@ -103,7 +106,8 @@ class PenjadwalanController extends Controller
                     'capacity' => $period->capacity,
                     'start_date' => $period->start_date ? $period->start_date->format('Y-m-d') : null,
                     'end_date' => $period->end_date ? $period->end_date->format('Y-m-d') : null,
-                    'is_open' => (bool) $period->is_open,
+                    'is_open' => $period->pendaftaranTerbuka(),
+                    'tutup_pendaftaran' => $period->tutup_pendaftaran?->format('Y-m-d'),
                     'is_published' => (bool) $period->is_published,
                     'slots' => $period->slots ?? [],
                 ];
@@ -154,7 +158,8 @@ class PenjadwalanController extends Controller
                     'capacity' => $period->capacity,
                     'start_date' => $period->start_date ? $period->start_date->format('Y-m-d') : null,
                     'end_date' => $period->end_date ? $period->end_date->format('Y-m-d') : null,
-                    'is_open' => (bool) $period->is_open,
+                    'is_open' => $period->pendaftaranTerbuka(),
+                    'tutup_pendaftaran' => $period->tutup_pendaftaran?->format('Y-m-d'),
                     'is_published' => (bool) $period->is_published,
                     'google_calendar_synced' => (bool) $period->google_calendar_synced,
                     'google_calendar_synced_at' => $period->google_calendar_synced_at ? $period->google_calendar_synced_at->format('d/m/Y H:i') : null,
@@ -215,7 +220,8 @@ class PenjadwalanController extends Controller
                     'capacity' => $period->capacity,
                     'start_date' => $period->start_date ? $period->start_date->format('Y-m-d') : null,
                     'end_date' => $period->end_date ? $period->end_date->format('Y-m-d') : null,
-                    'is_open' => (bool) $period->is_open,
+                    'is_open' => $period->pendaftaranTerbuka(),
+                    'tutup_pendaftaran' => $period->tutup_pendaftaran?->format('Y-m-d'),
                     'is_published' => (bool) $period->is_published,
                     'google_calendar_synced' => (bool) $period->google_calendar_synced,
                     'google_calendar_synced_at' => $period->google_calendar_synced_at ? $period->google_calendar_synced_at->format('d/m/Y H:i') : null,
@@ -311,8 +317,8 @@ class PenjadwalanController extends Controller
             'reset' => ['nullable', 'boolean'],
             'reschedule' => ['nullable', 'boolean'],
         ]);
-        $period = SchedulePeriod::findOrFail($data['period_id']);
-        if ($period->is_open) {
+        $period = SchedulePeriod::findOrFail($request->integer('period_id'));
+        if ($period->pendaftaranTerbuka()) {
             throw ValidationException::withMessages(['period_id' => 'Tutup pendaftaran terlebih dahulu.']);
         }
 
@@ -325,6 +331,10 @@ class PenjadwalanController extends Controller
         if ($isReschedule) {
             $this->performResetSchedules($period);
             $period->refresh();
+        }
+        $slots = array_values(array_filter($period->slots ?? [], fn ($slot) => $slot['tanggal'] >= now()->format('Y-m-d')));
+        if (! $slots) {
+            throw ValidationException::withMessages(['period_id' => 'Semua slot periode sudah lewat. Ubah rentang seminar di form periode.']);
         }
 
         $class = $this->registrationClass($period->tipe);
@@ -351,15 +361,18 @@ class PenjadwalanController extends Controller
         $periodBookings = array_filter($bookings, fn ($b) => (int) $b['period_id'] === $period->id);
         if ($period->tipe === 'sidang') {
             $sempro = Penjadwalan::where('tipe', 'sempro')->whereIn('status', ['terpublikasi', 'selesai'])->whereIn('mahasiswa_id', array_column($candidates, 'mahasiswa_id'))->latest('id')->get()->unique('mahasiswa_id')->keyBy('mahasiswa_id');
-            foreach ($candidates as &$candidate) {
+            foreach ($candidates as $i => $candidate) {
                 if ($row = $sempro->get($candidate['mahasiswa_id'])) {
-                    $candidate['fixed_examiners'] = [$row->penguji_1_id, $row->penguji_2_id];
+                    $candidates[$i]['fixed_examiners'] = [$row->penguji_1_id, $row->penguji_2_id];
+                } else {
+                    $excluded[] = ['pendaftaran_id' => $candidate['pendaftaran_id'], 'tipe' => 'sidang', 'reason' => 'Penguji sempro tidak ditemukan; isi penguji secara manual.'];
+                    unset($candidates[$i]);
                 }
             }
-            unset($candidate);
+            $candidates = array_values($candidates);
         }
-        $lecturers = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->get(['id', 'name', 'prodi', 'jabatan', 'keahlian']);
-        if ($lecturers->contains(fn ($lecturer) => $lecturer->keahlian)) {
+        $lecturers = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->get(['id', 'name', 'prodi', 'jabatan', 'keahlian', 'kuota_menguji']);
+        if ($lecturers->contains(fn (User $lecturer) => ! empty($lecturer->keahlian))) {
             $fixedIds = array_merge(...array_column($candidates, 'fixed_examiners'));
             $lecturers = $lecturers->filter(fn ($lecturer) => $lecturer->keahlian || in_array($lecturer->id, $fixedIds))->values();
         }
@@ -367,35 +380,37 @@ class PenjadwalanController extends Controller
         $lecturers = $lecturers->map(function ($lecturer) use ($periodBookings, $quota) {
             $row = $lecturer->toArray();
             $row['workload'] = count(array_filter($periodBookings, fn ($b) => in_array($lecturer->id, [$b['penguji_1_id'], $b['penguji_2_id']])));
-            $row['capacity'] = $quota;
+            $row['capacity'] = $lecturer->kuota_menguji ?? $quota;
 
             return $row;
         })->all();
-        $rf = app(RfCompatibilityService::class)->getCompatibility($candidates, $lecturers);
-        $kbk = app(ExpertiseMatcher::class)->score($candidates, $lecturers);
+        $sidang = $period->tipe === 'sidang';
+        $rf = $sidang ? [] : app(RfCompatibilityService::class)->getCompatibility($candidates, $lecturers);
+        $kbk = $sidang ? [] : app(ExpertiseMatcher::class)->score($candidates, $lecturers);
         $compatibility = [];
         foreach ($candidates as $candidate) {
             foreach ($lecturers as $lecturer) {
-                $scores = array_filter([$rf[$candidate['pendaftaran_id']][$lecturer['id']] ?? null, $kbk[$candidate['pendaftaran_id']][$lecturer['id']] ?? null], fn ($score) => $score !== null);
-                if ($scores) {
-                    $compatibility[$candidate['pendaftaran_id']][$lecturer['id']] = array_sum($scores) / count($scores);
+                $rfScore = $rf[$candidate['pendaftaran_id']][$lecturer['id']] ?? null;
+                $tag = $kbk[$candidate['pendaftaran_id']][$lecturer['id']] ?? null;
+                if ($rfScore !== null || $tag !== null) {
+                    $compatibility[$candidate['pendaftaran_id']][$lecturer['id']] = $tag === null ? $rfScore : ($rfScore === null ? $tag : .8 * $tag + .2 * $rfScore);
                 }
             }
         }
-        $result = (new ScheduleOptimizer($data['popSize'] ?? 50, $data['maxGenerations'] ?? 100, $data['crossoverRate'] ?? .8, $data['mutationRate'] ?? .03))->optimize($candidates, $lecturers, $period->slots, $bookings, $compatibility);
+        $result = (new ScheduleOptimizer($data['popSize'] ?? 50, $data['maxGenerations'] ?? 100, $data['crossoverRate'] ?? .8, $data['mutationRate'] ?? .03))->optimize($candidates, $lecturers, $slots, $bookings, $compatibility);
         $result['unscheduled'] = array_merge($result['unscheduled'], $overflow, $excluded);
         if ($result['unscheduled']) {
             $result['outcome'] = $result['schedule'] ? 'partial' : 'infeasible';
             $result['success'] = false;
         }
         $result['period_id'] = $period->id;
-        $result['limitations'] = [
-            ! empty($rf)
-                ? 'Skor kecocokan penguji 1 & 2 = rata-rata skor Random Forest dan kecocokan tag keahlian dosen.'
-                : 'Model RF tidak aktif; skor kecocokan penguji 1 & 2 hanya dari tag keahlian dosen (tanpa tag = netral '.ScheduleOptimizer::NEUTRAL_SCORE.').',
-            count(array_filter(array_column($candidates, 'fixed_examiners'))).' kandidat sidang memakai penguji yang sama dengan seminar proposal.',
+        $result['limitations'] = $sidang ? [
+            'GA hanya mencari slot waktu; penguji seminar hasil sama dengan penguji seminar proposal.',
+            'Kandidat tanpa penguji sempro tidak dijadwalkan; isi penguji secara manual.',
+        ] : [
+            (! empty($rf) ? 'Skor kecocokan penguji = 80% tag keahlian + 20% Random Forest.' : 'Model RF tidak aktif; skor kecocokan penguji hanya dari tag keahlian dosen.').' Penguji dipilih dari '.ScheduleOptimizer::TOP_EXAMINERS.' dosen dengan skor tertinggi.',
             'Ketersediaan waktu dosen belum tersimpan; semua dosen dianggap tersedia di setiap slot.',
-            "Kuota menguji dihitung otomatis: maksimal {$quota} kali per dosen pada periode ini.",
+            "Kuota menguji mengikuti batas per dosen; dosen tanpa batas maksimal {$quota} kali pada periode ini.",
         ];
 
         return response()->json($result);
@@ -410,10 +425,11 @@ class PenjadwalanController extends Controller
             'prodi' => ['nullable', 'string', 'max:100'],
             'gelombang' => ['required', 'integer', 'min:1'],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:1000'],
+            'tutup_pendaftaran' => ['nullable', 'date_format:Y-m-d'],
             'start_date' => ['nullable', 'date_format:Y-m-d'],
             'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'is_open' => ['nullable', 'boolean'],
-            'slots' => ['nullable', 'array', 'max:100'],
+            'slots' => ['nullable', 'array', 'max:300'],
             'slots.*.tanggal' => ['required_with:slots', 'date_format:Y-m-d'],
             'slots.*.jam_mulai' => ['required_with:slots', 'date_format:H:i:s'],
             'slots.*.jam_selesai' => ['required_with:slots', 'date_format:H:i:s'],
@@ -421,12 +437,14 @@ class PenjadwalanController extends Controller
             'end_date.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
         ]);
 
+        $tutup = $data['tutup_pendaftaran'] ?? null;
         $data['semester'] = $data['semester'] ?? 'Gasal';
         $data['prodi'] = $data['prodi'] ?? 'Informatika';
         $data['capacity'] = $data['capacity'] ?? 25;
-        $data['start_date'] = $data['start_date'] ?? now()->format('Y-m-d');
-        $data['end_date'] = $data['end_date'] ?? now()->addDays(30)->format('Y-m-d');
+        $data['start_date'] = $data['start_date'] ?? ($tutup ? Carbon::parse($tutup)->addDays(7) : now())->format('Y-m-d');
+        $data['end_date'] = $data['end_date'] ?? ($tutup ? Carbon::parse($tutup)->addDays(10) : now()->addDays(30))->format('Y-m-d');
         $data['is_open'] = (bool) ($data['is_open'] ?? false);
+        $data['tutup_pendaftaran'] = $data['is_open'] && $tutup && $tutup < now()->format('Y-m-d') ? null : $tutup;
 
         if ($data['end_date'] < $data['start_date']) {
             throw ValidationException::withMessages([
@@ -434,23 +452,26 @@ class PenjadwalanController extends Controller
             ]);
         }
 
-        if (empty($data['slots'])) {
-            $defaultDate = $data['start_date'];
-            $data['slots'] = [
-                ['tanggal' => $defaultDate, 'jam_mulai' => '09:00:00', 'jam_selesai' => '10:30:00'],
-                ['tanggal' => $defaultDate, 'jam_mulai' => '10:30:00', 'jam_selesai' => '12:00:00'],
-                ['tanggal' => $defaultDate, 'jam_mulai' => '13:30:00', 'jam_selesai' => '15:00:00'],
-            ];
-        } else {
-            foreach ($data['slots'] as $slot) {
-                if ($slot['tanggal'] < $data['start_date'] || $slot['tanggal'] > $data['end_date'] || $slot['jam_mulai'] >= $slot['jam_selesai']) {
-                    throw ValidationException::withMessages(['slots' => 'Slot harus di dalam periode dengan waktu selesai sesudah mulai.']);
-                }
+        if ($tutup && $data['start_date'] <= $tutup) {
+            throw ValidationException::withMessages(['start_date' => 'Seminar harus dimulai setelah tanggal tutup pendaftaran.']);
+        }
+        foreach ($data['slots'] ?? [] as $slot) {
+            if ($slot['tanggal'] < $data['start_date'] || $slot['tanggal'] > $data['end_date'] || $slot['jam_mulai'] >= $slot['jam_selesai'] || ($tutup && $slot['tanggal'] <= $tutup)) {
+                throw ValidationException::withMessages(['slots' => 'Slot harus di dalam periode, setelah tanggal tutup pendaftaran, dengan waktu selesai sesudah mulai.']);
             }
         }
 
         DB::transaction(function () use ($id, $data) {
             $period = $id ? SchedulePeriod::lockForUpdate()->findOrFail($id) : new SchedulePeriod;
+            $datesChanged = ! $period->exists || $period->start_date->format('Y-m-d') !== $data['start_date'] || $period->end_date->format('Y-m-d') !== $data['end_date'];
+            if ($datesChanged && $data['start_date'] < now()->format('Y-m-d')) {
+                throw ValidationException::withMessages(['start_date' => 'Tanggal mulai seminar tidak boleh sebelum hari ini.']);
+            }
+            if (empty($data['slots']) && $datesChanged) {
+                $data['slots'] = $this->defaultSlots($data['start_date'], $data['end_date']);
+            } elseif (empty($data['slots'])) {
+                unset($data['slots']);
+            }
             $period->fill($data);
             if ($id && Penjadwalan::where('period_id', $id)->exists() && $period->isDirty(['name', 'tipe', 'gelombang', 'capacity', 'start_date', 'end_date', 'slots'])) {
                 throw ValidationException::withMessages(['slots' => 'Definisi periode dengan jadwal tersimpan tidak dapat diubah.']);
@@ -458,7 +479,7 @@ class PenjadwalanController extends Controller
             if ($period->exists && $period->is_open && Penjadwalan::where('period_id', $period->id)->whereIn('status', ['terpublikasi', 'selesai'])->exists()) {
                 throw ValidationException::withMessages(['is_open' => 'Periode sudah memiliki jadwal terpublikasi.']);
             }
-            if ($period->is_open && (! $period->exists || $period->isDirty('is_open')) && SchedulePeriod::where('tipe', $period->tipe)->where('is_open', true)->when($id, fn ($query) => $query->where('id', '!=', $id))->lockForUpdate()->exists()) {
+            if ($period->pendaftaranTerbuka() && SchedulePeriod::where('tipe', $period->tipe)->terbuka()->when($id, fn ($query) => $query->where('id', '!=', $id))->lockForUpdate()->exists()) {
                 throw ValidationException::withMessages(['is_open' => 'Hanya satu periode per jenis dapat dibuka. Tutup periode lain terlebih dahulu.']);
             }
             $period->save();
@@ -467,12 +488,27 @@ class PenjadwalanController extends Controller
         return back()->with('success', 'Periode tersimpan.');
     }
 
+    /** @return list<array{tanggal: string, jam_mulai: string, jam_selesai: string}> */
+    private function defaultSlots(string $start, string $end): array
+    {
+        $slots = [];
+        for ($day = Carbon::parse($start); $day->lte(Carbon::parse($end)) && count($slots) < 300; $day->addDay()) {
+            if ($day->isWeekday()) {
+                foreach (SchedulePeriod::SESSIONS as [$mulai, $selesai]) {
+                    $slots[] = ['tanggal' => $day->format('Y-m-d'), 'jam_mulai' => $mulai, 'jam_selesai' => $selesai];
+                }
+            }
+        }
+
+        return $slots;
+    }
+
     public function togglePeriodStatus(Request $request, int $id)
     {
         $period = SchedulePeriod::findOrFail($id);
 
         DB::transaction(function () use ($period) {
-            if (! $period->is_open) {
+            if (! $period->pendaftaranTerbuka()) {
                 if (Penjadwalan::where('period_id', $period->id)->whereIn('status', ['terpublikasi', 'selesai'])->exists()) {
                     throw ValidationException::withMessages(['is_open' => 'Periode sudah memiliki jadwal terpublikasi.']);
                 }
@@ -480,6 +516,9 @@ class PenjadwalanController extends Controller
                     ->where('id', '!=', $period->id)
                     ->update(['is_open' => false]);
                 $period->is_open = true;
+                if ($period->tutup_pendaftaran && $period->tutup_pendaftaran->format('Y-m-d') < now()->format('Y-m-d')) {
+                    $period->tutup_pendaftaran = null;
+                }
             } else {
                 $period->is_open = false;
             }
@@ -721,7 +760,7 @@ class PenjadwalanController extends Controller
             // Serialize publication globally through lecturer locks, then period/registration locks.
             User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->orderBy('id')->lockForUpdate()->get(['id']);
             $period = SchedulePeriod::lockForUpdate()->findOrFail($periodId);
-            if ($period->is_open) {
+            if ($period->pendaftaranTerbuka()) {
                 throw ValidationException::withMessages(['schedules' => 'Tutup pendaftaran sebelum menyimpan jadwal.']);
             }
             $bookings = $this->bookings();
@@ -748,13 +787,15 @@ class PenjadwalanController extends Controller
                 if ((int) $row['penguji_1_id'] === (int) $row['penguji_2_id'] || User::whereIn('id', [$row['penguji_1_id'], $row['penguji_2_id']])->whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->count() !== 2) {
                     throw ValidationException::withMessages(['schedules' => 'Dua penguji dosen berbeda wajib dipilih.']);
                 }
-                $slot = ['tanggal' => $row['tanggal'], 'jam_mulai' => $row['jam_mulai'], 'jam_selesai' => $row['jam_selesai']];
-                if (! in_array($slot, $period->slots)) {
-                    throw ValidationException::withMessages(['schedules' => 'Waktu tidak sesuai slot periode.']);
+                if (! $period->allowsSlot($row, (bool) $existing)) {
+                    throw ValidationException::withMessages(['schedules' => $existing ? self::MOVE_SLOT_MESSAGE : 'Waktu tidak sesuai slot periode.']);
                 }
                 $otherBookings = array_values(array_filter($bookings, fn ($b) => ! $existing || $b['id'] !== $existing->id));
                 if ((new ScheduleOptimizer)->conflicts($row, $otherBookings)) {
                     throw ValidationException::withMessages(['schedules' => 'Konflik penguji/supervisor atau interval booking.']);
+                }
+                if ((new ScheduleOptimizer)->slotTaken($row, $otherBookings)) {
+                    throw ValidationException::withMessages(['schedules' => "Sudah ada seminar lain pada {$row['tanggal']} pukul ".substr($row['jam_mulai'], 0, 5).'. Seminar tidak boleh berjalan bersamaan.']);
                 }
                 if ((! $existing || $existing->status === 'dibatalkan') && Penjadwalan::where('period_id', $periodId)->where('status', '!=', 'dibatalkan')->count() >= $period->capacity) {
                     throw ValidationException::withMessages(['schedules' => 'Kapasitas periode habis.']);
@@ -896,6 +937,11 @@ class PenjadwalanController extends Controller
             if (! $schedule->tanggal || ! $schedule->jam_mulai || ! $schedule->jam_selesai || $schedule->jam_mulai >= $schedule->jam_selesai) {
                 throw ValidationException::withMessages(['tanggal' => 'Tanggal serta jam mulai dan selesai yang valid wajib diisi.']);
             }
+            $period = $schedule->period_id ? SchedulePeriod::find($schedule->period_id) : null;
+            $slot = ['tanggal' => Carbon::parse($schedule->tanggal)->format('Y-m-d'), 'jam_mulai' => $schedule->jam_mulai, 'jam_selesai' => $schedule->jam_selesai];
+            if ($period && $schedule->isDirty(['tanggal', 'jam_mulai', 'jam_selesai']) && ! $period->allowsSlot($slot, $schedule->exists)) {
+                throw ValidationException::withMessages(['tanggal' => $schedule->exists ? self::MOVE_SLOT_MESSAGE : 'Waktu tidak sesuai slot periode.']);
+            }
 
             if (array_key_exists('ruangan', $data)) {
                 $schedule->link_online = $data['ruangan'];
@@ -921,6 +967,9 @@ class PenjadwalanController extends Controller
 
             if ((new ScheduleOptimizer)->conflicts($candidateRow, $otherBookings)) {
                 throw ValidationException::withMessages(['schedules' => 'Konflik jadwal: penguji, pembimbing, atau mahasiswa sudah terjadwal pada waktu tersebut.']);
+            }
+            if ($schedule->isDirty(['tanggal', 'jam_mulai', 'jam_selesai']) && (new ScheduleOptimizer)->slotTaken($candidateRow, $otherBookings)) {
+                throw ValidationException::withMessages(['schedules' => 'Sudah ada seminar lain pada waktu tersebut. Seminar tidak boleh berjalan bersamaan.']);
             }
 
             $schedule->save();
@@ -954,11 +1003,11 @@ class PenjadwalanController extends Controller
         $matcher = app(ExpertiseMatcher::class);
         $match = function (?User $lecturer, string $text) use ($matcher) {
             if (! $lecturer) {
-                return 0;
+                return [0, []];
             }
             $score = $matcher->score([['pendaftaran_id' => 0, 'judul' => $text]], [['id' => $lecturer->id, 'keahlian' => $lecturer->keahlian]]);
 
-            return (int) round(($score[0][$lecturer->id] ?? ScheduleOptimizer::NEUTRAL_SCORE) * 100);
+            return [(int) round(($score[0][$lecturer->id] ?? ScheduleOptimizer::NEUTRAL_SCORE) * 100), $matcher->matches($text, $lecturer->keahlian ?? [])];
         };
 
         $registrationClass = $this->registrationClass($tipe);
@@ -970,6 +1019,8 @@ class PenjadwalanController extends Controller
             $judulRecord = $judulMap->get($s->mahasiswa_id);
             $regRecord = $s->pendaftaran_id ? $registrationMap->get($s->pendaftaran_id) : null;
             $topic = ($judulRecord?->judul_ta ?? $s->catatan).' '.$judulRecord?->bidang_penelitian;
+            [$penguji1Score, $penguji1Tags] = $match($s->penguji1, $topic);
+            [$penguji2Score, $penguji2Tags] = $match($s->penguji2, $topic);
             $judul = $judulRecord?->judul_ta ?? $s->catatan;
             $kbk = $judulRecord?->bidang_penelitian ?? ($s->mode === 'offline' ? 'AI & Data Science' : $s->mode);
 
@@ -994,10 +1045,12 @@ class PenjadwalanController extends Controller
                 'pembimbing2' => $s->pembimbing2?->name ?? '',
                 'penguji1' => $s->penguji1?->name ?? '-',
                 'penguji1_id' => $s->penguji_1_id,
-                'penguji1MatchScore' => $match($s->penguji1, $topic),
+                'penguji1MatchScore' => $penguji1Score,
+                'penguji1MatchTags' => $penguji1Tags,
                 'penguji2' => $s->penguji2?->name ?? '-',
                 'penguji2_id' => $s->penguji_2_id,
-                'penguji2MatchScore' => $match($s->penguji2, $topic),
+                'penguji2MatchScore' => $penguji2Score,
+                'penguji2MatchTags' => $penguji2Tags,
                 'hari' => $s->tanggal ? $this->getHariIndonesia((int) $s->tanggal->format('N')) : 'Senin',
                 'tanggal' => $s->tanggal ? $s->tanggal->format('d M Y') : '28 Sep 2026',
                 'tanggal_raw' => $s->tanggal ? $s->tanggal->format('Y-m-d') : '2026-09-28',
@@ -1049,9 +1102,11 @@ class PenjadwalanController extends Controller
                     'penguji1' => '-',
                     'penguji1_id' => null,
                     'penguji1MatchScore' => 0,
+                    'penguji1MatchTags' => [],
                     'penguji2' => '-',
                     'penguji2_id' => null,
                     'penguji2MatchScore' => 0,
+                    'penguji2MatchTags' => [],
                     'hari' => '-',
                     'tanggal' => '-',
                     'tanggal_raw' => '',

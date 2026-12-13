@@ -96,6 +96,7 @@ class DummyTwentyStudentsSeeder extends Seeder
                     'semester' => $cfg['sem'],
                     'prodi' => 'Informatika',
                     'capacity' => 50,
+                    'tutup_pendaftaran' => date('Y-m-d', strtotime("{$cfg['start']} -7 days")),
                     'start_date' => $cfg['start'],
                     'end_date' => $cfg['end'],
                     'slots' => $createSlots($cfg['start']),

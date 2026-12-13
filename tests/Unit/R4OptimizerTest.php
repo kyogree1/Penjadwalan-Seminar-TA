@@ -20,6 +20,29 @@ class R4OptimizerTest extends TestCase
         ];
     }
 
+    public function test_examiners_come_only_from_top_five_and_respect_quota(): void
+    {
+        $lecturers = array_map(fn ($id) => ['id' => $id, 'capacity' => 1, 'workload' => 0], range(11, 17));
+        $compatibility = [1 => [11 => .9, 12 => .9, 13 => .8, 14 => .8, 15 => .7, 16 => .1, 17 => .1]];
+        mt_srand(5);
+        $row = (new ScheduleOptimizer(10, 10))->optimize([$this->candidate()], $lecturers, $this->slots(), [], $compatibility)['schedule'][0];
+        $this->assertEmpty(array_diff([$row['penguji_1_id'], $row['penguji_2_id']], range(11, 15)));
+
+        $full = array_map(fn ($lecturer) => $lecturer['id'] <= 15 ? ['workload' => 1] + $lecturer : $lecturer, $lecturers);
+        mt_srand(5);
+        $result = (new ScheduleOptimizer(10, 10))->optimize([$this->candidate()], $full, $this->slots(), [], $compatibility);
+        $this->assertSame('infeasible', $result['outcome']);
+    }
+
+    public function test_lecturers_tied_with_the_fifth_score_stay_in_the_pool(): void
+    {
+        $lecturers = array_map(fn ($id) => ['id' => $id, 'capacity' => 1, 'workload' => $id <= 15 ? 1 : 0], range(11, 17));
+        $compatibility = [1 => array_fill_keys(range(11, 17), 0.0)];
+        mt_srand(5);
+        $row = (new ScheduleOptimizer(10, 10))->optimize([$this->candidate()], $lecturers, $this->slots(), [], $compatibility)['schedule'][0];
+        $this->assertEqualsCanonicalizing([16, 17], [$row['penguji_1_id'], $row['penguji_2_id']]);
+    }
+
     public function test_infeasible_supervisors_and_capacity_are_not_success(): void
     {
         mt_srand(41);
@@ -90,6 +113,26 @@ class R4OptimizerTest extends TestCase
         $this->assertLessThan(50, $result['generations']);
     }
 
+    public function test_no_two_seminars_share_a_time_and_earliest_days_fill_first(): void
+    {
+        $candidates = array_map(fn ($i) => ['pendaftaran_id' => $i, 'mahasiswa_id' => 100 + $i, 'tipe' => 'sempro', 'supervisor_ids' => [50 + $i]], range(1, 4));
+        $lecturers = array_map(fn ($id) => ['id' => $id], range(1, 8));
+        $slots = [];
+        foreach (['2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26'] as $day) {
+            foreach ([['08:00:00', '09:30:00'], ['13:00:00', '14:30:00']] as [$start, $end]) {
+                $slots[] = ['tanggal' => $day, 'jam_mulai' => $start, 'jam_selesai' => $end];
+            }
+        }
+        mt_srand(5);
+        $result = (new ScheduleOptimizer(30, 80))->optimize($candidates, $lecturers, array_reverse($slots), [['tanggal' => '2026-11-17', 'jam_mulai' => '08:00:00', 'jam_selesai' => '09:30:00', 'mahasiswa_id' => 999, 'penguji_1_id' => 77, 'penguji_2_id' => 78]]);
+
+        $this->assertSame('complete', $result['outcome']);
+        $times = array_map(fn ($row) => $row['tanggal'].' '.$row['jam_mulai'], $result['schedule']);
+        $this->assertSame(count($times), count(array_unique($times)));
+        $this->assertNotContains('2026-11-17 08:00:00', $times);
+        $this->assertLessThanOrEqual('2026-11-19', max(array_column($result['schedule'], 'tanggal')));
+    }
+
     public function test_repair_operator_completes_dense_schedule(): void
     {
         $candidates = [];
@@ -98,8 +141,8 @@ class R4OptimizerTest extends TestCase
         }
         $lecturers = array_map(fn ($id) => ['id' => $id, 'capacity' => 5], range(1, 8));
         $slots = [];
-        foreach (['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05'] as $day) {
-            foreach ([['08:00:00', '09:30:00'], ['10:00:00', '11:30:00'], ['13:00:00', '14:30:00']] as [$start, $end]) {
+        foreach (['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06'] as $day) {
+            foreach ([['08:00:00', '09:30:00'], ['10:00:00', '11:30:00'], ['13:00:00', '14:30:00'], ['15:00:00', '16:30:00']] as [$start, $end]) {
                 $slots[] = ['tanggal' => $day, 'jam_mulai' => $start, 'jam_selesai' => $end];
             }
         }

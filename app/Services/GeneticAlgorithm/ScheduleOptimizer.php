@@ -8,18 +8,30 @@ class ScheduleOptimizer
 
     public const PENALTY = 1.0;
 
+    public const LATER_DAY_PENALTY = .1;
+
+    public const TOP_EXAMINERS = 5;
+
+    /** @var array<string, float|int> */
+    private array $dayRank = [];
+
     public function __construct(protected int $populationSize = 50, protected int $maxGenerations = 100, protected float $crossoverRate = .8, protected float $mutationRate = .03, protected int $stagnationLimit = 20, protected float $repairRate = 1.0) {}
 
     public function optimize(array $candidates, array $lecturers, array $availableSlots, array $bookings = [], array $compatibility = []): array
     {
         $lecturers = array_values($lecturers);
         $slots = array_values($availableSlots);
+        usort($slots, fn ($a, $b) => [$a['tanggal'], $a['jam_mulai']] <=> [$b['tanggal'], $b['jam_mulai']]);
+        $days = array_values(array_unique(array_column($slots, 'tanggal')));
+        $this->dayRank = array_combine($days, array_map(fn ($i) => count($days) > 1 ? $i / (count($days) - 1) : 0, array_keys($days))) ?: [];
         $lecturerMap = array_column($lecturers, null, 'id');
         $booked = $this->indexByDate($bookings);
         $overlaps = [];
         $bookedBusy = [];
+        $bookedSlot = [];
         foreach ($slots as $s => $slot) {
             $bookedBusy[$s] = [];
+            $bookedSlot[$s] = false;
             foreach ($slots as $t => $other) {
                 if ($other['tanggal'] === $slot['tanggal'] && $other['jam_mulai'] < $slot['jam_selesai'] && $slot['jam_mulai'] < $other['jam_selesai']) {
                     $overlaps[$s][] = $t;
@@ -27,6 +39,7 @@ class ScheduleOptimizer
             }
             foreach ($booked[$slot['tanggal']] ?? [] as [$start, $end, $people]) {
                 if ($start < $slot['jam_selesai'] && $slot['jam_mulai'] < $end) {
+                    $bookedSlot[$s] = true;
                     foreach ($people as $id) {
                         $bookedBusy[$s][$id] = true;
                     }
@@ -38,6 +51,13 @@ class ScheduleOptimizer
         foreach (array_values($candidates) as $candidate) {
             $supervisors = $this->supervisors($candidate);
             $pool = array_keys(array_filter($lecturers, fn ($lecturer) => ! in_array($lecturer['id'], $supervisors)));
+            if ($scores = $compatibility[$candidate['pendaftaran_id']] ?? []) {
+                $score = fn ($index) => $scores[$lecturers[$index]['id']] ?? self::NEUTRAL_SCORE;
+                $ranked = array_keys($lecturers);
+                usort($ranked, fn ($a, $b) => $score($b) <=> $score($a));
+                $cutoff = $score($ranked[min(self::TOP_EXAMINERS, count($ranked)) - 1]);
+                $pool = array_values(array_filter($pool, fn ($index) => $score($index) >= $cutoff));
+            }
             $fixed = array_values(array_intersect_key(array_flip(array_column($lecturers, 'id')), array_flip($candidate['fixed_examiners'] ?? [])));
             if (count($fixed) === 2 && ! array_intersect($candidate['fixed_examiners'], $supervisors)) {
                 $pool = $fixed;
@@ -68,7 +88,7 @@ class ScheduleOptimizer
                 foreach ($population as $i => $genes) {
                     $result = $this->score($this->decode($genes, $schedulable, $pools, $lecturers, $slots), $lecturerMap, $booked, $compatibility);
                     if ($result['bad'] && $this->repairRate > 0) {
-                        $genes = $this->repair($genes, $result['bad'], $schedulable, $pools, $lecturers, $lecturerMap, $slots, $overlaps, $bookedBusy);
+                        $genes = $this->repair($genes, $result['bad'], $schedulable, $pools, $lecturers, $lecturerMap, $slots, $overlaps, $bookedBusy, $bookedSlot);
                         $population[$i] = $genes;
                         $result = $this->score($this->decode($genes, $schedulable, $pools, $lecturers, $slots), $lecturerMap, $booked, $compatibility);
                     }
@@ -110,7 +130,7 @@ class ScheduleOptimizer
             $loads = array_map(fn ($lecturer) => $lecturer['workload'] ?? 0, $lecturerMap);
             foreach ($this->decode($best['genes'], $schedulable, $pools, $lecturers, $slots) as $row) {
                 $examiners = array_unique([$row['penguji_1_id'], $row['penguji_2_id']]);
-                $fits = ! $this->conflicts($row, array_merge($bookings, $schedule));
+                $fits = ! $this->conflicts($row, array_merge($bookings, $schedule)) && ! $this->slotTaken($row, array_merge($bookings, $schedule));
                 foreach ($examiners as $id) {
                     $lecturer = $lecturerMap[$id];
                     $fits = $fits && $this->available($lecturer, $row) && (isset($row['fixed_examiners']) || ! isset($lecturer['capacity']) || $loads[$id] < $lecturer['capacity']);
@@ -153,6 +173,21 @@ class ScheduleOptimizer
         return $this->score($rows, array_column($lecturers, null, 'id'), $this->indexByDate($bookings), $compatibility);
     }
 
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  array<int, array<string, mixed>>  $bookings
+     */
+    public function slotTaken(array $row, array $bookings): bool
+    {
+        foreach ($bookings as $booking) {
+            if ($booking['tanggal'] === $row['tanggal'] && $booking['jam_mulai'] < $row['jam_selesai'] && $row['jam_mulai'] < $booking['jam_selesai']) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function conflicts(array $row, array $bookings): bool
     {
         $examiners = [$row['penguji_1_id'], $row['penguji_2_id']];
@@ -175,6 +210,7 @@ class ScheduleOptimizer
         $loads = array_map(fn ($lecturer) => $lecturer['workload'] ?? 0, $lecturerMap);
         $violations = 0;
         $total = 0.0;
+        $later = 0.0;
         $bad = [];
         foreach ($rows as $index => $row) {
             $before = $violations;
@@ -182,8 +218,8 @@ class ScheduleOptimizer
             $supervisors = $this->supervisors($row);
             $participants = array_merge($examiners, $supervisors, [$row['mahasiswa_id']]);
             $violations += (int) ($examiners[0] === $examiners[1]) + (int) (bool) array_intersect($examiners, $supervisors) + (int) ($row['jam_mulai'] >= $row['jam_selesai']);
-            foreach ($booked[$row['tanggal']] ?? [] as [$start, $end, $others]) {
-                if ($start < $row['jam_selesai'] && $row['jam_mulai'] < $end && array_intersect($participants, $others)) {
+            foreach ($booked[$row['tanggal']] ?? [] as [$start, $end]) {
+                if ($start < $row['jam_selesai'] && $row['jam_mulai'] < $end) {
                     $violations++;
                     break;
                 }
@@ -195,14 +231,16 @@ class ScheduleOptimizer
             }
             $booked[$row['tanggal']][] = [$row['jam_mulai'], $row['jam_selesai'], $participants];
             $total += (($compatibility[$row['pendaftaran_id']][$row['penguji_1_id']] ?? self::NEUTRAL_SCORE) + ($compatibility[$row['pendaftaran_id']][$row['penguji_2_id']] ?? self::NEUTRAL_SCORE)) / 2;
+            $later += $this->dayRank[$row['tanggal']] ?? 0;
             if ($violations > $before) {
                 $bad[] = $index;
             }
         }
         $compat = $rows ? $total / count($rows) : 0.0;
+        $lateness = $rows ? $later / count($rows) : 0.0;
 
         return [
-            'fitness' => $rows ? round($compat - self::PENALTY * $violations, 6) : 0.0,
+            'fitness' => $rows ? round($compat - self::LATER_DAY_PENALTY * $lateness - self::PENALTY * $violations, 6) : 0.0,
             'compatibility' => $compat,
             'violations' => $violations,
             'bad' => $bad,
@@ -211,17 +249,20 @@ class ScheduleOptimizer
         ];
     }
 
-    private function repair(array $genes, array $bad, array $candidates, array $pools, array $lecturers, array $lecturerMap, array $slots, array $overlaps, array $bookedBusy): array
+    /** @param array<int, bool> $bookedSlot */
+    private function repair(array $genes, array $bad, array $candidates, array $pools, array $lecturers, array $lecturerMap, array $slots, array $overlaps, array $bookedBusy, array $bookedSlot): array
     {
         $rows = $this->decode($genes, $candidates, $pools, $lecturers, $slots);
         $badSet = array_flip($bad);
         $busy = array_fill(0, count($slots), []);
+        $taken = [];
         $loads = array_map(fn ($lecturer) => $lecturer['workload'] ?? 0, $lecturerMap);
         foreach ($rows as $index => $row) {
             if (! isset($badSet[$index])) {
                 foreach (array_merge([$row['mahasiswa_id'], $row['penguji_1_id'], $row['penguji_2_id']], $this->supervisors($row)) as $id) {
                     $busy[$genes[$index][0]][$id] = true;
                 }
+                $taken[$genes[$index][0]] = true;
                 $loads[$row['penguji_1_id']]++;
                 $loads[$row['penguji_2_id']]++;
             }
@@ -234,12 +275,10 @@ class ScheduleOptimizer
             [, $first, $second] = $genes[$index];
             $current = [$pool[$first], $pool[$second < $first ? $second : $second + 1]];
             $fixed = array_merge([$candidates[$index]['mahasiswa_id']], $this->supervisors($candidates[$index]));
-            $offset = mt_rand(0, count($slots) - 1);
             $choice = null;
             foreach ([2, 1, 0] as $kept) {
-                for ($k = 0; $k < count($slots) && ! $choice; $k++) {
-                    $s = ($offset + $k) % count($slots);
-                    if (! $this->free($fixed, $s, $busy, $overlaps, $bookedBusy)) {
+                for ($s = 0; $s < count($slots) && ! $choice; $s++) {
+                    if ($bookedSlot[$s] || array_intersect_key($taken, array_flip($overlaps[$s])) || ! $this->free($fixed, $s, $busy, $overlaps, $bookedBusy)) {
                         continue;
                     }
                     $free = array_values(array_filter($pool, function ($li) use ($lecturers, $slots, $s, $busy, $overlaps, $bookedBusy, $loads, $candidates, $index) {
@@ -265,6 +304,7 @@ class ScheduleOptimizer
             }
             if ($choice) {
                 [$s, [$a, $b]] = $choice;
+                $taken[$s] = true;
                 $p1 = array_search($a, $pool, true);
                 $p2 = array_search($b, $pool, true);
                 $genes[$index] = [$s, $p1, $p2 < $p1 ? $p2 : $p2 - 1];

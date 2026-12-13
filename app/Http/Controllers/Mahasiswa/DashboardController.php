@@ -8,6 +8,7 @@ use App\Models\PendaftaranSempro;
 use App\Models\PendaftaranSidang;
 use App\Models\PengajuanJudul;
 use App\Models\Penjadwalan;
+use App\Models\SchedulePeriod;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,8 +31,7 @@ class DashboardController extends Controller
         $sidang = PendaftaranSidang::where('mahasiswa_id', $user->id)->latest()->first();
 
         // 1b. Periode Aktif Pendaftaran
-        $activePeriods = DB::table('schedule_periods')
-            ->where('is_open', true)
+        $activePeriods = SchedulePeriod::whereTerbuka(DB::table('schedule_periods'))
             ->get()
             ->map(function ($period) {
                 $isSempro = $period->tipe === 'sempro';

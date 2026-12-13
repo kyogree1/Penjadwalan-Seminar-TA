@@ -123,8 +123,11 @@ class PersetujuanController extends Controller
             'pemutus',
         ])
             ->latest()
-            ->get()
-            ->map(function ($req) use ($suggest) {
+            ->get();
+        $judulMap = PengajuanJudul::whereIn('mahasiswa_id', $rescheduleList->pluck('penjadwalan.mahasiswa_id')->filter()->unique())
+            ->where('status', 'disetujui')->orderBy('id')->get(['mahasiswa_id', 'judul_ta'])->keyBy('mahasiswa_id');
+        $rescheduleList = $rescheduleList
+            ->map(function ($req) use ($suggest, $judulMap) {
                 $exam = $req->penjadwalan;
                 $mahasiswa = $exam?->mahasiswa;
                 $pemohon = $req->pemohon;
@@ -146,15 +149,15 @@ class PersetujuanController extends Controller
                     $angkatan = '20'.substr((string) $mahasiswa->nim_nip, 2, 2);
                 }
 
-                $jadwalLamaHari = $exam?->tanggal ? $exam->tanggal->translatedFormat('l') : 'Senin';
-                $jadwalLamaTgl = $exam?->tanggal ? $exam->tanggal->translatedFormat('d M Y') : '—';
-                $jadwalLamaMulai = $exam?->jam_mulai ? substr($exam->jam_mulai, 0, 5) : '09:00';
-                $jadwalLamaSelesai = $exam?->jam_selesai ? substr($exam->jam_selesai, 0, 5) : '10:30';
+                $jadwalLamaHari = $exam?->tanggal?->translatedFormat('l');
+                $jadwalLamaTgl = $exam?->tanggal?->translatedFormat('d M Y');
+                $jadwalLamaMulai = $exam?->jam_mulai ? substr($exam->jam_mulai, 0, 5) : null;
+                $jadwalLamaSelesai = $exam?->jam_selesai ? substr($exam->jam_selesai, 0, 5) : null;
 
-                $usulanHari = $req->tanggal_usulan ? $req->tanggal_usulan->translatedFormat('l') : 'Rabu';
-                $usulanTgl = $req->tanggal_usulan ? $req->tanggal_usulan->translatedFormat('d M Y') : '—';
-                $usulanMulai = $req->jam_mulai_usulan ? substr($req->jam_mulai_usulan, 0, 5) : '13:00';
-                $usulanSelesai = $req->jam_selesai_usulan ? substr($req->jam_selesai_usulan, 0, 5) : '14:30';
+                $usulanHari = $req->tanggal_usulan?->translatedFormat('l');
+                $usulanTgl = $req->tanggal_usulan?->translatedFormat('d M Y');
+                $usulanMulai = $req->jam_mulai_usulan ? substr($req->jam_mulai_usulan, 0, 5) : null;
+                $usulanSelesai = $req->jam_selesai_usulan ? substr($req->jam_selesai_usulan, 0, 5) : null;
 
                 return [
                     'id' => $req->id,
@@ -165,22 +168,22 @@ class PersetujuanController extends Controller
                     'mahasiswaId' => $mahasiswa?->id ?? 0,
                     'mahasiswaNama' => $mahasiswa?->name ?? 'Mahasiswa',
                     'mahasiswaNim' => $mahasiswa?->nim_nip ?? '—',
-                    'mahasiswaAngkatan' => (string) ($angkatan ?? '2023'),
+                    'mahasiswaAngkatan' => $angkatan ? (string) $angkatan : null,
                     'tipeUjian' => $exam?->tipe ?? 'sempro',
-                    'judulTa' => $exam?->catatan ?? 'Judul Tugas Akhir',
+                    'judulTa' => $judulMap->get($exam?->mahasiswa_id)?->judul_ta,
                     'jadwalAsli' => [
                         'hari' => $jadwalLamaHari,
                         'tanggal' => $jadwalLamaTgl,
                         'jamMulai' => $jadwalLamaMulai,
                         'jamSelesai' => $jadwalLamaSelesai,
-                        'ruangan' => $exam?->link_online ?? 'Ruang Sidang FSTI 1',
+                        'ruangan' => $exam?->link_online,
                     ],
                     'jadwalUsulan' => [
                         'hari' => $usulanHari,
                         'tanggal' => $usulanTgl,
                         'jamMulai' => $usulanMulai,
                         'jamSelesai' => $usulanSelesai,
-                        'ruangan' => $req->ruangan_usulan ?? 'Ruang Sidang FSTI 1',
+                        'ruangan' => $req->ruangan_usulan,
                     ],
                     'alasan' => $req->alasan,
                     'catatanDosen' => $req->catatan ?? '-',
@@ -207,7 +210,7 @@ class PersetujuanController extends Controller
     {
         $bookings = Penjadwalan::whereIn('status', ['draft', 'terpublikasi', 'selesai'])->get()
             ->map(fn ($row) => array_merge($row->toArray(), ['tanggal' => $row->tanggal->format('Y-m-d')]));
-        $lecturers = User::whereNotNull('keahlian')->get(['id', 'name', 'keahlian']);
+        $lecturers = User::whereNotNull('keahlian')->get(['id', 'name', 'keahlian', 'kuota_menguji']);
         $optimizer = new ScheduleOptimizer;
         $matcher = new ExpertiseMatcher;
         $today = now()->format('Y-m-d');
@@ -217,9 +220,19 @@ class PersetujuanController extends Controller
             $base = $exam->only(['mahasiswa_id', 'pembimbing_1_id', 'pembimbing_2_id', 'penguji_1_id', 'penguji_2_id', 'jam_mulai', 'jam_selesai']) + ['tanggal' => $exam->tanggal->format('Y-m-d')];
 
             if ($req->jenis !== 'ganti_penguji') {
-                $slots = collect(SchedulePeriod::find($exam->period_id)?->slots ?? [])
+                $period = SchedulePeriod::find($exam->period_id);
+                $after = [];
+                for ($day = $period?->end_date->addDay(); $day && count($after) < 40; $day = $day->addDay()) {
+                    if ($day->isWeekday()) {
+                        foreach (SchedulePeriod::SESSIONS as [$mulai, $selesai]) {
+                            $after[] = ['tanggal' => $day->format('Y-m-d'), 'jam_mulai' => $mulai, 'jam_selesai' => $selesai];
+                        }
+                    }
+                }
+                $slots = collect(array_merge($period?->slots ?? [], $after))
                     ->filter(fn ($slot) => $slot['tanggal'] >= $today && ! ($slot['tanggal'] === $base['tanggal'] && $slot['jam_mulai'] === $base['jam_mulai']))
-                    ->filter(fn ($slot) => ! $optimizer->conflicts(array_merge($base, $slot), $others))
+                    ->filter(fn ($slot) => ! $optimizer->conflicts(array_merge($base, $slot), $others) && ! $optimizer->slotTaken(array_merge($base, $slot), $others))
+                    ->sortBy(fn ($slot) => $slot['tanggal'].$slot['jam_mulai'])
                     ->take(5)->values()->all();
 
                 return ['saranSlot' => $slots, 'saranPengganti' => []];
@@ -227,7 +240,9 @@ class PersetujuanController extends Controller
 
             $slot = (int) $exam->penguji_1_id === (int) $req->diminta_oleh ? 'penguji_1_id' : 'penguji_2_id';
             $title = PengajuanJudul::where('mahasiswa_id', $exam->mahasiswa_id)->where('status', 'disetujui')->latest('id')->first();
-            $pool = $lecturers->filter(fn (User $lecturer) => ! $optimizer->conflicts(array_merge($base, [$slot => $lecturer->id]), $others) && $lecturer->id !== (int) $req->diminta_oleh);
+            $periodLoads = collect($others)->where('period_id', $exam->period_id)->flatMap(fn ($row) => [$row['penguji_1_id'], $row['penguji_2_id']])->countBy();
+            $pool = $lecturers->filter(fn (User $lecturer) => ! $optimizer->conflicts(array_merge($base, [$slot => $lecturer->id]), $others) && $lecturer->id !== (int) $req->diminta_oleh
+                && ($lecturer->kuota_menguji === null || $periodLoads->get($lecturer->id, 0) < $lecturer->kuota_menguji));
             $scores = $matcher->score([['pendaftaran_id' => 0, 'judul' => $title?->judul_ta, 'kbk' => $title?->bidang_penelitian]], $pool->map->only(['id', 'keahlian'])->all())[0] ?? [];
             $substitutes = $pool->map(fn (User $lecturer) => ['id' => $lecturer->id, 'nama' => $lecturer->name, 'skor' => (int) round(($scores[$lecturer->id] ?? 0) * 100)])
                 ->sortByDesc('skor')->take(5)->values()->all();

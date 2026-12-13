@@ -34,6 +34,7 @@ class RescheduleRequest extends Model
         'diputuskan_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Penjadwalan, $this> */
     public function penjadwalan(): BelongsTo
     {
         return $this->belongsTo(Penjadwalan::class, 'penjadwalan_id');

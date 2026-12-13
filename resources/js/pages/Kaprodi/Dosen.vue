@@ -23,209 +23,25 @@ import type {
 } from '@/types/kaprodi-dosen';
 
 const props = defineProps<LecturerDirectoryProps>();
-const masterDosenMetadata: Record<
-    string,
-    {
-        role: string;
-        currentQuota: number;
-        maxQuota: number;
-        tipe?: 'Internal ITK' | 'Dosen Eksternal';
-        asalInstansi?: string;
-    }
-> = {
-    'devysetiorini@lecturer.itk.ac.id': {
-        role: 'Dosen Penguji',
-        currentQuota: 4,
-        maxQuota: 10,
-        tipe: 'Internal ITK',
-    },
-    'dlukha@lecturer.itk.ac.id': {
-        role: 'Dosen Penguji',
-        currentQuota: 3,
-        maxQuota: 8,
-        tipe: 'Internal ITK',
-    },
-    'rosa.eliviani@lecturer.itk.ac.id': {
-        role: 'Dosen Penguji',
-        currentQuota: 5,
-        maxQuota: 10,
-        tipe: 'Internal ITK',
-    },
-    'nisafadhliana@lecturer.itk.ac.id': {
-        role: 'Koorprodi',
-        currentQuota: 8,
-        maxQuota: 10,
-        tipe: 'Internal ITK',
-    },
-    'fajri@lecturer.itk.ac.id': {
-        role: 'Tim KBK',
-        currentQuota: 7,
-        maxQuota: 10,
-        tipe: 'Internal ITK',
-    },
-    'ramadhanpaninggalih@lecturer.itk.ac.id': {
-        role: 'Dosen',
-        currentQuota: 6,
-        maxQuota: 10,
-        tipe: 'Internal ITK',
-    },
-    'riska.abdullah@lecturer.itk.ac.id': {
-        role: 'Dosen',
-        currentQuota: 9,
-        maxQuota: 10,
-        tipe: 'Internal ITK',
-    },
-    'rizal.putra@lecturer.itk.ac.id': {
-        role: 'Dosen',
-        currentQuota: 5,
-        maxQuota: 10,
-        tipe: 'Internal ITK',
-    },
-    'faisal.ridwan@lecturer.itk.ac.id': {
-        role: 'Tim KBK',
-        currentQuota: 10,
-        maxQuota: 10,
-        tipe: 'Internal ITK',
-    },
-    'dian.permata@lecturer.itk.ac.id': {
-        role: 'Dosen',
-        currentQuota: 7,
-        maxQuota: 10,
-        tipe: 'Internal ITK',
-    },
-    'budi.wicaksono@lecturer.itk.ac.id': {
-        role: 'Dosen',
-        currentQuota: 9,
-        maxQuota: 10,
-        tipe: 'Internal ITK',
-    },
-    'hendra.gunawan@pertamina.com': {
-        role: 'Penguji Eksternal',
-        currentQuota: 2,
-        maxQuota: 5,
-        tipe: 'Dosen Eksternal',
-        asalInstansi: 'PT. Pertamina Hulu Mahakam',
-    },
-    'tejo.wahyu@lecturer.itk.ac.id': {
-        role: 'Dosen',
-        currentQuota: 6,
-        maxQuota: 10,
-        tipe: 'Internal ITK',
-    },
-    'rian.kurniawan@lecturer.itk.ac.id': {
-        role: 'Dosen',
-        currentQuota: 5,
-        maxQuota: 10,
-        tipe: 'Internal ITK',
-    },
-};
-
 const cleanNip = (val?: string | null) => {
     if (!val) return '';
     return val.replace(/^NIP:\s*/i, '').trim();
 };
 
-interface DosenCustomMeta {
-    role?: string;
-    currentQuota?: number;
-    maxQuota?: number;
-    tipe?: 'Internal ITK' | 'Dosen Eksternal';
-    asalInstansi?: string;
-}
-
-const STORAGE_KEY = 'kaprodi_dosen_metadata_overrides';
-
-const loadLocalMetadata = (): Record<string, DosenCustomMeta> => {
-    if (typeof window === 'undefined') return {};
-    try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        return stored ? JSON.parse(stored) : {};
-    } catch {
-        return {};
-    }
-};
-
-const localMetadata = ref<Record<string, DosenCustomMeta>>(loadLocalMetadata());
-
-const saveLocalMeta = (key: string | number, meta: DosenCustomMeta) => {
-    const k = String(key);
-    localMetadata.value = {
-        ...localMetadata.value,
-        [k]: {
-            ...localMetadata.value[k],
-            ...meta,
-        },
-    };
-    if (typeof window !== 'undefined') {
-        try {
-            localStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify(localMetadata.value),
-            );
-        } catch {
-            // ignore storage errors
-        }
-    }
-};
-
-const dosenList = computed(() => {
-    return props.dosenList.map((d) => {
-        const idKey = String(d.id);
-        const emailKey = d.email ? d.email.toLowerCase() : '';
-        const savedMeta =
-            localMetadata.value[idKey] ||
-            (emailKey ? localMetadata.value[emailKey] : undefined) ||
-            {};
-        const staticMeta =
-            masterDosenMetadata[d.email] ||
-            (d.name ? masterDosenMetadata[d.name] : undefined) ||
-            {};
-        const prodiClean =
-            d.prodi === 'S1 Informatika' ? 'Informatika' : d.prodi;
-
-        const maxQuotaVal =
-            savedMeta.maxQuota !== undefined
-                ? savedMeta.maxQuota
-                : d.maxQuota !== undefined
-                  ? d.maxQuota
-                  : staticMeta.maxQuota !== undefined
-                    ? staticMeta.maxQuota
-                    : 10;
-
-        const roleVal = savedMeta.role ?? d.role ?? staticMeta.role ?? 'Dosen';
-
-        const currentQuotaVal =
-            savedMeta.currentQuota ??
-            d.currentQuota ??
-            staticMeta.currentQuota ??
-            0;
-
-        const tipeVal =
-            savedMeta.tipe ??
-            staticMeta.tipe ??
-            (prodiClean?.toLowerCase().includes('informatika')
-                ? 'Internal ITK'
-                : 'Dosen Eksternal');
-
-        const asalInstansiVal =
-            savedMeta.asalInstansi ??
-            staticMeta.asalInstansi ??
-            (prodiClean?.toLowerCase().includes('informatika')
-                ? ''
-                : prodiClean);
+const dosenList = computed(() =>
+    props.dosenList.map((d) => {
+        const prodi = d.prodi === 'S1 Informatika' ? 'Informatika' : d.prodi;
+        const internal = prodi?.toLowerCase().includes('informatika');
 
         return {
             ...d,
             nip: cleanNip(d.nip) || null,
-            prodi: prodiClean,
-            role: roleVal,
-            currentQuota: currentQuotaVal,
-            maxQuota: maxQuotaVal,
-            tipe: tipeVal,
-            asalInstansi: asalInstansiVal,
+            prodi,
+            tipe: internal ? 'Internal ITK' : 'Dosen Eksternal',
+            asalInstansi: internal ? '' : prodi,
         };
-    });
-});
+    }),
+);
 
 // Filter & Search states
 const searchQuery = ref('');
@@ -370,7 +186,7 @@ const externalCount = computed(
 const avgQuotaLoad = computed(() => {
     if (!dosenList.value.length) return '0.0';
     const totalLoad = dosenList.value.reduce(
-        (acc, d) => acc + (d.currentQuota ?? 0),
+        (acc, d) => acc + d.beban_menguji,
         0,
     );
     return (totalLoad / dosenList.value.length).toFixed(1);
@@ -380,23 +196,9 @@ const getRoleBadgeClass = (role?: string) => {
     switch (role) {
         case 'Koorprodi':
             return 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-900';
-        case 'Tim KBK':
-            return 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-900';
-        case 'Dosen Penguji':
-            return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-900';
-        case 'Penguji Eksternal':
-            return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-900';
         default:
             return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
     }
-};
-
-const getQuotaStatusColor = (_current: number, _max: number) => {
-    return 'text-emerald-600 dark:text-emerald-400';
-};
-
-const getQuotaBarColor = (_current: number, _max: number) => {
-    return 'bg-emerald-500';
 };
 
 const resetFilter = () => {
@@ -448,9 +250,8 @@ const blankForm = () => ({
     tipe: 'Internal ITK' as 'Internal ITK' | 'Dosen Eksternal',
     prodi: 'Informatika',
     asalInstansi: '',
-    role: 'Dosen',
     keahlian: '',
-    maxQuota: 10,
+    kuotaMenguji: null as number | null,
 });
 
 const formDosen = ref(blankForm());
@@ -487,9 +288,8 @@ const openModalEdit = (dosen: LecturerDirectoryEntry) => {
         tipe: isExternal ? 'Dosen Eksternal' : 'Internal ITK',
         prodi: cleanProdi,
         asalInstansi: isExternal ? cleanProdi : '',
-        role: dosen.role ?? 'Dosen',
         keahlian: dosen.keahlian.join('; '),
-        maxQuota: dosen.maxQuota ?? 10,
+        kuotaMenguji: dosen.kuota_menguji,
     };
     errors.value = {};
     feedback.value = '';
@@ -577,21 +377,8 @@ const saveDosen = () => {
             .split(';')
             .map((tag) => tag.trim().toLowerCase())
             .filter(Boolean),
+        kuota_menguji: formDosen.value.kuotaMenguji || null,
     };
-
-    const metaToSave: DosenCustomMeta = {
-        role: formDosen.value.role,
-        maxQuota: Number(formDosen.value.maxQuota) || 10,
-        tipe: formDosen.value.tipe,
-        asalInstansi: formDosen.value.asalInstansi,
-    };
-
-    if (editingDosenId.value !== null) {
-        saveLocalMeta(editingDosenId.value, metaToSave);
-    }
-    if (formDosen.value.email) {
-        saveLocalMeta(formDosen.value.email.toLowerCase(), metaToSave);
-    }
 
     if (editingDosenId.value !== null) {
         router.put(
@@ -913,11 +700,7 @@ const executeDeleteDosen = () => {
                         >
                             <option value="all">Semua Role</option>
                             <option value="Koorprodi">Koorprodi</option>
-                            <option value="Tim KBK">Tim KBK</option>
-                            <option value="Dosen Penguji">Dosen Penguji</option>
-                            <option value="Penguji Eksternal">
-                                Penguji Eksternal
-                            </option>
+                            <option value="Dosen">Dosen</option>
                         </select>
                     </div>
                 </div>
@@ -1024,39 +807,24 @@ const executeDeleteDosen = () => {
                             <!-- Beban Menguji & Quota Bar -->
                             <td class="px-3 py-3.5">
                                 <div class="min-w-[120px] space-y-1">
-                                    <div
-                                        class="flex items-center justify-between text-[11px]"
+                                    <span
+                                        class="text-[11px] font-bold text-slate-700 dark:text-slate-300"
                                     >
-                                        <span
-                                            class="font-bold text-slate-700 dark:text-slate-300"
-                                        >
-                                            {{ dosen.currentQuota ?? 0 }} /
-                                            {{ dosen.maxQuota ?? 10 }} Mhs
-                                        </span>
-                                        <span
-                                            class="font-extrabold text-emerald-600 dark:text-emerald-400"
-                                        >
-                                            {{
-                                                Math.round(
-                                                    ((dosen.currentQuota ?? 0) /
-                                                        (dosen.maxQuota ??
-                                                            10) || 0) * 100,
-                                                )
-                                            }}%
-                                        </span>
-                                    </div>
+                                        {{ dosen.beban_menguji }} /
+                                        {{ dosen.kuota_menguji ?? 'otomatis' }}
+                                    </span>
                                     <div
+                                        v-if="dosen.kuota_menguji"
                                         class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
                                     >
                                         <div
-                                            class="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                                            class="h-full rounded-full bg-emerald-500"
                                             :style="{
                                                 width:
                                                     Math.min(
-                                                        ((dosen.currentQuota ??
-                                                            0) /
-                                                            (dosen.maxQuota ??
-                                                                10) || 0) * 100,
+                                                        (dosen.beban_menguji /
+                                                            dosen.kuota_menguji) *
+                                                            100,
                                                         100,
                                                     ) + '%',
                                             }"
@@ -1469,52 +1237,32 @@ const executeDeleteDosen = () => {
                     </div>
                 </div>
 
-                <!-- Role Tambahan & Kuota Beban Menguji -->
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div class="space-y-1">
-                        <label
-                            class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+                <div class="space-y-1">
+                    <label
+                        for="kuota-menguji"
+                        class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+                    >
+                        Batas Kuota Menguji
+                        <span class="font-normal text-slate-500"
+                            >(kosongkan untuk kuota otomatis GA)</span
                         >
-                            Role Tambahan
-                        </label>
-                        <select
-                            v-model="formDosen.role"
-                            :disabled="processing"
-                            class="w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-900 focus:border-blue-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                        >
-                            <option value="Dosen">Dosen Biasa</option>
-                            <option value="Koorprodi">
-                                Koordinator Program Studi (Koorprodi)
-                            </option>
-                            <option value="Tim KBK">
-                                Tim Kelompok Bidang Keahlian (KBK)
-                            </option>
-                            <option value="Dosen Penguji">Dosen Penguji</option>
-                            <option value="Penguji Eksternal">
-                                Penguji Eksternal
-                            </option>
-                        </select>
-                    </div>
-
-                    <div class="space-y-1">
-                        <label
-                            class="block text-xs font-bold text-slate-700 dark:text-slate-300"
-                        >
-                            Batas Kuota Menguji
-                            <span
-                                class="font-normal text-blue-600 dark:text-blue-400"
-                                >(Variabel Batas GA)</span
-                            >
-                        </label>
-                        <input
-                            v-model.number="formDosen.maxQuota"
-                            type="number"
-                            min="1"
-                            max="25"
-                            :disabled="processing"
-                            class="w-full [appearance:textfield] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-900 focus:border-blue-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                        />
-                    </div>
+                    </label>
+                    <input
+                        id="kuota-menguji"
+                        v-model.number="formDosen.kuotaMenguji"
+                        type="number"
+                        min="1"
+                        max="25"
+                        :disabled="processing"
+                        class="w-full [appearance:textfield] rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-900 focus:border-blue-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    />
+                    <p
+                        v-if="errors.kuota_menguji"
+                        class="text-[11px] text-rose-600"
+                        role="alert"
+                    >
+                        {{ errors.kuota_menguji }}
+                    </p>
                 </div>
 
                 <!-- Bidang Keahlian -->

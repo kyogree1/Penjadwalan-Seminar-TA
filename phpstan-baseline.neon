@@ -105,19 +105,19 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Http/Controllers/Dosen/DashboardController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Http/Controllers/Dosen/DashboardController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Http/Controllers/Dosen/DashboardController.php
 
 		-
@@ -127,19 +127,7 @@ parameters:
 			path: app/Http/Controllers/Dosen/DashboardController.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Dosen/DashboardController.php
-
-		-
 			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PengajuanJudul\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: method.unresolvableReturnType
-			count: 1
-			path: app/Http/Controllers/Dosen/DashboardController.php
-
-		-
-			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: method.unresolvableReturnType
 			count: 1
 			path: app/Http/Controllers/Dosen/DashboardController.php
@@ -535,18 +523,6 @@ parameters:
 			path: app/Http/Controllers/Kaprodi/MonitoringController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/Kaprodi/MonitoringController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kaprodi/MonitoringController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pembimbing1\.$#'
 			identifier: property.notFound
 			count: 1
@@ -565,26 +541,8 @@ parameters:
 			path: app/Http/Controllers/Kaprodi/MonitoringController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kaprodi/MonitoringController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Kaprodi/MonitoringController.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Kaprodi/MonitoringController.php
-
-		-
-			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: method.unresolvableReturnType
 			count: 1
 			path: app/Http/Controllers/Kaprodi/MonitoringController.php
 
@@ -637,37 +595,7 @@ parameters:
 			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$capacity\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$gelombang\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$is_open\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$is_published\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$slots\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
@@ -675,31 +603,25 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:\$tipe\.$#'
 			identifier: property.notFound
-			count: 6
+			count: 1
 			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 9
+			count: 4
 			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 2
 			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$prodi\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\>\:\:refresh\(\)\.$#'
-			identifier: method.notFound
-			count: 1
 			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
 
 		-
@@ -883,33 +805,9 @@ parameters:
 			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\SchedulePeriod\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 2
-			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
-
-		-
-			message: '#^Parameter \#1 \$key of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:contains\(\) expects App\\Models\\User\|\(callable\(App\\Models\\User, int\)\: bool\)\|int\|string, Closure\(mixed\)\: \(string\|null\) given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
-
-		-
-			message: '#^Parameter \#1 \$lecturer of closure expects App\\Models\\User\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
-
-		-
-			message: '#^Parameter \#1 \$period of method App\\Http\\Controllers\\Kaprodi\\PenjadwalanController\:\:performResetSchedules\(\) expects App\\Models\\SchedulePeriod, App\\Models\\SchedulePeriod\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SchedulePeriod\> given\.$#'
-			identifier: argument.type
-			count: 1
 			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
 
 		-
@@ -926,12 +824,6 @@ parameters:
 
 		-
 			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\PendaftaranSidang\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: method.unresolvableReturnType
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
-
-		-
-			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: method.unresolvableReturnType
 			count: 1
 			path: app/Http/Controllers/Kaprodi/PenjadwalanController.php
@@ -1021,12 +913,6 @@ parameters:
 			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$catatan\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 6
@@ -1035,25 +921,13 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$jam_mulai\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 2
 			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$jam_selesai\.$#'
 			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$link_online\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mahasiswa\.$#'
-			identifier: property.notFound
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
 
 		-
@@ -1081,18 +955,6 @@ parameters:
 			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pembimbing_1_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pembimbing_2_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$penguji1\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1105,12 +967,6 @@ parameters:
 			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$penguji_2_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$penilaian\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1119,13 +975,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tanggal\.$#'
 			identifier: property.notFound
-			count: 4
-			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tipe\.$#'
-			identifier: property.notFound
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
 
 		-
@@ -1237,21 +1087,9 @@ parameters:
 			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>catatan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2
-			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>link_online" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
 			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
 
 		-
@@ -1283,18 +1121,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Kaprodi/PersetujuanController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Http/Controllers/Kaprodi/ScheduleExportController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nim_nip\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kaprodi/ScheduleExportController.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\Kaprodi\\ScheduleExportController\:\:__invoke\(\) has no return type specified\.$#'
@@ -1401,7 +1227,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 2
 			path: app/Http/Controllers/Mahasiswa/BimbinganController.php
 
 		-
@@ -1461,7 +1287,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 2
 			path: app/Http/Controllers/Mahasiswa/PendaftaranSemproController.php
 
 		-
@@ -1491,7 +1317,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 2
 			path: app/Http/Controllers/Mahasiswa/PendaftaranSidangController.php
 
 		-
@@ -1591,12 +1417,6 @@ parameters:
 			path: app/Http/Controllers/ProfileController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Http/Controllers/PublicScheduleController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\PublicScheduleController\:\:getPublicPeriods\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1606,24 +1426,6 @@ parameters:
 			message: '#^Method App\\Http\\Controllers\\PublicScheduleController\:\:getPublicSchedules\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: app/Http/Controllers/PublicScheduleController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/PublicScheduleController.php
-
-		-
-			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Penjadwalan\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: method.unresolvableReturnType
-			count: 1
-			path: app/Http/Controllers/PublicScheduleController.php
-
-		-
-			message: '#^Unable to resolve the template type T in call to function array_values$#'
-			identifier: argument.templateType
-			count: 2
 			path: app/Http/Controllers/PublicScheduleController.php
 
 		-
@@ -1678,12 +1480,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\Penjadwalan\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Penjadwalan\>\:\:\$tipe\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Http/Controllers/RescheduleController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 4
 			path: app/Http/Controllers/RescheduleController.php
 
 		-
@@ -2233,36 +2029,6 @@ parameters:
 			path: app/Models/Penjadwalan.php
 
 		-
-			message: '#^Method App\\Models\\Penjadwalan\:\:mahasiswa\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Penjadwalan.php
-
-		-
-			message: '#^Method App\\Models\\Penjadwalan\:\:pembimbing1\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Penjadwalan.php
-
-		-
-			message: '#^Method App\\Models\\Penjadwalan\:\:pembimbing2\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Penjadwalan.php
-
-		-
-			message: '#^Method App\\Models\\Penjadwalan\:\:penguji1\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Penjadwalan.php
-
-		-
-			message: '#^Method App\\Models\\Penjadwalan\:\:penguji2\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Penjadwalan.php
-
-		-
 			message: '#^Method App\\Models\\Penjadwalan\:\:penilaian\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
@@ -2288,12 +2054,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Models\\RescheduleRequest\:\:pengujiPengganti\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/RescheduleRequest.php
-
-		-
-			message: '#^Method App\\Models\\RescheduleRequest\:\:penjadwalan\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/RescheduleRequest.php
@@ -2343,12 +2103,6 @@ parameters:
 		-
 			message: '#^Method App\\Services\\GeneticAlgorithm\\ExpertiseMatcher\:\:score\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Services/GeneticAlgorithm/ExpertiseMatcher.php
-
-		-
-			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(non\-falsy\-string\)\: bool\)\|null, Closure\(mixed\)\: \(0\|1\|false\) given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Services/GeneticAlgorithm/ExpertiseMatcher.php
 

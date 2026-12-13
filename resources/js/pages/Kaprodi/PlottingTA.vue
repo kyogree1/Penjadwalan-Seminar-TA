@@ -50,9 +50,11 @@ interface ScheduleRow {
     penguji1: string;
     penguji1_id: number;
     penguji1MatchScore: number;
+    penguji1MatchTags: string[];
     penguji2: string;
     penguji2_id: number;
     penguji2MatchScore: number;
+    penguji2MatchTags: string[];
     hari: string;
     tanggal: string;
     tanggal_raw: string;
@@ -920,8 +922,7 @@ const downloadJadwal = () => {
                                         v-if="row.penguji1_id"
                                         class="inline-block rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300"
                                     >
-                                        {{ row.penguji1MatchScore }}% Kesesuaian
-                                        KBK
+                                        Penguji dari sempro
                                     </span>
                                 </div>
                             </td>
@@ -940,8 +941,7 @@ const downloadJadwal = () => {
                                         v-if="row.penguji2_id"
                                         class="inline-block rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300"
                                     >
-                                        {{ row.penguji2MatchScore }}% Kesesuaian
-                                        KBK
+                                        Penguji dari sempro
                                     </span>
                                 </div>
                             </td>

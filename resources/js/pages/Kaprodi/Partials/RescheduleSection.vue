@@ -34,24 +34,22 @@ export interface RescheduleRequestItem {
     mahasiswaId: number;
     mahasiswaNama: string;
     mahasiswaNim: string;
-    mahasiswaAngkatan: string;
+    mahasiswaAngkatan: string | null;
     tipeUjian: 'sempro' | 'sidang';
-    judulTa: string;
-    // Jadwal Asli (Lama)
+    judulTa: string | null;
     jadwalAsli: {
-        hari: string;
-        tanggal: string;
-        jamMulai: string;
-        jamSelesai: string;
-        ruangan: string;
+        hari: string | null;
+        tanggal: string | null;
+        jamMulai: string | null;
+        jamSelesai: string | null;
+        ruangan: string | null;
     };
-    // Usulan Jadwal Baru
     jadwalUsulan: {
-        hari: string;
-        tanggal: string;
-        jamMulai: string;
-        jamSelesai: string;
-        ruangan?: string;
+        hari: string | null;
+        tanggal: string | null;
+        jamMulai: string | null;
+        jamSelesai: string | null;
+        ruangan: string | null;
     };
     // Alasan & Catatan
     alasan: string;
@@ -150,7 +148,7 @@ const filteredRequests = computed(() => {
             const matchMhs =
                 item.mahasiswaNama.toLowerCase().includes(q) ||
                 item.mahasiswaNim.includes(q);
-            const matchJudul = item.judulTa.toLowerCase().includes(q);
+            const matchJudul = (item.judulTa ?? '').toLowerCase().includes(q);
             const matchAlasan = item.alasan.toLowerCase().includes(q);
             return matchDosen || matchMhs || matchJudul || matchAlasan;
         }
@@ -170,7 +168,7 @@ const formApprove = ref({
     penggantiId: null as number | null,
 });
 const hasProposal = (item: RescheduleRequestItem) =>
-    item.jadwalUsulan.tanggal !== '—';
+    item.jadwalUsulan.tanggal !== null;
 const formReject = ref({
     alasan: '',
 });
@@ -180,7 +178,7 @@ const openApproveModal = (item: RescheduleRequestItem) => {
     selectedItem.value = item;
     formApprove.value = {
         catatan: `Reschedule disetujui. Jadwal baru berlaku untuk ${item.tipeUjian === 'sempro' ? 'Seminar Proposal' : 'Sidang TA'}.`,
-        ruangan: item.jadwalUsulan.ruangan || item.jadwalAsli.ruangan,
+        ruangan: item.jadwalUsulan.ruangan || item.jadwalAsli.ruangan || '',
         slotIndex: hasProposal(item) || !item.saranSlot.length ? null : 0,
         penggantiId: item.saranPengganti[0]?.id ?? null,
     };
@@ -657,7 +655,10 @@ const resetDecision = (item: RescheduleRequestItem) => {
                                     <p
                                         class="mt-1 line-clamp-2 text-[11px] text-slate-600 italic dark:text-slate-300"
                                     >
-                                        "{{ item.judulTa }}"
+                                        "{{
+                                            item.judulTa ??
+                                            'Judul belum disetujui'
+                                        }}"
                                     </p>
                                 </div>
                             </div>
@@ -707,7 +708,7 @@ const resetDecision = (item: RescheduleRequestItem) => {
                                             class="mt-1 flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400"
                                         >
                                             <MapPin class="h-3 w-3 shrink-0" />
-                                            {{ item.jadwalAsli.ruangan }}
+                                            {{ item.jadwalAsli.ruangan ?? '—' }}
                                         </p>
                                     </div>
 

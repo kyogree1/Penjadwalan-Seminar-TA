@@ -169,7 +169,10 @@ const rows = (count = 1) =>
         nip: null,
         prodi: 'S1 Informatika',
         jabatan: null,
+        role: 'Dosen',
         keahlian: [],
+        kuota_menguji: null,
+        beban_menguji: 0,
     }));
 const walk = (el) => [el, ...el.children.flatMap(walk)];
 const click = (root, label) => {

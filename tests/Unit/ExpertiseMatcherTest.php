@@ -37,4 +37,10 @@ class ExpertiseMatcherTest extends TestCase
         $this->assertEquals(0.0, $neural[13][2]);
         $this->assertEquals(0.0, $scores[12][2]);
     }
+
+    public function test_matches_lists_the_tags_found_in_the_title(): void
+    {
+        $this->assertSame(['computer vision', 'yolo'], (new ExpertiseMatcher)->matches('Deteksi helm YOLOv8 Computer Vision', ['computer vision', 'iot', 'yolo']));
+        $this->assertSame([], (new ExpertiseMatcher)->matches('Ragam Iota', ['iot', '']));
+    }
 }

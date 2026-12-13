@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Kaprodi;
 
 use App\Http\Controllers\Controller;
+use App\Models\Penjadwalan;
 use App\Models\User;
 use App\Services\LecturerCsv;
 use Illuminate\Http\Request;
@@ -17,9 +18,11 @@ class DosenController extends Controller
 {
     public function index(): Response
     {
+        $beban = Penjadwalan::whereIn('status', ['draft', 'terpublikasi'])->get(['penguji_1_id', 'penguji_2_id'])
+            ->flatMap(fn (Penjadwalan $jadwal) => [$jadwal->penguji_1_id, $jadwal->penguji_2_id])->filter()->countBy();
         $dosenList = User::whereIn('role', ['dosen', 'koordinator'])
             ->orderBy('id')
-            ->get(['id', 'name', 'email', 'nim_nip', 'prodi', 'jabatan', 'keahlian'])
+            ->get(['id', 'name', 'email', 'nim_nip', 'prodi', 'jabatan', 'role', 'keahlian', 'kuota_menguji'])
             ->map(fn (User $user) => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -28,6 +31,9 @@ class DosenController extends Controller
                 'prodi' => $user->prodi,
                 'jabatan' => $user->jabatan,
                 'keahlian' => $user->keahlian ?? [],
+                'role' => $user->role === 'koordinator' ? 'Koorprodi' : 'Dosen',
+                'kuota_menguji' => $user->kuota_menguji,
+                'beban_menguji' => $beban->get($user->id, 0),
             ]);
 
         return Inertia::render('Kaprodi/Dosen', [
@@ -83,6 +89,7 @@ class DosenController extends Controller
             'jabatan' => ['nullable', 'string', 'max:100'],
             'keahlian' => ['nullable', 'array', 'max:30'],
             'keahlian.*' => ['string', 'max:50'],
+            'kuota_menguji' => ['nullable', 'integer', 'min:1', 'max:25'],
         ]);
 
         User::create([
@@ -93,6 +100,7 @@ class DosenController extends Controller
             'prodi' => $validated['prodi'],
             'jabatan' => $validated['jabatan'] ?? null,
             'keahlian' => LecturerCsv::tags($validated['keahlian'] ?? []),
+            'kuota_menguji' => $validated['kuota_menguji'] ?? null,
             'role' => 'dosen',
             'password' => bcrypt(Str::random(40)),
         ]);
@@ -112,6 +120,7 @@ class DosenController extends Controller
             'jabatan' => ['nullable', 'string', 'max:100'],
             'keahlian' => ['nullable', 'array', 'max:30'],
             'keahlian.*' => ['string', 'max:50'],
+            'kuota_menguji' => ['nullable', 'integer', 'min:1', 'max:25'],
         ]);
 
         $user->update([
@@ -121,7 +130,8 @@ class DosenController extends Controller
             'nim_nip' => $validated['nip'],
             'prodi' => $validated['prodi'],
             'jabatan' => $validated['jabatan'] ?? null,
-        ] + ($request->has('keahlian') ? ['keahlian' => LecturerCsv::tags($validated['keahlian'] ?? [])] : []));
+        ] + ($request->has('keahlian') ? ['keahlian' => LecturerCsv::tags($validated['keahlian'] ?? [])] : [])
+          + ($request->has('kuota_menguji') ? ['kuota_menguji' => $validated['kuota_menguji']] : []));
 
         return redirect()->back()->with('success', 'Data dosen berhasil diperbarui!');
     }

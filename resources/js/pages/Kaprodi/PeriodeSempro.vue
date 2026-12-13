@@ -57,6 +57,7 @@ interface PeriodItem {
     prodi: string;
     gelombang: number;
     capacity: number;
+    tutup_pendaftaran: string | null;
     start_date: string | null;
     end_date: string | null;
     is_open: boolean;
@@ -113,6 +114,7 @@ const formData = ref({
     periode: '2026/2027',
     gelombang: 1,
     capacity: 25,
+    tutup_pendaftaran: '',
     start_date: new Date().toISOString().slice(0, 10),
     end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
         .toISOString()
@@ -132,6 +134,7 @@ const openAddModal = () => {
         periode: '2026/2027',
         gelombang: nextWave,
         capacity: 25,
+        tutup_pendaftaran: '',
         start_date: new Date().toISOString().slice(0, 10),
         end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
             .toISOString()
@@ -149,6 +152,7 @@ const openEditModal = (period: PeriodItem) => {
         periode: period.name || '2026/2027',
         gelombang: period.gelombang,
         capacity: period.capacity || 25,
+        tutup_pendaftaran: period.tutup_pendaftaran ?? '',
         start_date: period.start_date || new Date().toISOString().slice(0, 10),
         end_date:
             period.end_date ||
@@ -170,6 +174,16 @@ const dateRangeError = computed(() => {
     }
     return '';
 });
+const shiftDate = (date: string, days: number) => {
+    const next = new Date(`${date}T00:00:00`);
+    next.setDate(next.getDate() + days);
+    return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+};
+const suggestSeminarWindow = () => {
+    if (!formData.value.tutup_pendaftaran) return;
+    formData.value.start_date = shiftDate(formData.value.tutup_pendaftaran, 7);
+    formData.value.end_date = shiftDate(formData.value.tutup_pendaftaran, 10);
+};
 
 const submitForm = () => {
     if (formLoading.value) return;
@@ -186,6 +200,7 @@ const submitForm = () => {
         prodi: 'Informatika',
         gelombang: Number(formData.value.gelombang),
         capacity: Number(formData.value.capacity),
+        tutup_pendaftaran: formData.value.tutup_pendaftaran || null,
         start_date: formData.value.start_date,
         end_date: formData.value.end_date,
         is_open: Boolean(formData.value.is_open),
@@ -722,12 +737,33 @@ const handleDelete = () => {
                     />
                 </div>
 
+                <div>
+                    <label
+                        class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                    >
+                        Tanggal Tutup Pendaftaran
+                    </label>
+                    <input
+                        v-model="formData.tutup_pendaftaran"
+                        type="date"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 shadow-xs focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                        @change="suggestSeminarWindow"
+                    />
+                    <p
+                        class="mt-1 text-[11px] text-slate-500 dark:text-slate-400"
+                    >
+                        Pendaftaran tertutup otomatis setelah tanggal ini.
+                        Kaprodi tetap bisa membukanya lagi; pendaftaran lalu
+                        terbuka sampai ditutup manual.
+                    </p>
+                </div>
+
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label
                             class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                         >
-                            Tanggal Mulai
+                            Seminar Mulai
                         </label>
                         <input
                             v-model="formData.start_date"
@@ -740,7 +776,7 @@ const handleDelete = () => {
                         <label
                             class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300"
                         >
-                            Tanggal Selesai
+                            Seminar Selesai
                         </label>
                         <input
                             v-model="formData.end_date"
@@ -754,6 +790,15 @@ const handleDelete = () => {
                             ]"
                         />
                     </div>
+                    <p
+                        class="col-span-2 text-[11px] text-slate-500 dark:text-slate-400"
+                    >
+                        Generate hanya mengisi rentang ini (usulan awal H+7
+                        sampai H+10 dari tanggal tutup), dimulai dari hari
+                        paling awal, satu seminar per sesi. Sesi tiap hari
+                        kerja: 08.00, 10.20, 13.15, 16.10 (2 jam). Pemindahan
+                        jadwal boleh setelah tanggal selesai.
+                    </p>
                 </div>
 
                 <div

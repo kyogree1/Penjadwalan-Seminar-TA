@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PendaftaranSempro;
 use App\Models\PendaftaranSidang;
 use App\Models\Penjadwalan;
+use App\Models\SchedulePeriod;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -47,8 +48,7 @@ class PublicScheduleController extends Controller
 
     public static function getPublicPeriods(): array
     {
-        return DB::table('schedule_periods')
-            ->where('is_open', true)
+        return SchedulePeriod::whereTerbuka(DB::table('schedule_periods'))
             ->get()
             ->map(function ($p) {
                 return [

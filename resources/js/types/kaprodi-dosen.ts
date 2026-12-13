@@ -5,10 +5,10 @@ export type LecturerDirectoryEntry = {
     nip: string | null;
     prodi: string;
     jabatan: string | null;
-    role?: string;
+    role: string;
     keahlian: string[];
-    currentQuota?: number;
-    maxQuota?: number;
+    kuota_menguji: number | null;
+    beban_menguji: number;
 };
 
 export type LecturerDirectoryProps = {

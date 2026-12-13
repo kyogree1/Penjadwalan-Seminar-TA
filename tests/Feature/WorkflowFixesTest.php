@@ -183,6 +183,7 @@ class WorkflowFixesTest extends TestCase
 
     public function test_or_validation_allows_tendik_or_koordinator_and_exposes_validator_label(): void
     {
+        $this->travelTo('2026-09-01');
         $kaprodi = User::factory()->create(['role' => 'kaprodi']);
         $sup = User::factory()->create(['role' => 'dosen']);
         User::factory()->count(2)->create(['role' => 'dosen']);
