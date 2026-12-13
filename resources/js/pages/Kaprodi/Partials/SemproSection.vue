@@ -35,6 +35,7 @@ export interface SemproStudentItem {
     roleTab: 'bimbingan' | 'uji';
     judul: string;
     statusBerkas: string;
+    statusActor?: string | null;
     persetujuan: string;
     bentukTa: string;
     nilai: string | null;
@@ -145,11 +146,43 @@ watch(
                             item.judul ||
                             'Judul Seminar Proposal',
                         statusBerkas:
-                            item.status_akademik === 'disetujui'
-                                ? 'Berkas Valid'
+                            item.status === 'ditolak' ||
+                            item.status_akademik === 'ditolak'
+                                ? 'Ditolak'
                                 : item.status_akademik === 'revisi'
                                   ? 'Perlu Revisi'
-                                  : 'Menunggu Validasi',
+                                  : item.status_akademik === 'disetujui' ||
+                                      [
+                                          'verifikasi_tendik',
+                                          'terjadwal',
+                                          'selesai',
+                                      ].includes(item.status)
+                                    ? 'Disetujui'
+                                    : 'Menunggu Validasi',
+                        statusActor: (() => {
+                            if (
+                                item.status === 'ditolak' &&
+                                item.status_akademik === 'ditolak'
+                            )
+                                return 'Ditolak oleh Tendik & Kaprodi';
+                            if (item.status === 'ditolak')
+                                return 'Ditolak oleh Tendik';
+                            if (item.status_akademik === 'ditolak')
+                                return 'Ditolak oleh Kaprodi';
+                            if (item.status_akademik === 'revisi')
+                                return 'Revisi oleh Kaprodi';
+                            const byTendik = [
+                                'verifikasi_tendik',
+                                'terjadwal',
+                                'selesai',
+                            ].includes(item.status);
+                            const byKoor = item.status_akademik === 'disetujui';
+                            if (byTendik && byKoor)
+                                return 'Disetujui oleh Tendik & Kaprodi';
+                            if (byTendik) return 'Disetujui oleh Tendik';
+                            if (byKoor) return 'Disetujui oleh Kaprodi';
+                            return null;
+                        })(),
                         persetujuan:
                             item.status === 'disetujui'
                                 ? 'Disetujui Pembimbing'
@@ -177,6 +210,9 @@ watch(
                                       name:
                                           item.proposal_file.split('/').pop() ||
                                           'Proposal.pdf',
+                                      url: item.id
+                                          ? `/dokumen/sempro/${item.id}/proposal_file`
+                                          : undefined,
                                   }
                                 : null,
                             item.lembar_kehadiran_file
@@ -185,6 +221,9 @@ watch(
                                           item.lembar_kehadiran_file
                                               .split('/')
                                               .pop() || 'Lembar_Kehadiran.pdf',
+                                      url: item.id
+                                          ? `/dokumen/sempro/${item.id}/lembar_kehadiran_file`
+                                          : undefined,
                                   }
                                 : null,
                             item.turnitin_file
@@ -192,6 +231,9 @@ watch(
                                       name:
                                           item.turnitin_file.split('/').pop() ||
                                           'Turnitin.pdf',
+                                      url: item.id
+                                          ? `/dokumen/sempro/${item.id}/turnitin_file`
+                                          : undefined,
                                   }
                                 : null,
                             item.iaet_file
@@ -199,6 +241,9 @@ watch(
                                       name:
                                           item.iaet_file.split('/').pop() ||
                                           'IAET.pdf',
+                                      url: item.id
+                                          ? `/dokumen/sempro/${item.id}/iaet_file`
+                                          : undefined,
                                   }
                                 : null,
                         ].filter(Boolean) as SemproFile[],
@@ -380,23 +425,36 @@ const selectStudent = (item: SemproStudentItem) => {
     }
 };
 
-// Modal for Revisi Berkas
+// Modal for Revisi / Tolak Berkas
 const showRevisiModal = ref(false);
+const revisiMode = ref<'revisi' | 'ditolak'>('revisi');
 const revisiNote = ref('');
+const revisiError = ref('');
 
-const openRevisiModal = () => {
+const openRevisiModal = (mode: 'revisi' | 'ditolak' = 'revisi') => {
     if (!selectedStudent.value) return;
+    revisiMode.value = mode;
+    revisiError.value = '';
     revisiNote.value =
-        selectedStudent.value.revisi &&
-        selectedStudent.value.revisi !== 'Tidak Ada'
-            ? selectedStudent.value.revisi
-            : 'Lengkapi dokumen lampiran Bab 3 dan lembar bimbingan';
+        mode === 'ditolak'
+            ? ''
+            : selectedStudent.value.revisi &&
+                selectedStudent.value.revisi !== 'Tidak Ada'
+              ? selectedStudent.value.revisi
+              : 'Lengkapi dokumen lampiran Bab 3 dan lembar bimbingan';
     showRevisiModal.value = true;
 };
 
 const approveBerkas = () => {
     if (!selectedStudent.value) return;
     const target = selectedStudent.value;
+    if (target.statusBerkas === 'Ditolak') {
+        showToast(
+            'Berkas sudah ditolak. Tunggu mahasiswa mengajukan ulang.',
+            true,
+        );
+        return;
+    }
     router.patch(
         `/persetujuan/sempro/${target.id}`,
         {
@@ -405,7 +463,8 @@ const approveBerkas = () => {
         {
             preserveScroll: true,
             onSuccess: () => {
-                target.statusBerkas = 'Berkas Valid';
+                target.statusBerkas = 'Disetujui';
+                target.statusActor = 'Disetujui oleh Kaprodi';
                 showToast(
                     `Berkas pendaftaran Sempro "${target.nama}" berhasil disetujui!`,
                 );
@@ -422,27 +481,41 @@ const approveBerkas = () => {
 const saveRevisi = () => {
     if (!selectedStudent.value) return;
     const target = selectedStudent.value;
-    const note = revisiNote.value.trim() || 'Perbaiki kelengkapan berkas';
+    const trimmed = revisiNote.value.trim();
+    if (revisiMode.value === 'ditolak' && !trimmed) {
+        revisiError.value = 'Alasan penolakan wajib diisi.';
+        return;
+    }
+    const note = trimmed || 'Perbaiki kelengkapan berkas';
+    revisiError.value = '';
     router.patch(
         `/persetujuan/sempro/${target.id}`,
         {
-            status_akademik: 'revisi',
+            status_akademik: revisiMode.value,
             catatan_kaprodi: note,
         },
         {
             preserveScroll: true,
             onSuccess: () => {
-                target.statusBerkas = 'Perlu Revisi';
+                if (revisiMode.value === 'ditolak') {
+                    target.statusBerkas = 'Ditolak';
+                    target.statusActor = 'Ditolak oleh Kaprodi';
+                    showToast(`Berkas Sempro "${target.nama}" ditolak.`, true);
+                } else {
+                    target.statusBerkas = 'Perlu Revisi';
+                    target.statusActor = 'Revisi oleh Kaprodi';
+                    showToast(
+                        `Catatan revisi berkas telah dikirimkan ke "${target.nama}".`,
+                    );
+                }
                 target.revisi = note;
                 showRevisiModal.value = false;
-                showToast(
-                    `Catatan revisi berkas telah dikirimkan ke "${target.nama}".`,
-                );
             },
             onError: (errs) => {
                 const msg =
                     Object.values(errs).join(' ') ||
-                    'Gagal menyimpan catatan revisi.';
+                    'Gagal menyimpan keputusan berkas.';
+                revisiError.value = msg;
                 showToast(msg, true);
             },
         },
@@ -613,6 +686,9 @@ const getStatusBerkasClass = (status: string) => {
     const s = status.toLowerCase();
     if (s.includes('menunggu')) {
         return 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-400';
+    }
+    if (s.includes('ditolak')) {
+        return 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/60 dark:text-rose-400';
     }
     if (s.includes('valid') || s.includes('disetujui')) {
         return 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300';
@@ -1005,6 +1081,17 @@ const getPersetujuanClass = (persetujuan: string) => {
                                         >
                                             {{ mhs.statusBerkas }}
                                         </span>
+                                        <p
+                                            v-if="mhs.statusActor"
+                                            class="mt-1 text-[10px] font-medium whitespace-normal"
+                                            :class="
+                                                mhs.statusBerkas === 'Ditolak'
+                                                    ? 'text-rose-600 dark:text-rose-400'
+                                                    : 'text-emerald-700 dark:text-emerald-400'
+                                            "
+                                        >
+                                            {{ mhs.statusActor }}
+                                        </p>
                                     </td>
 
                                     <!-- PERSETUJUAN (NO DOTS) -->
@@ -1477,7 +1564,17 @@ const getPersetujuanClass = (persetujuan: string) => {
                                         {{ f.name }}
                                     </span>
                                 </div>
+                                <a
+                                    v-if="f.url"
+                                    :href="f.url"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="shrink-0 text-[11px] font-bold text-blue-600 hover:text-blue-800 dark:text-blue-400"
+                                >
+                                    Buka PDF
+                                </a>
                                 <button
+                                    v-else
                                     type="button"
                                     @click="downloadFile(f.name)"
                                     class="shrink-0 cursor-pointer text-[11px] font-bold text-blue-600 hover:text-blue-800 dark:text-blue-400"
@@ -1498,17 +1595,27 @@ const getPersetujuanClass = (persetujuan: string) => {
                             >
                                 <button
                                     type="button"
+                                    :disabled="
+                                        selectedStudent.statusBerkas ===
+                                            'Ditolak' ||
+                                        selectedStudent.statusBerkas ===
+                                            'Disetujui'
+                                    "
                                     @click="approveBerkas"
-                                    class="flex-1 cursor-pointer rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white shadow-2xs transition-all hover:bg-emerald-700 active:scale-95"
+                                    class="flex-1 cursor-pointer rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white shadow-2xs transition-all hover:bg-emerald-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                    ✓ Setujui Berkas
+                                    ✓ Setujui
                                 </button>
                                 <button
                                     type="button"
-                                    @click="openRevisiModal"
-                                    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-black transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                    :disabled="
+                                        selectedStudent.statusBerkas ===
+                                        'Ditolak'
+                                    "
+                                    @click="openRevisiModal('ditolak')"
+                                    class="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                    Revisi
+                                    Tolak
                                 </button>
                             </div>
 
@@ -1555,7 +1662,11 @@ const getPersetujuanClass = (persetujuan: string) => {
                     class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800"
                 >
                     <h3 class="text-sm font-black text-black dark:text-white">
-                        Catatan Revisi Berkas Sempro
+                        {{
+                            revisiMode === 'ditolak'
+                                ? 'Tolak Berkas Sempro'
+                                : 'Catatan Revisi Berkas Sempro'
+                        }}
                     </h3>
                     <button
                         type="button"
@@ -1573,14 +1684,29 @@ const getPersetujuanClass = (persetujuan: string) => {
                     <label
                         class="block pt-2 text-xs font-bold text-black dark:text-white"
                     >
-                        Instruksi / Catatan Revisi:
+                        {{
+                            revisiMode === 'ditolak'
+                                ? 'Alasan Penolakan (Wajib diisi):'
+                                : 'Instruksi / Catatan Revisi:'
+                        }}
                     </label>
                     <textarea
                         v-model="revisiNote"
                         rows="4"
-                        placeholder="Tuliskan kekurangan berkas yang harus diperbaiki mahasiswa..."
+                        :placeholder="
+                            revisiMode === 'ditolak'
+                                ? 'Tuliskan alasan penolakan berkas secara jelas...'
+                                : 'Tuliskan kekurangan berkas yang harus diperbaiki mahasiswa...'
+                        "
                         class="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs font-normal text-black placeholder:text-black/60 focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
                     />
+                    <p
+                        v-if="revisiError"
+                        class="text-xs font-semibold text-rose-600"
+                        role="alert"
+                    >
+                        {{ revisiError }}
+                    </p>
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2">
@@ -1594,9 +1720,18 @@ const getPersetujuanClass = (persetujuan: string) => {
                     <button
                         type="button"
                         @click="saveRevisi"
-                        class="cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white transition-all hover:bg-blue-700"
+                        class="cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-white transition-all"
+                        :class="
+                            revisiMode === 'ditolak'
+                                ? 'bg-rose-600 hover:bg-rose-700'
+                                : 'bg-blue-600 hover:bg-blue-700'
+                        "
                     >
-                        Kirim Catatan Revisi
+                        {{
+                            revisiMode === 'ditolak'
+                                ? 'Tolak Berkas'
+                                : 'Kirim Catatan Revisi'
+                        }}
                     </button>
                 </div>
             </div>

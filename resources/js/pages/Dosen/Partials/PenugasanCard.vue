@@ -147,8 +147,42 @@ const submit = () => {
                 </div>
             </dl>
 
+            <div
+                v-if="schedule.penilaian_penguji?.length"
+                class="space-y-1.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-sm dark:border-slate-800 dark:bg-slate-900/50"
+            >
+                <p
+                    class="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+                >
+                    Rincian Nilai Kedua Penguji
+                </p>
+                <div
+                    v-for="item in schedule.penilaian_penguji"
+                    :key="item.dosen_id"
+                    class="flex flex-wrap items-baseline justify-between gap-2 text-xs text-slate-700 dark:text-slate-200"
+                >
+                    <div class="min-w-0">
+                        <span class="font-semibold">{{ item.peran }}</span>
+                        <span class="text-slate-500 dark:text-slate-400">
+                            · {{ item.nama
+                            }}<template v-if="item.is_saya"> (Anda)</template>
+                        </span>
+                        <p
+                            v-if="item.catatan"
+                            class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400"
+                        >
+                            Catatan: {{ item.catatan }}
+                        </p>
+                    </div>
+                    <span
+                        class="shrink-0 rounded-md bg-blue-50 px-2 py-0.5 font-bold text-blue-700 tabular-nums dark:bg-blue-950/60 dark:text-blue-300"
+                    >
+                        {{ item.nilai }}
+                    </span>
+                </div>
+            </div>
             <p
-                v-if="schedule.penilaian_saya"
+                v-else-if="schedule.penilaian_saya"
                 class="text-sm text-slate-600 dark:text-slate-300"
             >
                 Nilai Anda: <strong>{{ schedule.penilaian_saya.nilai }}</strong>

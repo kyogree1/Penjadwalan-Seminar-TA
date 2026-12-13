@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import type { Auth } from '@/types/auth';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { AlertCircle, Send, X } from 'lucide-vue-next';
 
+import BimbinganProgressCard, {
+    type BimbinganProgressData,
+} from '@/Components/BimbinganProgressCard.vue';
 import CollapsibleCard from '@/Components/CollapsibleCard.vue';
 import DosenTeamSection from '@/Components/DosenTeamSection.vue';
 import PageHeaderBox from '@/Components/PageHeaderBox.vue';
@@ -66,9 +69,16 @@ interface Props {
         nilai_akhir?: number | null;
         catatan?: string | null;
     } | null;
+    bimbinganProgress?: BimbinganProgressData | null;
 }
 
 const props = defineProps<Props>();
+const bimbinganBlocked = computed(
+    () =>
+        !props.sempro &&
+        Boolean(props.bimbinganProgress?.has_supervisors) &&
+        !props.bimbinganProgress?.sempro_ready,
+);
 const feedback = computed(
     () => (page.props.flash as { success?: string; error?: string }) ?? {},
 );
@@ -89,14 +99,22 @@ const initialStatus = (): SemproStatus => {
     const s = props.sempro.status;
     if (
         !['terjadwal', 'selesai'].includes(s ?? '') &&
+        (s === 'ditolak' || props.sempro.status_akademik === 'ditolak')
+    )
+        return 'ditolak';
+    if (
+        !['terjadwal', 'selesai'].includes(s ?? '') &&
         props.sempro.status_akademik === 'revisi'
     )
         return 'revisi';
+    if (
+        s === 'verifikasi_tendik' ||
+        props.sempro.status_akademik === 'disetujui'
+    )
+        return 'diverifikasi';
     if (s === 'menunggu') return 'diajukan';
-    if (s === 'verifikasi_tendik') return 'diverifikasi';
     if (s === 'terjadwal') return 'siap_jadwal';
     if (s === 'selesai') return 'selesai';
-    if (s === 'ditolak') return 'ditolak';
     return 'draft';
 };
 
@@ -175,7 +193,7 @@ watch(
 const statusLabel = computed(() => {
     const labels: Record<SemproStatus, string> = {
         draft: 'Belum Mengisi',
-        diajukan: 'Diajukan',
+        diajukan: 'Menunggu Validasi',
         revisi: 'Perlu Revisi',
         diverifikasi: 'Berkas Diverifikasi',
         siap_jadwal: 'Siap Jadwal',
@@ -185,8 +203,22 @@ const statusLabel = computed(() => {
     return labels[status.value];
 });
 
+const validatorActorLabel = computed(() => {
+    const byTendik = ['verifikasi_tendik', 'terjadwal', 'selesai'].includes(
+        props.sempro?.status ?? '',
+    );
+    const byKoor = props.sempro?.status_akademik === 'disetujui';
+    if (byTendik && byKoor) return 'Tendik & Kaprodi';
+    if (byTendik) return 'Tendik';
+    if (byKoor) return 'Kaprodi';
+    return null;
+});
+
 const canEdit = computed(
-    () => status.value === 'draft' || status.value === 'revisi',
+    () =>
+        status.value === 'draft' ||
+        status.value === 'revisi' ||
+        status.value === 'ditolak',
 );
 const requiredFiles = computed(
     () =>
@@ -256,12 +288,30 @@ const removeFile = (field: FileField, inputId: string) => {
     if (input) input.value = '';
 };
 
+const errorAlertRef = ref<HTMLElement | null>(null);
+const highlightErrorAlert = ref(false);
+
+const triggerErrorScroll = async () => {
+    highlightErrorAlert.value = true;
+    await nextTick();
+    errorAlertRef.value?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+    });
+    window.setTimeout(() => {
+        highlightErrorAlert.value = false;
+    }, 3500);
+};
+
 const submitSempro = () => {
     if (!canEdit.value || !isFormValid.value || form.processing) return;
     form.post('/pendaftaran/sempro', {
         preserveScroll: true,
         onSuccess: () => {
             showRevisionNote.value = false;
+        },
+        onError: () => {
+            void triggerErrorScroll();
         },
     });
 };
@@ -299,7 +349,31 @@ const submitSempro = () => {
                 :status="status === 'siap_jadwal' ? 'diajukan' : status"
                 :text="statusLabel"
             />
+            <span
+                v-if="validatorActorLabel"
+                class="mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400"
+            >
+                Divalidasi oleh: {{ validatorActorLabel }}
+            </span>
         </ProfileHeaderCard>
+
+        <div
+            v-if="status === 'diajukan'"
+            role="status"
+            class="flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50/90 p-4 text-sm text-blue-900 shadow-xs dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200"
+        >
+            <AlertCircle
+                class="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400"
+            />
+            <div>
+                <p class="font-bold">Menunggu Validasi</p>
+                <p class="mt-1 text-xs">
+                    Pendaftaran Seminar Proposal Anda telah berhasil diajukan
+                    dan sedang menunggu validasi berkas dari Tendik atau
+                    persetujuan Kaprodi sebelum dijadwalkan.
+                </p>
+            </div>
+        </div>
 
         <div
             v-if="academicNote"
@@ -320,19 +394,36 @@ const submitSempro = () => {
             </div>
         </div>
 
-        <p
-            v-for="error in form.errors"
-            :key="error"
+        <div
+            v-if="Object.keys(form.errors).length > 0"
+            ref="errorAlertRef"
             role="alert"
-            class="text-sm text-rose-700"
+            class="flex items-start gap-3 rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800 shadow-xs transition-all duration-300 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
+            :class="{
+                'ring-4 ring-rose-400/50 dark:ring-rose-500/40':
+                    highlightErrorAlert,
+            }"
         >
-            {{ error }}
-        </p>
+            <AlertCircle
+                class="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400"
+            />
+            <div class="space-y-1">
+                <p class="font-bold">Pengajuan Gagal</p>
+                <p v-for="(error, key) in form.errors" :key="key">
+                    {{ error }}
+                </p>
+            </div>
+        </div>
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div class="space-y-6 lg:col-span-2">
                 <DosenTeamSection
                     :pembimbing-list="props.pembimbingList ?? []"
                     :penguji-list="props.pengujiList ?? []"
+                />
+
+                <BimbinganProgressCard
+                    :progress="props.bimbinganProgress"
+                    stage="sempro"
                 />
 
                 <TemplateDownloadCard
@@ -501,6 +592,28 @@ const submitSempro = () => {
                                 </div>
                                 <p
                                     v-if="
+                                        props.sempro?.id &&
+                                        (
+                                            props.sempro as Record<
+                                                string,
+                                                unknown
+                                            >
+                                        )[document.field]
+                                    "
+                                    class="text-xs text-slate-600 dark:text-slate-300"
+                                >
+                                    Berkas tersimpan:
+                                    <a
+                                        :href="`/dokumen/sempro/${props.sempro.id}/${document.field}`"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="font-semibold text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
+                                    >
+                                        Lihat PDF Tersimpan
+                                    </a>
+                                </p>
+                                <p
+                                    v-if="
                                         fileErrors[document.field as FileField]
                                     "
                                     class="text-xs text-rose-600 dark:text-rose-400"
@@ -551,10 +664,22 @@ const submitSempro = () => {
                                 step="any"
                                 :readonly="!canEdit"
                                 placeholder="Masukkan skor IAET"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                                class="w-full rounded-xl border bg-white px-3 py-2.5 text-sm dark:bg-slate-900 dark:text-slate-100"
+                                :class="
+                                    form.errors.skor_iaet || !isIaetValid
+                                        ? 'border-rose-500 ring-2 ring-rose-500/20 dark:border-rose-500'
+                                        : 'border-slate-300 dark:border-slate-700'
+                                "
                             />
                             <p
-                                v-if="!isIaetValid"
+                                v-if="form.errors.skor_iaet"
+                                class="text-xs font-semibold text-rose-600 dark:text-rose-400"
+                                role="alert"
+                            >
+                                {{ form.errors.skor_iaet }}
+                            </p>
+                            <p
+                                v-else-if="!isIaetValid"
                                 class="text-xs text-rose-600"
                                 role="alert"
                             >
@@ -583,6 +708,12 @@ const submitSempro = () => {
                                 {{ statusLabel }}.</span
                             >
                             <span
+                                v-else-if="bimbinganBlocked"
+                                class="text-xs font-medium text-amber-700 dark:text-amber-300"
+                                >Penuhi minimal 5x bimbingan disetujui per
+                                pembimbing sebelum mendaftar Sempro.</span
+                            >
+                            <span
                                 v-else
                                 class="text-xs text-slate-500 dark:text-slate-400"
                                 >Dokumen wajib bertanda
@@ -592,13 +723,16 @@ const submitSempro = () => {
                             <button
                                 type="submit"
                                 :disabled="
-                                    !canEdit || !isFormValid || form.processing
+                                    !canEdit ||
+                                    !isFormValid ||
+                                    bimbinganBlocked ||
+                                    form.processing
                                 "
                                 class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-xs font-bold text-white transition-all hover:bg-blue-500 active:scale-95 disabled:pointer-events-none disabled:opacity-40"
                             >
                                 <Send class="h-3.5 w-3.5" />
                                 {{
-                                    status === 'revisi'
+                                    status === 'revisi' || status === 'ditolak'
                                         ? 'Ajukan Ulang'
                                         : 'Ajukan Seminar Proposal'
                                 }}

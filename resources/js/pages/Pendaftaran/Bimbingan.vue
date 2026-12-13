@@ -14,6 +14,9 @@ import {
 
 import StatusBadge from '@/Components/StatusBadge.vue';
 
+import BimbinganProgressCard, {
+    type BimbinganProgressData,
+} from '@/Components/BimbinganProgressCard.vue';
 import DosenTeamSection from '@/Components/DosenTeamSection.vue';
 import PageHeaderBox from '@/Components/PageHeaderBox.vue';
 import ProfileHeaderCard from '@/Components/ProfileHeaderCard.vue';
@@ -57,9 +60,13 @@ interface Props {
         role: string;
         variant?: 'rose' | 'blue' | 'indigo' | 'emerald';
     }>;
+    canAddBimbingan?: boolean;
+    bimbinganLockReason?: string | null;
+    bimbinganProgress?: BimbinganProgressData | null;
 }
 
 const props = defineProps<Props>();
+const canCreateLogbook = computed(() => props.canAddBimbingan !== false);
 const feedback = computed(
     () => (page.props.flash as { success?: string; error?: string }) ?? {},
 );
@@ -170,6 +177,7 @@ const closeDetail = () => {
 
 const submitBimbingan = () => {
     if (
+        !canCreateLogbook.value ||
         form.processing ||
         !form.tanggal ||
         !form.dosen ||
@@ -330,6 +338,12 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
             :penguji-list="props.pengujiList ?? []"
         />
 
+        <!-- 3.5 Progress Bimbingan (5x per Dosen Pembimbing) -->
+        <BimbinganProgressCard
+            :progress="props.bimbinganProgress"
+            stage="auto"
+        />
+
         <!-- 4. Logbook Bimbingan -->
         <div
             class="dark:bg-navy-surface rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800"
@@ -376,13 +390,28 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
                     <!-- Button Tambah Baru -->
                     <button
                         type="button"
-                        class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-blue-600 active:scale-95"
-                        @click="openModal"
+                        :disabled="!canCreateLogbook"
+                        :title="
+                            !canCreateLogbook
+                                ? (props.bimbinganLockReason ??
+                                  'Bimbingan dikunci sementara')
+                                : ''
+                        "
+                        class="inline-flex flex-shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-blue-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                        @click="canCreateLogbook && openModal()"
                     >
                         <Plus class="h-3.5 w-3.5" />
                         <span>Tambah Baru</span>
                     </button>
                 </div>
+            </div>
+
+            <div
+                v-if="!canCreateLogbook && props.bimbinganLockReason"
+                role="status"
+                class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+            >
+                {{ props.bimbinganLockReason }}
             </div>
 
             <!-- Empty State -->
