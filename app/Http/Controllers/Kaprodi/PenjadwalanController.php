@@ -77,6 +77,7 @@ class PenjadwalanController extends Controller
         if ($selectedPeriodId) {
             $schedules = $this->getSchedulesForPeriod($selectedPeriodId, 'sempro');
         }
+        $gaMetrics = $this->evaluatePeriodMetrics($selectedPeriodId, 'sempro');
 
         $dosenListAll = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->orderBy('name')->pluck('name')->values()->all();
         $dosenOptions = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->orderBy('name')->get(['id', 'name', 'nim_nip', 'prodi', 'jabatan']);
@@ -86,6 +87,7 @@ class PenjadwalanController extends Controller
             'selectedPeriodId' => $selectedPeriodId,
             'selectedPeriod' => $selectedPeriod,
             'schedules' => $schedules,
+            'gaMetrics' => $gaMetrics,
             'dosenListAll' => $dosenListAll,
             'dosenOptions' => $dosenOptions,
         ]);
@@ -125,6 +127,7 @@ class PenjadwalanController extends Controller
         if ($selectedPeriodId) {
             $schedules = $this->getSchedulesForPeriod($selectedPeriodId, 'sidang');
         }
+        $gaMetrics = $this->evaluatePeriodMetrics($selectedPeriodId, 'sidang');
 
         $dosenListAll = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->orderBy('name')->pluck('name')->values()->all();
         $dosenOptions = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->orderBy('name')->get(['id', 'name', 'nim_nip', 'prodi', 'jabatan']);
@@ -134,6 +137,7 @@ class PenjadwalanController extends Controller
             'selectedPeriodId' => $selectedPeriodId,
             'selectedPeriod' => $selectedPeriod,
             'schedules' => $schedules,
+            'gaMetrics' => $gaMetrics,
             'dosenListAll' => $dosenListAll,
             'dosenOptions' => $dosenOptions,
         ]);
@@ -406,7 +410,7 @@ class PenjadwalanController extends Controller
         }
         $result['period_id'] = $period->id;
         $result['limitations'] = $sidang ? [
-            'GA hanya mencari slot waktu; penguji seminar hasil sama dengan penguji seminar proposal.',
+            'GA hanya mencari slot waktu; penguji sidang tugas akhir sama dengan penguji seminar proposal.',
             'Kandidat tanpa penguji sempro tidak dijadwalkan; isi penguji secara manual.',
         ] : [
             (! empty($rf) ? 'Skor kecocokan penguji = 80% tag keahlian + 20% Random Forest.' : 'Model RF tidak aktif; skor kecocokan penguji hanya dari tag keahlian dosen.').' Penguji dipilih dari '.ScheduleOptimizer::TOP_EXAMINERS.' dosen dengan skor tertinggi.',
@@ -1174,6 +1178,76 @@ class PenjadwalanController extends Controller
         }
 
         return null;
+    }
+
+    private function evaluatePeriodMetrics(?int $periodId, string $tipe): array
+    {
+        if (! $periodId) {
+            return ['fitness' => null, 'violations' => 0, 'scheduled_count' => 0];
+        }
+
+        $schedules = Penjadwalan::where('period_id', $periodId)
+            ->where('tipe', $tipe)
+            ->whereIn('status', ['draft', 'terpublikasi', 'selesai'])
+            ->get();
+
+        if ($schedules->isEmpty()) {
+            return ['fitness' => null, 'violations' => 0, 'scheduled_count' => 0];
+        }
+
+        $judulMap = PengajuanJudul::whereIn('mahasiswa_id', $schedules->pluck('mahasiswa_id')->filter()->unique()->all())
+            ->orderBy('id')
+            ->get(['mahasiswa_id', 'judul_ta', 'bidang_penelitian'])
+            ->keyBy('mahasiswa_id');
+
+        $sidang = $tipe === 'sidang';
+        $evalRows = $schedules->map(function (Penjadwalan $s) use ($judulMap, $sidang) {
+            $judulRecord = $judulMap->get($s->mahasiswa_id);
+            $row = [
+                'pendaftaran_id' => $s->pendaftaran_id ?? $s->id,
+                'mahasiswa_id' => $s->mahasiswa_id,
+                'judul' => $judulRecord?->judul_ta ?? $s->catatan ?? '',
+                'kbk' => $judulRecord?->bidang_penelitian ?? '',
+                'pembimbing_1_id' => $s->pembimbing_1_id,
+                'pembimbing_2_id' => $s->pembimbing_2_id,
+                'penguji_1_id' => $s->penguji_1_id,
+                'penguji_2_id' => $s->penguji_2_id,
+                'tanggal' => $s->tanggal ? $s->tanggal->format('Y-m-d') : '',
+                'jam_mulai' => $s->jam_mulai,
+                'jam_selesai' => $s->jam_selesai,
+            ];
+            if ($sidang && $s->penguji_1_id && $s->penguji_2_id) {
+                $row['fixed_examiners'] = [$s->penguji_1_id, $s->penguji_2_id];
+            }
+
+            return $row;
+        })->all();
+
+        $lecturerModels = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])
+            ->get(['id', 'name', 'prodi', 'jabatan', 'keahlian', 'kuota_menguji']);
+        $quota = (int) ceil(2 * count($evalRows) / max(1, $lecturerModels->count())) + 1;
+        $lecturers = $lecturerModels->map(function (User $lecturer) use ($quota) {
+            $row = $lecturer->toArray();
+            $row['workload'] = 0;
+            $row['capacity'] = $lecturer->kuota_menguji ?? $quota;
+
+            return $row;
+        })->all();
+
+        $otherBookings = Penjadwalan::whereIn('status', ['draft', 'terpublikasi', 'selesai'])
+            ->whereNotIn('id', $schedules->pluck('id')->all())
+            ->get()
+            ->map(fn (Penjadwalan $row) => array_merge($row->toArray(), ['tanggal' => $row->tanggal->format('Y-m-d')]))
+            ->all();
+
+        $compatibility = $sidang ? [] : app(ExpertiseMatcher::class)->score($evalRows, $lecturers);
+        $evaluated = (new ScheduleOptimizer)->evaluateRows($evalRows, $lecturers, $otherBookings, $compatibility);
+
+        return [
+            'fitness' => round((float) $evaluated['fitness'], 3),
+            'violations' => (int) $evaluated['violations'],
+            'scheduled_count' => count($evalRows),
+        ];
     }
 
     private function extractAngkatan(?string $nim): string

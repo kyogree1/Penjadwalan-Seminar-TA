@@ -74,11 +74,18 @@ interface DosenOption {
     jabatan: string;
 }
 
+interface GaMetrics {
+    fitness: number | null;
+    violations: number;
+    scheduled_count: number;
+}
+
 const props = defineProps<{
     periods: PeriodItem[];
     selectedPeriodId: number | null;
     selectedPeriod: PeriodItem | null;
     schedules: ScheduleRow[];
+    gaMetrics?: GaMetrics;
     dosenListAll: string[];
     dosenOptions: DosenOption[];
 }>();
@@ -620,7 +627,12 @@ const downloadJadwal = () => {
                     >
                     <span
                         class="text-base font-semibold text-slate-900 tabular-nums dark:text-white"
-                        >0.985</span
+                        >{{
+                            props.gaMetrics?.fitness !== null &&
+                            props.gaMetrics?.fitness !== undefined
+                                ? props.gaMetrics.fitness.toFixed(3)
+                                : '—'
+                        }}</span
                     >
                 </div>
                 <div
@@ -632,7 +644,7 @@ const downloadJadwal = () => {
                     >
                     <span
                         class="text-base font-semibold text-slate-900 tabular-nums dark:text-white"
-                        >0 bentrok</span
+                        >{{ props.gaMetrics?.violations ?? 0 }} bentrok</span
                     >
                 </div>
                 <button

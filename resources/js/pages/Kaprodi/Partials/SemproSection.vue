@@ -455,10 +455,6 @@ const saveRevisi = () => {
     );
 };
 
-const downloadFile = (fileName: string) => {
-    showToast(`Dokumen ${fileName} berhasil diakses.`);
-};
-
 // Modal Form Penilaian Sempro (Dosen & Koorprodi as Dosen)
 const isModalNilaiOpen = ref(false);
 const formNilai = ref<{ skor: number; revisi: string }>({
@@ -1246,14 +1242,12 @@ const getPersetujuanClass = (persetujuan: string) => {
                                 >
                                     Buka PDF
                                 </a>
-                                <button
+                                <span
                                     v-else
-                                    type="button"
-                                    @click="downloadFile(f.name)"
-                                    class="shrink-0 cursor-pointer text-[11px] font-bold text-blue-600 hover:text-blue-800 dark:text-blue-400"
+                                    class="shrink-0 text-[11px] text-slate-400 dark:text-slate-500"
                                 >
-                                    Unduh
-                                </button>
+                                    Belum tersedia
+                                </span>
                             </div>
                         </div>
 

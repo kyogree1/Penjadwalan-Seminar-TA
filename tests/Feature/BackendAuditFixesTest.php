@@ -6,6 +6,7 @@ use App\Models\Bimbingan;
 use App\Models\Notification;
 use App\Models\PendaftaranSempro;
 use App\Models\PendaftaranSidang;
+use App\Models\PengajuanJudul;
 use App\Models\Penilaian;
 use App\Models\Penjadwalan;
 use App\Models\RescheduleRequest;
@@ -361,5 +362,138 @@ class BackendAuditFixesTest extends TestCase
                 ->has('arsipList', 2)
                 ->where('arsipList.0.judul', 'Arsip Lebih Baru (02 Nov)')
                 ->where('arsipList.1.judul', 'Arsip Lebih Lama (25 Okt)'));
+    }
+
+    public function test_generate_ga_runs_automatically_after_tutup_pendaftaran_passes_even_when_is_open_true(): void
+    {
+        $kaprodi = User::factory()->create(['role' => 'kaprodi']);
+        $student = User::factory()->create(['role' => 'mahasiswa']);
+        $pembimbing = User::factory()->create(['role' => 'dosen']);
+        User::factory()->create(['role' => 'dosen']);
+        User::factory()->create(['role' => 'dosen']);
+
+        PengajuanJudul::create([
+            'mahasiswa_id' => $student->id,
+            'judul_ta' => 'Deteksi Objek dengan YOLO',
+            'bidang_penelitian' => 'Computer Vision',
+            'pembimbing_1_id' => $pembimbing->id,
+            'status' => 'disetujui',
+        ]);
+
+        $futureDate = now()->addDays(5)->format('Y-m-d');
+        $period = SchedulePeriod::create([
+            'name' => '2026/2027',
+            'tipe' => 'sempro',
+            'gelombang' => 1,
+            'capacity' => 20,
+            'tutup_pendaftaran' => now()->subDay()->format('Y-m-d'),
+            'start_date' => $futureDate,
+            'end_date' => now()->addDays(8)->format('Y-m-d'),
+            'is_open' => true,
+            'is_published' => false,
+            'slots' => [
+                ['tanggal' => $futureDate, 'jam_mulai' => '08:00:00', 'jam_selesai' => '10:00:00'],
+            ],
+        ]);
+
+        PendaftaranSempro::create([
+            'mahasiswa_id' => $student->id,
+            'judul_ta' => 'Deteksi Objek dengan YOLO',
+            'bentuk_ta' => 'Skripsi',
+            'gelombang' => 1,
+            'status' => 'verifikasi_tendik',
+            'status_akademik' => 'disetujui',
+        ]);
+
+        $this->actingAs($kaprodi)
+            ->postJson('/kaprodi/penjadwalan/generate-ga', ['period_id' => $period->id])
+            ->assertOk()
+            ->assertJsonPath('outcome', 'complete')
+            ->assertJsonCount(1, 'schedule');
+    }
+
+    public function test_plotting_pages_return_dynamic_ga_metrics_and_sidang_log_uses_sidang_ta_term(): void
+    {
+        $kaprodi = User::factory()->create(['role' => 'kaprodi']);
+        $student = User::factory()->create(['role' => 'mahasiswa']);
+        $pembimbing = User::factory()->create(['role' => 'dosen']);
+        $penguji1 = User::factory()->create(['role' => 'dosen', 'keahlian' => ['computer vision', 'yolo']]);
+        $penguji2 = User::factory()->create(['role' => 'dosen', 'keahlian' => ['computer vision']]);
+
+        PengajuanJudul::create([
+            'mahasiswa_id' => $student->id,
+            'judul_ta' => 'Deteksi Objek YOLO',
+            'bidang_penelitian' => 'Computer Vision',
+            'pembimbing_1_id' => $pembimbing->id,
+            'status' => 'disetujui',
+        ]);
+
+        $futureDate = now()->addDays(7)->format('Y-m-d');
+        $semproPeriod = SchedulePeriod::create([
+            'name' => '2026/2027',
+            'tipe' => 'sempro',
+            'gelombang' => 1,
+            'capacity' => 20,
+            'start_date' => $futureDate,
+            'end_date' => now()->addDays(10)->format('Y-m-d'),
+            'is_open' => false,
+            'slots' => [['tanggal' => $futureDate, 'jam_mulai' => '08:00:00', 'jam_selesai' => '10:00:00']],
+        ]);
+
+        $semproReg = PendaftaranSempro::create([
+            'mahasiswa_id' => $student->id,
+            'judul_ta' => 'Deteksi Objek YOLO',
+            'bentuk_ta' => 'Skripsi',
+            'gelombang' => 1,
+            'status' => 'terjadwal',
+            'status_akademik' => 'disetujui',
+        ]);
+
+        Penjadwalan::create([
+            'period_id' => $semproPeriod->id,
+            'tipe' => 'sempro',
+            'pendaftaran_id' => $semproReg->id,
+            'mahasiswa_id' => $student->id,
+            'pembimbing_1_id' => $pembimbing->id,
+            'penguji_1_id' => $penguji1->id,
+            'penguji_2_id' => $penguji2->id,
+            'tanggal' => $futureDate,
+            'jam_mulai' => '08:00:00',
+            'jam_selesai' => '10:00:00',
+            'status' => 'terpublikasi',
+        ]);
+
+        $this->actingAs($kaprodi)
+            ->get("/kaprodi/penjadwalan/plotting-sempro?period_id={$semproPeriod->id}")
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('gaMetrics.violations', 0)
+                ->where('gaMetrics.scheduled_count', 1)
+                ->where('gaMetrics.fitness', fn ($val) => is_numeric($val) && $val > 0 && $val !== 0.985));
+
+        $sidangDate = now()->addDays(14)->format('Y-m-d');
+        $sidangPeriod = SchedulePeriod::create([
+            'name' => '2026/2027',
+            'tipe' => 'sidang',
+            'gelombang' => 1,
+            'capacity' => 20,
+            'start_date' => $sidangDate,
+            'end_date' => now()->addDays(16)->format('Y-m-d'),
+            'is_open' => false,
+            'slots' => [['tanggal' => $sidangDate, 'jam_mulai' => '08:00:00', 'jam_selesai' => '10:00:00']],
+        ]);
+
+        PendaftaranSidang::create([
+            'mahasiswa_id' => $student->id,
+            'judul_ta' => 'Deteksi Objek YOLO',
+            'gelombang' => 1,
+            'status' => 'verifikasi_tendik',
+            'status_akademik' => 'disetujui',
+        ]);
+
+        $this->actingAs($kaprodi)
+            ->postJson('/kaprodi/penjadwalan/generate-ga', ['period_id' => $sidangPeriod->id])
+            ->assertOk()
+            ->assertJsonPath('limitations.0', 'GA hanya mencari slot waktu; penguji sidang tugas akhir sama dengan penguji seminar proposal.');
     }
 }
