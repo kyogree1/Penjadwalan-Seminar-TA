@@ -70,6 +70,8 @@ const isKaprodiJadwalActive = computed(
     () =>
         currentUrl.value.startsWith('/kaprodi/jadwal') ||
         currentUrl.value.startsWith('/koordinator/jadwal') ||
+        currentUrl.value.startsWith('/kaprodi/monitoring') ||
+        currentUrl.value.startsWith('/koordinator/monitoring') ||
         currentUrl.value.startsWith('/kaprodi/penjadwalan/plotting') ||
         currentUrl.value.startsWith('/koordinator/penjadwalan/plotting') ||
         ((currentUrl.value.startsWith('/kaprodi/penjadwalan') ||
@@ -1296,6 +1298,22 @@ const handleAccordionClick = (
                             >
                                 Plotting Jadwal Sidang TA
                             </Link>
+                            <Link
+                                href="/kaprodi/monitoring"
+                                class="block rounded-lg px-2.5 py-1.5 text-xs transition-colors"
+                                :class="[
+                                    currentUrl.startsWith(
+                                        '/kaprodi/monitoring',
+                                    ) ||
+                                    currentUrl.startsWith(
+                                        '/koordinator/monitoring',
+                                    )
+                                        ? 'bg-blue-50 font-bold text-blue-600 dark:bg-blue-950/40 dark:text-white'
+                                        : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/50 dark:hover:text-slate-200',
+                                ]"
+                            >
+                                Monitoring Kemajuan TA
+                            </Link>
                         </div>
 
                         <!-- Flyout Floating Menu saat sidebar collapsed -->
@@ -1370,6 +1388,25 @@ const handleAccordionClick = (
                                         class="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-600"
                                     ></span>
                                     <span>Plotting Jadwal Sidang TA</span>
+                                </Link>
+                                <Link
+                                    href="/kaprodi/monitoring"
+                                    class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs transition-colors"
+                                    :class="
+                                        currentUrl.startsWith(
+                                            '/kaprodi/monitoring',
+                                        ) ||
+                                        currentUrl.startsWith(
+                                            '/koordinator/monitoring',
+                                        )
+                                            ? 'bg-blue-50 font-bold text-blue-600 dark:bg-blue-950/60 dark:text-blue-400'
+                                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
+                                    "
+                                >
+                                    <span
+                                        class="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-600"
+                                    ></span>
+                                    <span>Monitoring Kemajuan TA</span>
                                 </Link>
                             </div>
                         </div>

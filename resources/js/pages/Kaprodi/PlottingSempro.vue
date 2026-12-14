@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import {
     Activity,
@@ -483,7 +483,7 @@ const exportExcel = () => {
         showToast('Pilih periode terlebih dahulu.', 'error');
         return;
     }
-    window.location.href = `/kaprodi/penjadwalan/export?period_id=${activePeriodId.value}`;
+    window.location.href = `/kaprodi/penjadwalan/export?period_id=${activePeriodId.value}&format=xlsx`;
 };
 
 const downloadJadwal = () => {
@@ -718,21 +718,15 @@ const downloadJadwal = () => {
                             <span>Export Excel</span>
                         </button>
 
-                        <button
-                            type="button"
-                            @click="
-                                showToast(
-                                    'Status Monitoring: Seluruh Mahasiswa Ter-plot Bebas Bentrok.',
-                                    'info',
-                                )
-                            "
+                        <Link
+                            href="/kaprodi/monitoring"
                             class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
                         >
                             <Activity
                                 class="h-3.5 w-3.5 text-blue-600 dark:text-blue-400"
                             />
                             <span>Monitoring Status</span>
-                        </button>
+                        </Link>
 
                         <button
                             type="button"

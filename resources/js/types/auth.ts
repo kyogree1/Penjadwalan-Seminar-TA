@@ -8,6 +8,7 @@ export type User = {
     role?: Role | 'koordinator';
     nim_nip?: string;
     prodi?: string;
+    angkatan?: string | null;
     jabatan?: string;
     avatar?: string;
     email_verified_at: string | null;

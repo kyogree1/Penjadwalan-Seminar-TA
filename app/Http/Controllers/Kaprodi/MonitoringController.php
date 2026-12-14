@@ -65,6 +65,22 @@ class MonitoringController extends Controller
             ]);
 
         // ─── 3. Daftar Mahasiswa & Status Tahap TA ────────────────────────
+        $bimbinganCountMap = Bimbingan::query()
+            ->selectRaw('mahasiswa_id, COUNT(*) as total')
+            ->where('status', 'delivered')
+            ->groupBy('mahasiswa_id')
+            ->pluck('total', 'mahasiswa_id');
+        $semproMap = PendaftaranSempro::query()
+            ->orderByDesc('id')
+            ->get(['mahasiswa_id', 'status'])
+            ->unique('mahasiswa_id')
+            ->keyBy('mahasiswa_id');
+        $sidangMap = PendaftaranSidang::query()
+            ->orderByDesc('id')
+            ->get(['mahasiswa_id', 'status'])
+            ->unique('mahasiswa_id')
+            ->keyBy('mahasiswa_id');
+
         $mahasiswaList = User::where('role', 'mahasiswa')
             ->select('id', 'name', 'username', 'nim_nip')
             ->with([
@@ -74,7 +90,7 @@ class MonitoringController extends Controller
             ])
             ->orderBy('name')
             ->get()
-            ->map(function (User $mhs) {
+            ->map(function (User $mhs) use ($bimbinganCountMap, $semproMap, $sidangMap) {
                 $judul = $mhs->pengajuanJudul->first();
 
                 return [
@@ -85,6 +101,9 @@ class MonitoringController extends Controller
                     'status_judul' => $judul?->status ?? 'belum_mengajukan',
                     'pembimbing1' => $judul?->pembimbing1?->name,
                     'pembimbing2' => $judul?->pembimbing2?->name,
+                    'jumlah_bimbingan' => (int) ($bimbinganCountMap[$mhs->id] ?? 0),
+                    'status_sempro' => $semproMap->has($mhs->id) ? $semproMap->get($mhs->id)->status : 'belum_daftar',
+                    'status_sidang' => $sidangMap->has($mhs->id) ? $sidangMap->get($mhs->id)->status : 'belum_daftar',
                 ];
             });
 
@@ -92,9 +111,12 @@ class MonitoringController extends Controller
         $jadwalAktif = Penjadwalan::with([
             'mahasiswa:id,name,nim_nip,username',
             'pembimbing1:id,name',
+            'pembimbing2:id,name',
             'penguji1:id,name',
+            'penguji2:id,name',
         ])
             ->where('status', 'terpublikasi')
+            ->where(fn ($q) => $q->whereNull('period_id')->orWhereHas('period', fn ($p) => $p->where('is_published', true)))
             ->orderBy('tanggal')
             ->orderBy('jam_mulai')
             ->get()
@@ -107,7 +129,9 @@ class MonitoringController extends Controller
                 'mahasiswa' => $j->mahasiswa?->name,
                 'nim' => $j->mahasiswa?->nim_nip ?? $j->mahasiswa?->username,
                 'pembimbing' => $j->pembimbing1?->name,
+                'pembimbing2' => $j->pembimbing2?->name,
                 'penguji' => $j->penguji1?->name,
+                'penguji2' => $j->penguji2?->name,
                 'gelombang' => $j->gelombang,
             ]);
 

@@ -24,6 +24,13 @@ export type KaprodiDashboardProps = {
         pembimbing1: string | null;
         pembimbing2: string | null;
     }[];
-    /** No persisted academic period/deadline source currently exists. */
-    deadlines: null;
+    deadlines:
+        | {
+              id: number;
+              tipe: string;
+              label: string;
+              isOpen: boolean;
+              closeDate: string;
+          }[]
+        | null;
 };

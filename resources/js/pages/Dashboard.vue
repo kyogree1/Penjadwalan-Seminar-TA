@@ -194,6 +194,20 @@ const getStatusTheme = (status: string) => {
     }
 };
 
+const formatExamSchedule = (type: 'sempro' | 'sidang'): string | null => {
+    const match = (props.dbJadwalList ?? []).find((j) => j.tipe === type);
+    if (!match?.tanggal) return null;
+    const tgl = new Date(match.tanggal).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    });
+    const jam = match.jam_mulai
+        ? `${match.jam_mulai.slice(0, 5)}–${match.jam_selesai?.slice(0, 5) ?? ''}`
+        : '';
+    return jam ? `${tgl} (${jam})` : tgl;
+};
+
 const currentStatusCards = computed<CurrentStatusCard[]>(() => {
     const cards: CurrentStatusCard[] = [];
 
@@ -203,10 +217,12 @@ const currentStatusCards = computed<CurrentStatusCard[]>(() => {
     ] as const) {
         if (!record) continue;
         const theme = getStatusTheme(record.status);
+        const jadwal = formatExamSchedule(type);
+        const baseLabel = type === 'sempro' ? 'Seminar Proposal' : 'Sidang';
         cards.push({
             id: `${type}-${record.id}`,
             title: formatStatusLabel(record.status),
-            description: type === 'sempro' ? 'Seminar Proposal' : 'Sidang',
+            description: jadwal ? `${baseLabel} • ${jadwal}` : baseLabel,
             linkUrl: `/pendaftaran/${type}`,
             icon: theme.icon,
             cardClasses: theme.cardClasses,

@@ -22,10 +22,12 @@ class KatalogController extends Controller
         $mahasiswaIds = $completedSidang->pluck('mahasiswa_id')->filter()->unique();
         $titles = PengajuanJudul::with(['pembimbing1:id,name,nim_nip', 'pembimbing2:id,name,nim_nip'])
             ->whereIn('mahasiswa_id', $mahasiswaIds)
+            ->orderByRaw("CASE WHEN status = 'disetujui' THEN 0 ELSE 1 END")
+            ->orderBy('id')
             ->get()
             ->keyBy('mahasiswa_id');
 
-        $items = $completedSidang->map(function ($sidang, $index) use ($titles) {
+        $items = $completedSidang->map(function ($sidang) use ($titles) {
             $judulInfo = $titles->get($sidang->mahasiswa_id);
             $year = $sidang->updated_at ? $sidang->updated_at->format('Y') : date('Y');
             $bidang = $judulInfo?->bidang_penelitian ?? 'Informatika';
@@ -33,6 +35,9 @@ class KatalogController extends Controller
             $p1Nip = $judulInfo?->pembimbing1?->nim_nip ?? '-';
             $p2Name = $judulInfo?->pembimbing2?->name ?? 'Dosen Pembimbing 2';
             $p2Nip = $judulInfo?->pembimbing2?->nim_nip ?? '-';
+            $abstrak = is_string($judulInfo?->abstrak) && trim($judulInfo->abstrak) !== ''
+                ? trim($judulInfo->abstrak)
+                : null;
 
             return [
                 'id' => $sidang->id,
@@ -46,11 +51,11 @@ class KatalogController extends Controller
                 'nip_pembimbing_1' => $p1Nip,
                 'pembimbing_2' => $p2Name,
                 'nip_pembimbing_2' => $p2Nip,
-                'abstrak_id' => "Tugas akhir ini meneliti tentang {$sidang->judul_ta}. Hasil evaluasi dan implementasi menunjukkan kontribusi positif dalam bidang {$bidang}.",
-                'abstrak_en' => "This final project investigates {$sidang->judul_ta}. The evaluation and implementation show positive contributions in the field of {$bidang}.",
+                'abstrak_id' => $abstrak ?? 'Abstrak tugas akhir belum tersedia pada arsip ini.',
+                'abstrak_en' => $abstrak ?? 'Abstract is not available for this thesis archive.',
                 'tags' => ['#'.str_replace([' ', '/', '&', '-'], '', $bidang), '#Informatika', '#ITK'],
                 'tanggal_sidang' => $sidang->updated_at ? $sidang->updated_at->translatedFormat('d F Y') : '-',
-                'doi' => "https://doi.org/10.14710/sipta.{$year}.".(100 + $sidang->id),
+                'doi' => null,
             ];
         })->values()->all();
 

@@ -76,4 +76,10 @@ class Penjadwalan extends Model
     {
         return $this->belongsTo(User::class, 'penguji_2_id');
     }
+
+    /** @return BelongsTo<SchedulePeriod, $this> */
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(SchedulePeriod::class, 'period_id');
+    }
 }

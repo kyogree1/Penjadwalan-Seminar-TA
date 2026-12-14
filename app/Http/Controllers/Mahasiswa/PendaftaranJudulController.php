@@ -62,6 +62,7 @@ class PendaftaranJudulController extends Controller
                 'pembimbing_2_status' => $pemb2Id ? 'menunggu' : null,
                 'telah_konsultasi' => $validated['telah_konsultasi'] ?? false,
                 'status' => 'menunggu',
+                'catatan_kaprodi' => null,
                 'revisi_oleh_peran' => null,
                 'revisi_oleh_nama' => null,
                 'disetujui_oleh' => null,

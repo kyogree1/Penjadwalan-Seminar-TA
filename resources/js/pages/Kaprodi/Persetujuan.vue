@@ -435,23 +435,12 @@ const saveDecision = () => {
                 errorMsg.value = flash.error;
                 showToast(flash.error, true);
             } else {
-                // Update local state in judulList
-                const foundIndex = judulList.value.findIndex(
-                    (j) => j.id === item.id,
-                );
-                if (foundIndex !== -1) {
-                    judulList.value[foundIndex] = {
-                        ...judulList.value[foundIndex],
-                        status: reviewDecision.value,
-                        catatan_kaprodi: reviewNote.value,
-                    };
-                }
                 const label =
                     reviewDecision.value === 'disetujui'
                         ? 'Disetujui'
                         : 'Perlu Revisi';
                 showToast(
-                    `Status judul untuk "${getStudentName(item)}" berhasil diperbarui menjadi ${label}!`,
+                    `Keputusan review untuk "${getStudentName(item)}" berhasil disimpan!`,
                 );
             }
         },
@@ -535,11 +524,7 @@ const executeDeleteJudul = () => {
     });
 };
 
-// Navigation button to Sempro
-const goToSempro = () => {
-    router.visit('/kaprodi/persetujuan?section=sempro');
-};
-
+// Back navigation from Sempro/Sidang/Reschedule sections
 const backToJudul = () => {
     router.visit('/kaprodi/persetujuan');
 };
@@ -660,17 +645,6 @@ const submitAcademicReview = (
                     Pendaftaran topik penelitian, verifikasi orisinalitas, dan
                     alokasi calon pembimbing tugas akhir.
                 </p>
-            </div>
-
-            <!-- Action Buttons: Ajukan Judul Baru is omitted, Lanjut ke Sempro kept -->
-            <div class="flex flex-wrap items-center gap-3">
-                <button
-                    type="button"
-                    @click="goToSempro"
-                    class="flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-black transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                >
-                    <span>Lanjut ke Sempro</span>
-                </button>
             </div>
         </div>
 

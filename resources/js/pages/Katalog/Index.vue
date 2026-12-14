@@ -14,7 +14,6 @@ import {
     X,
 } from 'lucide-vue-next';
 import Modal from '@/Components/Modal.vue';
-import { mockKatalogList } from '@/data/mockKatalog';
 
 export interface SkripsiItem {
     id: number;
@@ -210,19 +209,11 @@ const runSimilarityCheck = () => {
 
     if (!qTokens.length) return;
 
-    // Use persisted server catalogue if available, or reference corpus from ITK repository archive
-    const corpus =
-        skripsiList.value.length > 0
-            ? skripsiList.value.map((s) => ({
-                  judul: s.judul,
-                  penulis: s.penulis,
-                  tahun: s.tahun,
-              }))
-            : mockKatalogList.map((m) => ({
-                  judul: m.judul,
-                  penulis: m.penulis,
-                  tahun: m.tahunLulus,
-              }));
+    const corpus = skripsiList.value.map((s) => ({
+        judul: s.judul,
+        penulis: s.penulis,
+        tahun: s.tahun,
+    }));
 
     const scored = corpus.map((c) => {
         const itemTokens = c.judul
@@ -250,10 +241,11 @@ const runSimilarityCheck = () => {
 
     <div class="mx-auto max-w-7xl space-y-6">
         <p
+            v-if="skripsiList.length === 0"
             class="rounded-xl border border-amber-200 p-4 text-sm text-slate-600 dark:text-slate-300"
         >
-            Katalog belum terhubung ke sumber publikasi tersimpan. Tidak ada
-            abstrak, DOI, atau dokumen yang tersedia dari server saat ini.
+            Belum ada tugas akhir selesai yang dipublikasikan ke katalog saat
+            ini.
         </p>
 
         <!-- Header Title Box -->
@@ -297,7 +289,11 @@ const runSimilarityCheck = () => {
             <div
                 class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs font-semibold text-slate-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
             >
-                Kelayakan publikasi belum dapat ditentukan dari data server.
+                {{
+                    skripsiList.length > 0
+                        ? `Menampilkan ${skripsiList.length} karya tugas akhir yang telah menyelesaikan Sidang TA.`
+                        : 'Belum ada data kelulusan Sidang TA yang masuk ke katalog.'
+                }}
             </div>
         </div>
 

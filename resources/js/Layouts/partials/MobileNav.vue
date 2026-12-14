@@ -339,6 +339,13 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
                             <Calendar class="h-4 w-4" /> Plotting Jadwal Sidang
                             TA
                         </Link>
+                        <Link
+                            href="/kaprodi/monitoring"
+                            class="flex items-center gap-3 rounded-xl px-3 py-2 font-semibold text-slate-300 hover:bg-slate-800"
+                            @click="emit('close')"
+                        >
+                            <Activity class="h-4 w-4" /> Monitoring Kemajuan TA
+                        </Link>
 
                         <p
                             class="px-3 pt-2 text-[11px] font-bold tracking-wider text-slate-500 uppercase"

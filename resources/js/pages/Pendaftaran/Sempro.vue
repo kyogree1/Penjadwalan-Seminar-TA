@@ -22,6 +22,13 @@ const studentName = computed(() => authUser.value?.name ?? '');
 const studentNim = computed(
     () => authUser.value?.nim_nip ?? 'NIM belum tersedia',
 );
+const studentAngkatan = computed(() => {
+    if (authUser.value?.angkatan) return String(authUser.value.angkatan);
+    const nim = authUser.value?.nim_nip;
+    return typeof nim === 'string' && /^\d{4}/.test(nim)
+        ? `20${nim.slice(2, 4)}`
+        : 'Angkatan belum tersedia';
+});
 const studentProdi = computed(() => authUser.value?.prodi || 'Informatika');
 const studentInitials = computed(() => {
     if (!authUser.value?.name) return '';
@@ -341,7 +348,7 @@ const submitSempro = () => {
         <ProfileHeaderCard
             :name="studentName"
             :nim="studentNim"
-            angkatan="Angkatan belum tersedia"
+            :angkatan="studentAngkatan"
             :prodi="studentProdi"
             :avatar-initials="studentInitials"
         >

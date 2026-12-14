@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PendaftaranSempro;
 use App\Models\PendaftaranSidang;
 use App\Models\PengajuanJudul;
+use App\Models\SchedulePeriod;
 use App\Models\User;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -55,6 +56,19 @@ class DashboardController extends Controller
                 'pembimbing2' => $judul->pembimbing2?->name,
             ]);
 
+        $periods = collect(['sempro', 'sidang'])
+            ->map(fn (string $tipe) => SchedulePeriod::where('tipe', $tipe)->orderByDesc('is_open')->orderByDesc('id')->first())
+            ->filter()
+            ->map(fn (SchedulePeriod $period) => [
+                'id' => $period->id,
+                'tipe' => $period->tipe,
+                'label' => 'Gelombang '.$period->gelombang.' • '.($period->tipe === 'sempro' ? 'Seminar Proposal' : 'Sidang Tugas Akhir'),
+                'isOpen' => $period->pendaftaranTerbuka(),
+                'closeDate' => $period->tutup_pendaftaran?->translatedFormat('d M Y') ?? $period->end_date->translatedFormat('d M Y'),
+            ])
+            ->values()
+            ->all();
+
         return Inertia::render('Kaprodi/Dashboard', [
             'stats' => [
                 'totalDosen' => $lecturers->count(),
@@ -64,8 +78,7 @@ class DashboardController extends Controller
             'pendingCounts' => $pendingCounts,
             'lecturers' => $lecturers,
             'pendingApprovals' => $pendingApprovals,
-            // No persisted period/deadline source exists: null means unsupported.
-            'deadlines' => null,
+            'deadlines' => count($periods) > 0 ? $periods : null,
         ]);
     }
 }

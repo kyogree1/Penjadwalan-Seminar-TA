@@ -100,6 +100,16 @@ class DashboardController extends Controller
             ];
         })->filter()->values();
         $nilaiAkhir = fn (string $tipe) => $assessments->firstWhere('tipe', $tipe)['finalScore'] ?? null;
+        $jadwalLabel = function (string $tipe) use ($jadwalList): ?string {
+            /** @var Penjadwalan|null $exam */
+            $exam = $jadwalList->where('tipe', $tipe)->last();
+            if (! $exam) {
+                return null;
+            }
+            $jam = $exam->jam_mulai ? substr($exam->jam_mulai, 0, 5) : null;
+
+            return $exam->tanggal->translatedFormat('d M Y').($jam ? ' · '.$jam : '');
+        };
 
         // 4. Hitung Roadmap Sempro
         $semproSteps = [
@@ -130,7 +140,7 @@ class DashboardController extends Controller
                 },
                 'date' => match ($sempro?->status) {
                     'selesai' => ($n = $nilaiAkhir('sempro')) !== null ? 'Nilai akhir '.$n : 'Selesai (nilai belum tersedia)',
-                    'terjadwal' => 'Terjadwal',
+                    'terjadwal' => $jadwalLabel('sempro') ?? 'Terjadwal',
                     default => 'Belum seminar',
                 },
             ],
@@ -170,7 +180,7 @@ class DashboardController extends Controller
                 },
                 'date' => match ($sidang?->status) {
                     'selesai' => ($n = $nilaiAkhir('sidang')) !== null ? 'Nilai akhir '.$n : 'Selesai (nilai belum tersedia)',
-                    'terjadwal' => 'Terjadwal',
+                    'terjadwal' => $jadwalLabel('sidang') ?? 'Terjadwal',
                     default => 'Belum sidang',
                 },
             ],

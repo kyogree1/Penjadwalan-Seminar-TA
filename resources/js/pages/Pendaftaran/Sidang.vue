@@ -76,6 +76,13 @@ const studentName = computed(() => authUser.value?.name ?? '');
 const studentNim = computed(
     () => authUser.value?.nim_nip ?? 'NIM belum tersedia',
 );
+const studentAngkatan = computed(() => {
+    if (authUser.value?.angkatan) return String(authUser.value.angkatan);
+    const nim = authUser.value?.nim_nip;
+    return typeof nim === 'string' && /^\d{4}/.test(nim)
+        ? `20${nim.slice(2, 4)}`
+        : 'Angkatan belum tersedia';
+});
 const studentProdi = computed(() => authUser.value?.prodi || 'Informatika');
 const studentInitials = computed(() => {
     if (!authUser.value?.name) return '';
@@ -216,8 +223,8 @@ const riwayatPelaksanaanSidang = computed(() => {
     return items;
 });
 
-const fileError = (file: File | null, limitMb = 10) => {
-    if (!file) return 'Berkas wajib diunggah.';
+const fileError = (file: File | null, limitMb = 10, hasExisting = false) => {
+    if (!file) return hasExisting ? '' : 'Berkas wajib diunggah.';
     if (
         !/\.pdf$/i.test(file.name) ||
         (file.type && file.type !== 'application/pdf')
@@ -229,8 +236,16 @@ const fileError = (file: File | null, limitMb = 10) => {
     return '';
 };
 const validationErrors = computed(() => ({
-    draft_laporan_file: fileError(form.draft_laporan_file),
-    turnitin_file: fileError(form.turnitin_file, 5),
+    draft_laporan_file: fileError(
+        form.draft_laporan_file,
+        10,
+        Boolean(props.sidang?.draft_laporan_file),
+    ),
+    turnitin_file: fileError(
+        form.turnitin_file,
+        5,
+        Boolean(props.sidang?.turnitin_file),
+    ),
     skor_iaet:
         form.skor_iaet === '' || form.skor_iaet === null
             ? 'Skor IAET wajib diisi.'
@@ -320,7 +335,7 @@ const submitSidang = () => {
         <ProfileHeaderCard
             :name="studentName"
             :nim="studentNim"
-            angkatan="Angkatan belum tersedia"
+            :angkatan="studentAngkatan"
             :prodi="studentProdi"
             :avatar-initials="studentInitials"
         >
@@ -516,7 +531,9 @@ const submitSidang = () => {
                             >
                                 <input
                                     type="file"
-                                    required
+                                    :required="
+                                        !props.sidang?.draft_laporan_file
+                                    "
                                     accept=".pdf"
                                     class="w-full min-w-0 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-100"
                                     @change="
@@ -571,7 +588,7 @@ const submitSidang = () => {
                             >
                                 <input
                                     type="file"
-                                    required
+                                    :required="!props.sidang?.turnitin_file"
                                     accept=".pdf"
                                     class="w-full min-w-0 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-100"
                                     @change="
@@ -641,7 +658,11 @@ const submitSidang = () => {
                                 "
                                 class="w-full rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition-all hover:bg-blue-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                             >
-                                Ajukan Pendaftaran Sidang
+                                {{
+                                    props.sidang?.status === 'ditolak'
+                                        ? 'Ajukan Ulang Pendaftaran Sidang'
+                                        : 'Ajukan Pendaftaran Sidang'
+                                }}
                             </button>
                         </div>
                     </form>

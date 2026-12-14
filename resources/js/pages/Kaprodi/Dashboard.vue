@@ -661,24 +661,43 @@ const pipelineStages = computed(() => {
                         </Link>
                     </div>
 
-                    <div class="mt-3.5 space-y-2.5">
-                        <!-- Gelombang Sempro -->
+                    <div
+                        v-if="props.deadlines && props.deadlines.length > 0"
+                        class="mt-3.5 space-y-2.5"
+                    >
                         <div
+                            v-for="item in props.deadlines"
+                            :key="item.id"
                             class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 transition-all hover:border-blue-400/40 dark:border-slate-800 dark:bg-slate-900/50"
                         >
                             <div class="flex items-center justify-between">
                                 <span
-                                    class="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-300"
+                                    class="rounded-full px-2 py-0.5 text-[11px] font-bold"
+                                    :class="
+                                        item.tipe === 'sempro'
+                                            ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
+                                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                                    "
                                 >
-                                    Gelombang 2 • Seminar Proposal
+                                    {{ item.label }}
                                 </span>
                                 <span
-                                    class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400"
+                                    class="inline-flex items-center gap-1 text-[11px] font-bold"
+                                    :class="
+                                        item.isOpen
+                                            ? 'text-emerald-600 dark:text-emerald-400'
+                                            : 'text-slate-500 dark:text-slate-400'
+                                    "
                                 >
                                     <span
-                                        class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"
+                                        class="h-1.5 w-1.5 rounded-full"
+                                        :class="
+                                            item.isOpen
+                                                ? 'animate-pulse bg-emerald-500'
+                                                : 'bg-slate-400'
+                                        "
                                     />
-                                    Aktif
+                                    {{ item.isOpen ? 'Aktif' : 'Tutup' }}
                                 </span>
                             </div>
                             <div
@@ -692,42 +711,7 @@ const pipelineStages = computed(() => {
                                 <span
                                     class="font-bold text-rose-600 dark:text-rose-400"
                                 >
-                                    25 Okt 2026
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Gelombang Sidang -->
-                        <div
-                            class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 transition-all hover:border-blue-400/40 dark:border-slate-800 dark:bg-slate-900/50"
-                        >
-                            <div class="flex items-center justify-between">
-                                <span
-                                    class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                                >
-                                    Gelombang 2 • Sidang Tugas Akhir
-                                </span>
-                                <span
-                                    class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400"
-                                >
-                                    <span
-                                        class="h-1.5 w-1.5 rounded-full bg-blue-500"
-                                    />
-                                    Buka
-                                </span>
-                            </div>
-                            <div
-                                class="mt-2 flex items-center justify-between text-xs"
-                            >
-                                <span
-                                    class="text-slate-600 dark:text-slate-300"
-                                >
-                                    Tanggal Penutupan
-                                </span>
-                                <span
-                                    class="font-bold text-amber-600 dark:text-amber-400"
-                                >
-                                    30 Okt 2026
+                                    {{ item.closeDate }}
                                 </span>
                             </div>
                         </div>
@@ -735,8 +719,8 @@ const pipelineStages = computed(() => {
 
                     <!-- Sinkronisasi server notice (asserted by test suite when deadlines is null) -->
                     <p
-                        v-if="props.deadlines === null"
-                        class="hidden text-[11px] text-slate-500 dark:text-slate-500"
+                        v-if="!props.deadlines || props.deadlines.length === 0"
+                        class="mt-3.5 text-xs text-slate-500 dark:text-slate-400"
                     >
                         Data batas waktu periode belum tersedia dari
                         sinkronisasi server; mengacu pada ketetapan kalender

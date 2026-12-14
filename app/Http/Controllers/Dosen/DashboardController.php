@@ -8,6 +8,8 @@ use App\Models\PendaftaranSempro;
 use App\Models\PendaftaranSidang;
 use App\Models\PengajuanJudul;
 use App\Models\Penjadwalan;
+use App\Models\SchedulePeriod;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -144,14 +146,63 @@ class DashboardController extends Controller
             ],
         ];
 
+        $pendingTitleRows = PengajuanJudul::with(['mahasiswa:id,name,username,nim_nip'])
+            ->where(function ($q) use ($user) {
+                $q->where('pembimbing_1_id', $user->id)
+                    ->orWhere('pembimbing_2_id', $user->id);
+            })
+            ->whereIn('status', ['menunggu', 'revisi'])
+            ->latest()
+            ->take(3)
+            ->get();
+
+        $pendingTitles = [];
+        foreach ($pendingTitleRows as $judul) {
+            /** @var User|null $mhs */
+            $mhs = $judul->mahasiswa;
+            $statusLabel = $judul->status === 'revisi' ? 'Perlu revisi' : 'Menunggu review';
+            $posisi = $judul->pembimbing_1_id === $user->id ? 'Pembimbing 1' : 'Pembimbing 2';
+            $pendingTitles[] = [
+                'id' => $judul->id,
+                'nama' => $mhs !== null ? $mhs->name : 'Mahasiswa',
+                'nim' => $mhs !== null ? ($mhs->nim_nip ?? $mhs->username ?? '-') : '-',
+                'judul' => $judul->judul_ta,
+                'posisi' => $posisi,
+                'status' => $statusLabel,
+                'tanggal' => $judul->created_at?->translatedFormat('d M Y') ?? '-',
+            ];
+        }
+
+        $periodDeadlines = collect(['sempro', 'sidang'])
+            ->map(fn (string $tipe) => SchedulePeriod::where('tipe', $tipe)->orderByDesc('is_open')->orderByDesc('id')->first())
+            ->filter()
+            ->map(fn (SchedulePeriod $period) => [
+                'id' => $period->id,
+                'label' => ($period->tipe === 'sempro' ? 'Penutupan Pendaftaran Sempro' : 'Penutupan Pendaftaran Sidang').' Gel. '.$period->gelombang,
+                'tanggal' => $period->tutup_pendaftaran?->translatedFormat('d M Y') ?? $period->end_date->translatedFormat('d M Y'),
+                'isOpen' => $period->pendaftaranTerbuka(),
+            ])
+            ->values()
+            ->all();
+
+        $activeAdviseeCount = $supervisedJudul->pluck('mahasiswa_id')->unique()->count();
+        $maxQuota = 10;
+
         return Inertia::render('Dosen/Dashboard', [
             'stats' => [
                 'pendingBimbingan' => $pendingBimbingan,
                 'jadwalUjiCount' => $jadwalUjiCount,
             ],
+            'quota' => [
+                'used' => $activeAdviseeCount,
+                'max' => $maxQuota,
+                'available' => max(0, $maxQuota - $activeAdviseeCount),
+            ],
             'mySupervisedStudents' => $mySupervisedStudents->values()->all(),
             'upcomingExams' => $upcomingExams->values()->all(),
             'adviseeStages' => $adviseeStages,
+            'pendingTitles' => $pendingTitles,
+            'periodDeadlines' => $periodDeadlines,
         ]);
     }
 }

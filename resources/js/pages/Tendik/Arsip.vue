@@ -17,12 +17,61 @@ import {
 } from 'lucide-vue-next';
 import Card from '@/Components/Card.vue';
 import PageHeaderBox from '@/Components/PageHeaderBox.vue';
-import type { TendikArchiveProps } from '@/types/tendik-facilities';
+import type { ArsipItem, TendikArchiveProps } from '@/types/tendik-facilities';
 
 const props = defineProps<TendikArchiveProps>();
 
 const searchQuery = ref('');
 const filterTipe = ref('all');
+
+const escapeHtml = (val: string | null | undefined): string =>
+    String(val ?? '—')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+const printBeritaAcara = (item: ArsipItem) => {
+    const win = window.open('', '_blank', 'width=820,height=680');
+    if (!win) return;
+    const nilaiText =
+        item.nilai_akhir !== null && item.nilai_akhir !== undefined
+            ? `${item.nilai_akhir} (Grade ${item.grade ?? '-'})`
+            : 'Belum tersedia';
+    win.document.write(`<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Berita Acara - ${escapeHtml(item.nim)}</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;padding:36px;color:#0f172a;line-height:1.5}
+h1{font-size:18px;margin:0 0 4px;text-align:center;text-transform:uppercase}
+p.sub{margin:0 0 24px;text-align:center;font-size:12px;color:#475569}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+td,th{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top}
+th{width:28%;background:#f8fafc}
+.sign{margin-top:40px;display:flex;justify-content:space-between;font-size:12px}
+.box{width:45%;text-align:center}
+.line{margin-top:56px;border-top:1px solid #334155;padding-top:4px}
+</style></head><body>
+<h1>Berita Acara ${escapeHtml(item.tipe)}</h1>
+<p class="sub">Program Studi Informatika • Institut Teknologi Kalimantan</p>
+<table>
+<tr><th>Nama Mahasiswa</th><td>${escapeHtml(item.mahasiswa)}</td></tr>
+<tr><th>NIM</th><td>${escapeHtml(item.nim)}</td></tr>
+<tr><th>Program Studi</th><td>${escapeHtml(item.prodi ?? 'Informatika')}</td></tr>
+<tr><th>Judul Tugas Akhir</th><td>${escapeHtml(item.judul)}</td></tr>
+<tr><th>Tanggal Ujian</th><td>${escapeHtml(item.tanggal_selesai)}</td></tr>
+<tr><th>Pembimbing</th><td>1. ${escapeHtml(item.pembimbing1)}<br>2. ${escapeHtml(item.pembimbing2)}</td></tr>
+<tr><th>Penguji</th><td>1. ${escapeHtml(item.penguji1)}<br>2. ${escapeHtml(item.penguji2)}</td></tr>
+<tr><th>Nilai Akhir & Grade</th><td><strong>${escapeHtml(nilaiText)}</strong></td></tr>
+</table>
+<div class="sign">
+<div class="box">Koordinator Program Studi<div class="line">NIP. ....................................</div></div>
+<div class="box">Tenaga Kependidikan<div class="line">NIP. ....................................</div></div>
+</div>
+</body></html>`);
+    win.document.close();
+    win.focus();
+    win.print();
+};
 
 const filteredArsipList = computed(() => {
     let list = props.arsipList ?? [];
@@ -181,8 +230,14 @@ const filteredArsipList = computed(() => {
                             <th class="px-4 py-2.5 font-semibold">
                                 Tanggal Selesai
                             </th>
+                            <th class="px-4 py-2.5 text-center font-semibold">
+                                Nilai &amp; Grade
+                            </th>
                             <th class="py-2.5 pl-4 text-center font-semibold">
                                 Status Arsip
+                            </th>
+                            <th class="py-2.5 pl-4 text-right font-semibold">
+                                Cetak
                             </th>
                         </tr>
                     </thead>
@@ -191,7 +246,7 @@ const filteredArsipList = computed(() => {
                     >
                         <tr v-if="filteredArsipList.length === 0">
                             <td
-                                colspan="5"
+                                colspan="7"
                                 class="py-8 text-center text-slate-500"
                             >
                                 Tidak ada data arsip yang cocok dengan
@@ -238,12 +293,39 @@ const filteredArsipList = computed(() => {
                             >
                                 {{ item.tanggal_selesai ?? '-' }}
                             </td>
+                            <td class="px-4 py-3 text-center">
+                                <span
+                                    v-if="
+                                        item.nilai_akhir !== null &&
+                                        item.nilai_akhir !== undefined
+                                    "
+                                    class="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
+                                >
+                                    {{ item.nilai_akhir }}
+                                    <span v-if="item.grade"
+                                        >({{ item.grade }})</span
+                                    >
+                                </span>
+                                <span v-else class="text-[11px] text-slate-400"
+                                    >—</span
+                                >
+                            </td>
                             <td class="py-3 pl-4 text-center">
                                 <span
                                     class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
                                 >
                                     <CheckCircle2 class="h-3 w-3" /> Tersimpan
                                 </span>
+                            </td>
+                            <td class="py-3 pl-4 text-right">
+                                <button
+                                    type="button"
+                                    class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                    @click="printBeritaAcara(item)"
+                                >
+                                    <Printer class="h-3 w-3" />
+                                    <span>Berita Acara</span>
+                                </button>
                             </td>
                         </tr>
                     </tbody>
@@ -328,7 +410,7 @@ const filteredArsipList = computed(() => {
                             {{
                                 props.archiveCapabilities.printing
                                     ? 'Aktif'
-                                    : 'Belum Didukung'
+                                    : 'Cetak Browser / PDF'
                             }}
                         </span>
                     </div>
@@ -341,9 +423,9 @@ const filteredArsipList = computed(() => {
                     <p
                         class="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400"
                     >
-                        Template resmi, penerbitan SK, unduh dokumen, dan cetak
-                        ulang belum didukung. Tidak ada dokumen contoh atau
-                        tombol yang mengklaim berhasil mencetak.
+                        Template Berita Acara dapat dicetak per baris melalui
+                        dialog cetak browser (Simpan sebagai PDF), sedangkan
+                        penerbitan SK bernomor otomatis server belum tersedia.
                     </p>
 
                     <div

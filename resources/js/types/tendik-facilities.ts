@@ -29,4 +29,10 @@ export interface ArsipItem {
     prodi: string | null;
     judul: string;
     tanggal_selesai: string | null;
+    nilai_akhir?: number | null;
+    grade?: string | null;
+    pembimbing1?: string | null;
+    pembimbing2?: string | null;
+    penguji1?: string | null;
+    penguji2?: string | null;
 }

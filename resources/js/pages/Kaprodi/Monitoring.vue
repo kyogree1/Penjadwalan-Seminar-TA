@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import PageHeaderBox from '@/Components/PageHeaderBox.vue';
+import { Download } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 // ─── Props dari MonitoringController ─────────────────────────────────────────
@@ -32,6 +33,9 @@ const props = defineProps<{
         status_judul: string;
         pembimbing1: string | null;
         pembimbing2: string | null;
+        jumlah_bimbingan?: number;
+        status_sempro?: string;
+        status_sidang?: string;
     }[];
     jadwalAktif: {
         id: number;
@@ -41,11 +45,51 @@ const props = defineProps<{
         jam_selesai: string;
         mahasiswa: string;
         nim: string;
-        pembimbing: string;
-        penguji: string;
+        pembimbing: string | null;
+        pembimbing2?: string | null;
+        penguji: string | null;
+        penguji2?: string | null;
         gelombang: number;
     }[];
 }>();
+
+const exportMonitoringCsv = () => {
+    const headers = [
+        'NIM',
+        'Nama',
+        'Judul TA',
+        'Status Judul',
+        'Pembimbing 1',
+        'Pembimbing 2',
+        'Jumlah Bimbingan',
+        'Status Sempro',
+        'Status Sidang',
+    ];
+    const escape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = props.mahasiswaList.map((m) =>
+        [
+            m.nim,
+            m.nama,
+            m.judul ?? '-',
+            statusLabel[m.status_judul] ?? m.status_judul,
+            m.pembimbing1 ?? '-',
+            m.pembimbing2 ?? '-',
+            m.jumlah_bimbingan ?? 0,
+            m.status_sempro ?? '-',
+            m.status_sidang ?? '-',
+        ]
+            .map(escape)
+            .join(','),
+    );
+    const csv = ['\uFEFF' + headers.join(','), ...rows].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'monitoring-kemajuan-ta.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+};
 
 // ─── Label Status ─────────────────────────────────────────────────────────────
 const statusLabel: Record<string, string> = {
@@ -84,7 +128,18 @@ const sidang_aktif = computed(
 <template>
     <Head title="Monitoring Kemajuan TA" />
     <div class="space-y-6">
-        <PageHeaderBox title="Monitoring Kemajuan Tugas Akhir Mahasiswa" />
+        <PageHeaderBox title="Monitoring Kemajuan Tugas Akhir Mahasiswa">
+            <template #action>
+                <button
+                    type="button"
+                    @click="exportMonitoringCsv"
+                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
+                >
+                    <Download class="h-3.5 w-3.5" />
+                    <span>Ekspor CSV</span>
+                </button>
+            </template>
+        </PageHeaderBox>
 
         <!-- ── Kartu Statistik ──────────────────────────────────────────── -->
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -219,12 +274,21 @@ const sidang_aktif = computed(
                             <td
                                 class="px-4 py-2 text-slate-600 dark:text-slate-300"
                             >
-                                {{ j.pembimbing ?? '—' }}
+                                <div>{{ j.pembimbing ?? '—' }}</div>
+                                <div
+                                    v-if="j.pembimbing2"
+                                    class="text-xs text-slate-500"
+                                >
+                                    {{ j.pembimbing2 }}
+                                </div>
                             </td>
                             <td
                                 class="px-4 py-2 text-slate-600 dark:text-slate-300"
                             >
-                                {{ j.penguji ?? '—' }}
+                                <div>1. {{ j.penguji ?? '—' }}</div>
+                                <div class="text-xs text-slate-500">
+                                    2. {{ j.penguji2 ?? '—' }}
+                                </div>
                             </td>
                         </tr>
                     </tbody>
@@ -336,7 +400,11 @@ const sidang_aktif = computed(
                         >
                             <th class="px-4 py-2 font-medium">Mahasiswa</th>
                             <th class="px-4 py-2 font-medium">Judul TA</th>
-                            <th class="px-4 py-2 font-medium">Status</th>
+                            <th class="px-4 py-2 font-medium">Status Judul</th>
+                            <th class="px-4 py-2 text-center font-medium">
+                                Bimbingan
+                            </th>
+                            <th class="px-4 py-2 font-medium">Seminar / TA</th>
                             <th class="px-4 py-2 font-medium">Pembimbing</th>
                         </tr>
                     </thead>
@@ -376,6 +444,31 @@ const sidang_aktif = computed(
                                         m.status_judul
                                     }}
                                 </span>
+                            </td>
+                            <td
+                                class="px-4 py-2 text-center text-xs font-semibold tabular-nums"
+                            >
+                                {{ m.jumlah_bimbingan ?? 0 }} sesi
+                            </td>
+                            <td
+                                class="px-4 py-2 text-xs text-slate-600 dark:text-slate-300"
+                            >
+                                <div>
+                                    Sempro:
+                                    <span class="font-medium capitalize">{{
+                                        (
+                                            m.status_sempro ?? 'belum_daftar'
+                                        ).replace('_', ' ')
+                                    }}</span>
+                                </div>
+                                <div>
+                                    Sidang:
+                                    <span class="font-medium capitalize">{{
+                                        (
+                                            m.status_sidang ?? 'belum_daftar'
+                                        ).replace('_', ' ')
+                                    }}</span>
+                                </div>
                             </td>
                             <td
                                 class="px-4 py-2 text-xs text-slate-600 dark:text-slate-300"

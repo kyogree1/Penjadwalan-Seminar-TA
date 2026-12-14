@@ -20,12 +20,28 @@ import {
 
 const props = defineProps<{
     stats: { pendingBimbingan: number; jadwalUjiCount: number };
+    quota?: { used: number; max: number; available: number };
     mySupervisedStudents?: any[];
     upcomingExams?: any[];
     adviseeStages?: any[];
+    pendingTitles?: any[];
+    periodDeadlines?: any[];
 }>();
 
 const stats = computed(() => props.stats);
+const quota = computed(
+    () =>
+        props.quota ?? {
+            used: props.mySupervisedStudents?.length ?? 0,
+            max: 10,
+            available: Math.max(
+                0,
+                10 - (props.mySupervisedStudents?.length ?? 0),
+            ),
+        },
+);
+const pendingTitles = computed(() => props.pendingTitles ?? []);
+const periodDeadlines = computed(() => props.periodDeadlines ?? []);
 const page = usePage();
 const lecturer = computed(
     () =>
@@ -89,8 +105,8 @@ const adviseeStages = computed(() => props.adviseeStages ?? []);
             />
             <StatCard
                 title="Kapasitas Kuota Dosen"
-                value="5 / 10"
-                subtitle="Tersedia 5 slot bimbingan semester ini"
+                :value="`${quota.used} / ${quota.max}`"
+                :subtitle="`Tersedia ${quota.available} slot bimbingan semester ini`"
                 :icon="GraduationCap"
             />
         </div>
@@ -313,28 +329,29 @@ const adviseeStages = computed(() => props.adviseeStages ?? []);
 
                     <div class="mt-4 space-y-3">
                         <div
+                            v-for="item in pendingTitles"
+                            :key="item.id"
                             class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/50"
                         >
                             <div class="flex items-center justify-between">
                                 <span
                                     class="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-400"
                                 >
-                                    Menunggu review
+                                    {{ item.status }}
                                 </span>
-                                <span class="text-[11px] text-slate-500"
-                                    >18 Okt 2026</span
-                                >
+                                <span class="text-[11px] text-slate-500">{{
+                                    item.tanggal
+                                }}</span>
                             </div>
                             <h4
                                 class="mt-2 text-xs font-bold text-slate-900 dark:text-white"
                             >
-                                Fajar Nugraha (NIM: 11231045)
+                                {{ item.nama }} (NIM: {{ item.nim }})
                             </h4>
                             <p
                                 class="mt-1 line-clamp-1 text-xs text-slate-600 dark:text-slate-300"
                             >
-                                Implementasi Federative Learning pada Sistem
-                                Deteksi Penyakit Tanaman Padi
+                                {{ item.judul }}
                             </p>
                             <div
                                 class="mt-2 flex items-center justify-between pt-1"
@@ -345,11 +362,17 @@ const adviseeStages = computed(() => props.adviseeStages ?? []);
                                     Posisi:
                                     <strong
                                         class="text-slate-700 dark:text-slate-200"
-                                        >Pembimbing 1</strong
+                                        >{{ item.posisi }}</strong
                                     >
                                 </span>
                             </div>
                         </div>
+                        <p
+                            v-if="!pendingTitles.length"
+                            class="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400"
+                        >
+                            Tidak ada usulan judul yang menunggu review Anda.
+                        </p>
                     </div>
                 </Card>
             </div>
@@ -473,29 +496,30 @@ const adviseeStages = computed(() => props.adviseeStages ?? []);
 
                     <div class="mt-3.5 space-y-2 text-xs">
                         <div
+                            v-for="item in periodDeadlines"
+                            :key="item.id"
                             class="flex items-center justify-between rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/50"
                         >
                             <span class="text-slate-700 dark:text-slate-300">
-                                Batas Nilai Sempro Gel. 2
+                                {{ item.label }}
                             </span>
                             <span
-                                class="font-bold text-rose-600 dark:text-rose-400"
+                                class="font-bold"
+                                :class="
+                                    item.isOpen
+                                        ? 'text-rose-600 dark:text-rose-400'
+                                        : 'text-slate-500 dark:text-slate-400'
+                                "
                             >
-                                25 Okt 2026
+                                {{ item.tanggal }}
                             </span>
                         </div>
-                        <div
-                            class="flex items-center justify-between rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/50"
+                        <p
+                            v-if="!periodDeadlines.length"
+                            class="rounded-xl bg-slate-50 p-3 text-center text-xs text-slate-500 dark:bg-slate-800/50 dark:text-slate-400"
                         >
-                            <span class="text-slate-700 dark:text-slate-300">
-                                Penutupan Pendaftaran Sidang
-                            </span>
-                            <span
-                                class="font-bold text-amber-600 dark:text-amber-400"
-                            >
-                                30 Okt 2026
-                            </span>
-                        </div>
+                            Belum ada periode gelombang aktif.
+                        </p>
                     </div>
                 </Card>
             </div>
