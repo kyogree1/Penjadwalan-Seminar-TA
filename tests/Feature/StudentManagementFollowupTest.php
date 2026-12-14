@@ -32,11 +32,12 @@ class StudentManagementFollowupTest extends TestCase
     public function test_crud_preserves_identifiers_and_blocks_academic_history_deletion(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'tendik']));
-        $this->post('/tendik/mahasiswa', ['name' => 'Created', 'email' => 'created@example.test'])->assertSessionHas('success');
+        $this->post('/tendik/mahasiswa', ['name' => 'Created', 'email' => 'created@example.test'])->assertSessionHasErrors(['nim', 'angkatan']);
+        $this->post('/tendik/mahasiswa', ['name' => 'Created', 'email' => 'created@example.test', 'nim' => '11239999', 'angkatan' => '2023'])->assertSessionHas('success');
         $student = User::where('email', 'created@example.test')->firstOrFail();
-        $this->assertNull($student->username);
-        $this->assertNull($student->nim_nip);
-        $this->assertFalse(Hash::check('created@example.test', $student->password));
+        $this->assertSame('11239999', $student->username);
+        $this->assertSame('11239999', $student->nim_nip);
+        $this->assertTrue(Hash::check('11239999', $student->password));
         $this->put('/tendik/mahasiswa/'.$student->id, ['name' => 'Changed', 'email' => 'changed@example.test'])->assertSessionHas('success');
         $this->assertSame('Changed', $student->fresh()->name);
         $this->put('/tendik/mahasiswa/'.$student->id, ['name' => 'Bad', 'email' => 'changed@example.test', 'username' => 'invented'])->assertSessionHasErrors('username');

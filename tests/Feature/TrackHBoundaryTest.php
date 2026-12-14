@@ -25,10 +25,10 @@ class TrackHBoundaryTest extends TestCase
     {
         $tendik = User::factory()->create(['role' => 'tendik']);
         $this->actingAs($tendik)->post('/tendik/mahasiswa', ['name' => 'New student', 'email' => 'new@example.test', 'role' => 'dosen'])->assertSessionHasErrors('role');
-        $this->post('/tendik/mahasiswa', ['name' => 'New student', 'email' => 'new@example.test'])->assertSessionHas('success');
+        $this->post('/tendik/mahasiswa', ['name' => 'New student', 'email' => 'new@example.test', 'nim' => '11238888', 'angkatan' => '2023'])->assertSessionHas('success');
         $student = User::where('email', 'new@example.test')->firstOrFail();
         $this->assertSame('mahasiswa', $student->role);
-        $this->assertNull($student->username);
+        $this->assertSame('11238888', $student->username);
         $this->assertFalse(Hash::check('password123', $student->password));
         $this->put('/tendik/mahasiswa/'.$student->id, ['name' => 'Changed', 'email' => 'changed@example.test'])->assertSessionHas('success');
         $this->get('/tendik/mahasiswa')->assertInertia(fn (Assert $page) => $page->component('Tendik/Mahasiswa')->where('dbStudents.0.name', 'Changed'));

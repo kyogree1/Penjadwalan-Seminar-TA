@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import {
     BookOpen,
     Check,
@@ -24,305 +24,7 @@ import type {
 
 const props = defineProps<LogbookProps>();
 
-const page = usePage();
-const currentUser = computed(() => (page.props.auth as any)?.user);
-const currentDosenName = computed(
-    () => currentUser.value?.name || 'Dra. Nurul Rahmania, M.T.',
-);
-
-// Fallback dataset matching Front-End mockData with the lecturer assigned as supervisor
-const getMockAdvisees = (dosenName: string): LiveAdvisee[] => [
-    {
-        id: 1,
-        nama: 'Muhammad Azka Yunastio',
-        nim: '11231036',
-        judul: 'Penerapan Algoritma Genetika dan Large Language Model pada Sistem Penjadwalan Seminar Tugas Akhir',
-        roleAs: 'Pembimbing 1',
-        pembimbing1: dosenName,
-        pembimbing2: 'Ahmad Faisal Ridwan, S.Kom., M.Kom., Ph.D.',
-        sesiList: [
-            {
-                id: 101,
-                no: 1,
-                tanggal: '2026-08-10',
-                keterangan: 'Bab 1 - Pendahuluan',
-                rangkuman:
-                    'Diskusi rumusan masalah antrian penjadwalan seminar manual di prodi Informatika ITK.',
-                catatanDosen:
-                    'Perkuat rumusan masalah dengan perbandingan jurnal terkait Algoritma Genetika.',
-                status: 'delivered',
-            },
-            {
-                id: 102,
-                no: 2,
-                tanggal: '2026-08-18',
-                keterangan: 'Bab 1 - Batasan Masalah & Variabel',
-                rangkuman:
-                    'Penetapan batasan sistem: penjadwalan tanpa ruangan fisik, fokus kuota dan ketersediaan waktu dosen.',
-                catatanDosen:
-                    'Batasan masalah sudah spesifik. Lanjutkan tinjauan pustaka Bab 2.',
-                status: 'delivered',
-            },
-            {
-                id: 103,
-                no: 3,
-                tanggal: '2026-08-25',
-                keterangan: 'Bab 2 - Tinjauan Pustaka & State of the Art',
-                rangkuman:
-                    'Kajian komparasi penelitian penjadwalan GA 5 tahun terakhir dan metrik evaluasi fitness.',
-                catatanDosen: 'Tambahkan referensi evaluasi NLP untuk chatbot.',
-                status: 'delivered',
-            },
-            {
-                id: 104,
-                no: 4,
-                tanggal: '2026-09-02',
-                keterangan: 'Bab 3 - Representasi Kromosom GA',
-                rangkuman:
-                    'Perancangan kromosom: gen mahasiswa, slot waktu dosen, dan dosen penguji 1 & 2.',
-                catatanDosen:
-                    'Representasi kromosom valid. Tentukan penalty weight untuk bentrok jadwal.',
-                status: 'delivered',
-            },
-            {
-                id: 105,
-                no: 5,
-                tanggal: '2026-09-10',
-                keterangan: 'Bab 3 - Use Case & Activity Diagram',
-                rangkuman:
-                    'Review 21 activity diagram sistem SIPTA IF dan alur swimlane aktor.',
-                catatanDosen: 'Acc maju Seminar Proposal.',
-                status: 'delivered',
-            },
-        ],
-    },
-    {
-        id: 2,
-        nama: 'Hari Yatun Nasifa',
-        nim: '11231030',
-        judul: 'Pengembangan Antarmuka Sistem Informasi Akademik Tugas Akhir Berbasis Desain Komponen Reusable dan Responsif',
-        roleAs: 'Pembimbing 1',
-        pembimbing1: dosenName,
-        pembimbing2: 'Rian Kurniawan, S.Kom., M.Eng.',
-        sesiList: [
-            {
-                id: 201,
-                no: 1,
-                tanggal: '2026-08-12',
-                keterangan: 'Bab 1 - Latar Belakang UI/UX',
-                rangkuman: 'Analisis kebutuhan antarmuka dosen dan mahasiswa.',
-                catatanDosen: 'Perjelas metodologi Human-Centered Design.',
-                status: 'delivered',
-            },
-            {
-                id: 202,
-                no: 2,
-                tanggal: '2026-08-20',
-                keterangan: 'Bab 1 - Rumusan Masalah',
-                rangkuman: 'Fokus responsivitas mobile dan dark mode.',
-                catatanDosen: 'Revisi batasan browser target.',
-                status: 'delivered',
-            },
-            {
-                id: 203,
-                no: 3,
-                tanggal: '2026-08-28',
-                keterangan: 'Bab 2 - Tinjauan Pustaka',
-                rangkuman: 'Komponen reusable di Vue 3 dan Tailwind CSS.',
-                catatanDosen: 'Bagus, lanjutkan.',
-                status: 'delivered',
-            },
-            {
-                id: 204,
-                no: 4,
-                tanggal: '2026-09-05',
-                keterangan: 'Bab 3 - Wireframe & Design System',
-                rangkuman: 'Presentasi mockup dashboard dan halaman bimbingan.',
-                catatanDosen: 'Tingkatkan kontras warna pada status badge.',
-                status: 'process',
-            },
-        ],
-    },
-    {
-        id: 3,
-        nama: 'Junnior Marcellino Polla',
-        nim: '11231034',
-        judul: 'Rancang Bangun Arsitektur Microservices dan Keamanan Data pada Portal Layanan Ujian Tugas Akhir',
-        roleAs: 'Pembimbing 1',
-        pembimbing1: dosenName,
-        pembimbing2: 'Dr. Budi Wicaksono, M.Kom.',
-        sesiList: [
-            {
-                id: 301,
-                no: 1,
-                tanggal: '2026-08-15',
-                keterangan: 'Bab 1 - Pendahuluan',
-                rangkuman:
-                    'Urgensi pemisahan service autentikasi dan service penjadwalan.',
-                catatanDosen: 'Perjelas arsitektur API Gateway.',
-                status: 'delivered',
-            },
-            {
-                id: 302,
-                no: 2,
-                tanggal: '2026-08-26',
-                keterangan: 'Bab 1 - Analisis Ancaman Keamanan',
-                rangkuman: 'Penerapan JWT dan otorisasi RBAC.',
-                catatanDosen: 'Tambahkan mitigasi serangan CSRF & XSS.',
-                status: 'delivered',
-            },
-            {
-                id: 303,
-                no: 3,
-                tanggal: '2026-09-04',
-                keterangan: 'Bab 2 - Tinjauan Pustaka Microservices',
-                rangkuman:
-                    'Perbandingan monolitik vs microservices pada aplikasi akademik.',
-                catatanDosen: 'Cari acuan standar ISO/IEC 25010.',
-                status: 'process',
-            },
-        ],
-    },
-    {
-        id: 4,
-        nama: 'Mochammad Reezqi Pratama',
-        nim: '11231041',
-        judul: 'Optimasi Alokasi Dosen Penguji Ujian Skripsi dengan Pendekatan Constraint Satisfaction Problem dan Algoritma Genetika',
-        roleAs: 'Pembimbing 2',
-        pembimbing1: 'Ahmad Faisal Ridwan, S.Kom., M.Kom., Ph.D.',
-        pembimbing2: dosenName,
-        sesiList: [
-            {
-                id: 401,
-                no: 1,
-                tanggal: '2026-08-08',
-                keterangan: 'Bab 1 - Formulasi Masalah Optimasi',
-                rangkuman:
-                    'Pemodelan hard constraint dan soft constraint pada penjadwalan.',
-                catatanDosen:
-                    'Fokuskan pada kuota dosen dan ketersediaan waktu.',
-                status: 'delivered',
-            },
-            {
-                id: 402,
-                no: 2,
-                tanggal: '2026-08-16',
-                keterangan: 'Bab 1 - Batasan Sistem',
-                rangkuman: 'Penetapan ruang lingkup seminar prodi IF.',
-                catatanDosen: 'Disetujui.',
-                status: 'delivered',
-            },
-            {
-                id: 403,
-                no: 3,
-                tanggal: '2026-08-24',
-                keterangan: 'Bab 2 - Algoritma Genetika',
-                rangkuman: 'Penjelasan Two-point crossover dan mutation rate.',
-                catatanDosen: 'Gunakan mutation rate 3% sesuai literatur.',
-                status: 'delivered',
-            },
-            {
-                id: 404,
-                no: 4,
-                tanggal: '2026-09-01',
-                keterangan: 'Bab 3 - Alur Komputasi AI',
-                rangkuman: 'Diagram alir optimasi penjadwalan GA.',
-                catatanDosen: 'Bagus, lanjutkan.',
-                status: 'delivered',
-            },
-            {
-                id: 405,
-                no: 5,
-                tanggal: '2026-09-09',
-                keterangan: 'Bab 3 - Draf Lengkap',
-                rangkuman: 'Review kelayakan maju sempro.',
-                catatanDosen: 'Acc maju sempro.',
-                status: 'delivered',
-            },
-        ],
-    },
-    {
-        id: 5,
-        nama: 'Akmal Falah Maulana',
-        nim: '11231006',
-        judul: 'Rancang Bangun Frontend Dashboard Monitoring Progres Bimbingan Tugas Akhir Menggunakan Progressive Web Apps',
-        roleAs: 'Pembimbing 1',
-        pembimbing1: dosenName,
-        pembimbing2: 'Dian Permata Sari, S.Kom., M.Kom.',
-        sesiList: [
-            {
-                id: 501,
-                no: 1,
-                tanggal: '2026-08-11',
-                keterangan: 'Bab 1 - Pendahuluan',
-                rangkuman:
-                    'Latar belakang kendala monitoring bimbingan via chat informal.',
-                catatanDosen: 'Perjelas fitur PWA yang akan diimplementasikan.',
-                status: 'delivered',
-            },
-            {
-                id: 502,
-                no: 2,
-                tanggal: '2026-08-19',
-                keterangan: 'Bab 1 - Rumusan Masalah',
-                rangkuman:
-                    'Arsitektur komponen frontend dan sinkronisasi offline.',
-                catatanDosen: 'Disetujui.',
-                status: 'delivered',
-            },
-            {
-                id: 503,
-                no: 3,
-                tanggal: '2026-08-27',
-                keterangan: 'Bab 2 - Service Worker & PWA',
-                rangkuman: 'Tinjauan teknologi caching Service Worker.',
-                catatanDosen: 'Bagus.',
-                status: 'delivered',
-            },
-            {
-                id: 504,
-                no: 4,
-                tanggal: '2026-09-03',
-                keterangan: 'Bab 3 - Desain Wireframe Dashboard',
-                rangkuman: 'Rancangan tata letak kartu progres dan jadwal.',
-                catatanDosen: 'Sederhanakan navigasi di piranti ponsel.',
-                status: 'delivered',
-            },
-            {
-                id: 505,
-                no: 5,
-                tanggal: '2026-09-11',
-                keterangan: 'Bab 3 - Finalisasi Sempro',
-                rangkuman: 'Validasi kelengkapan dokumen sempro.',
-                catatanDosen:
-                    'Disetujui penuh untuk pendaftaran seminar proposal.',
-                status: 'delivered',
-            },
-        ],
-    },
-];
-
-// Reactive advisees list: initialized with props.advisees (if passed & non-empty) or getMockAdvisees
-const advisees = ref<LiveAdvisee[]>(
-    props.advisees && props.advisees.length > 0
-        ? JSON.parse(JSON.stringify(props.advisees))
-        : getMockAdvisees(currentDosenName.value),
-);
-
-const isMockMode = computed(
-    () => !props.advisees || props.advisees.length === 0,
-);
-
-// Keep synchronized if props change from server
-watch(
-    () => props.advisees,
-    (newVal) => {
-        if (newVal && newVal.length > 0) {
-            advisees.value = JSON.parse(JSON.stringify(newVal));
-        }
-    },
-    { deep: true },
-);
+const advisees = computed<LiveAdvisee[]>(() => props.advisees ?? []);
 
 const searchQuery = ref('');
 const filterStatus = ref<'all' | 'siap' | 'proses'>('all');
@@ -510,56 +212,41 @@ const openReviewModal = (log: LiveBimbinganSession) => {
     showApprovalModal.value = true;
 };
 
+const sendParaf = (id: number, status: string, catatan: string | null) => {
+    if (processing.value) return;
+    router.patch(
+        `/dosen/bimbingan/${id}/paraf`,
+        { status, catatan_dosen: catatan },
+        {
+            preserveScroll: true,
+            onStart: () => (processing.value = true),
+            onFinish: () => (processing.value = false),
+            onSuccess: () => {
+                showApprovalModal.value = false;
+                showToast(
+                    'Catatan pembimbing dan status paraf berhasil diperbarui.',
+                );
+            },
+            onError: (e) => (errors.value = e),
+        },
+    );
+};
+
 const submitReview = () => {
     if (!activeLogbookId.value) return;
-
-    // Update locally first
-    if (selectedAdvisee.value) {
-        const sesi = selectedAdvisee.value.sesiList.find(
-            (s) => s.id === activeLogbookId.value,
-        );
-        if (sesi) {
-            sesi.status = isAccBimbingan.value ? 'delivered' : 'process';
-            sesi.catatanDosen = feedbackInput.value;
-        }
-    }
-
-    showToast('Catatan pembimbing dan status paraf berhasil diperbarui.');
-    showApprovalModal.value = false;
-
-    // Send to backend only if not in mock mode
-    if (!isMockMode.value) {
-        router.patch(
-            `/dosen/bimbingan/${activeLogbookId.value}/paraf`,
-            {
-                status: isAccBimbingan.value ? 'delivered' : 'process',
-                catatan_dosen: feedbackInput.value,
-            },
-            { preserveScroll: true, onError: () => {} },
-        );
-    }
+    sendParaf(
+        activeLogbookId.value,
+        isAccBimbingan.value ? 'delivered' : 'process',
+        feedbackInput.value,
+    );
 };
 
-const quickParafSesi = (sesi: LiveBimbinganSession) => {
-    // Update locally immediately
-    sesi.status = 'delivered';
-    if (!sesi.catatanDosen) {
-        sesi.catatanDosen = 'Disetujui pembimbing';
-    }
-    showToast(`Sesi ke-${sesi.no} berhasil diparaf.`);
-
-    // Send to backend only if not in mock mode
-    if (!isMockMode.value) {
-        router.patch(
-            `/dosen/bimbingan/${sesi.id}/paraf`,
-            {
-                status: 'delivered',
-                catatan_dosen: sesi.catatanDosen,
-            },
-            { preserveScroll: true, onError: () => {} },
-        );
-    }
-};
+const quickParafSesi = (sesi: LiveBimbinganSession) =>
+    sendParaf(
+        sesi.id,
+        'delivered',
+        sesi.catatanDosen || 'Disetujui pembimbing',
+    );
 </script>
 
 <template>

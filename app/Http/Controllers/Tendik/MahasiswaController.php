@@ -135,10 +135,25 @@ class MahasiswaController extends Controller
 
     public function store(Request $request)
     {
-        $data = $this->accountData($request);
-        User::create([...$data, 'role' => 'mahasiswa', 'password' => Str::random(40)]);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            'nim' => ['required', 'string', 'max:50', Rule::unique('users', 'username'), Rule::unique('users', 'nim_nip')],
+            'angkatan' => ['required', 'digits:4'],
+            'role' => ['sometimes', Rule::in(['mahasiswa'])],
+        ]);
+        User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'username' => $data['nim'],
+            'nim_nip' => $data['nim'],
+            'angkatan' => $data['angkatan'],
+            'prodi' => 'Informatika',
+            'role' => 'mahasiswa',
+            'password' => bcrypt($data['nim']),
+        ]);
 
-        return redirect()->back()->with('success', 'Akun mahasiswa dibuat. Aktivasi akses memerlukan provisioning terpisah.');
+        return redirect()->back()->with('success', 'Akun mahasiswa dibuat. Login memakai NIM sebagai username dan password awal.');
     }
 
     public function update(Request $request, $id)

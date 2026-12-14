@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { FileText } from 'lucide-vue-next';
 import Button from '@/Components/Button.vue';
-import BerhalanganForm from './BerhalanganForm.vue';
+import BerhalanganForm from '@/Components/BerhalanganForm.vue';
 import type { ScheduleRecord } from '@/types/r2-read-contracts';
 
 const props = defineProps<{ schedule: ScheduleRecord }>();

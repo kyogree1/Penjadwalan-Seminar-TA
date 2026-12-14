@@ -18,6 +18,9 @@ class RescheduleRequest extends Model
         'jenis',
         'alasan',
         'catatan',
+        'tanggal_semula',
+        'jam_mulai_semula',
+        'jam_selesai_semula',
         'tanggal_usulan',
         'jam_mulai_usulan',
         'jam_selesai_usulan',
@@ -31,6 +34,7 @@ class RescheduleRequest extends Model
 
     protected $casts = [
         'tanggal_usulan' => 'date',
+        'tanggal_semula' => 'date',
         'diputuskan_at' => 'datetime',
     ];
 

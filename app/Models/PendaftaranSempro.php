@@ -26,10 +26,13 @@ class PendaftaranSempro extends Model
         'skor_iaet',
         'gelombang',
         'status',
+        'diverifikasi_tendik_at',
         'catatan',
         'status_akademik',
         'catatan_kaprodi',
     ];
+
+    protected $casts = ['diverifikasi_tendik_at' => 'datetime'];
 
     public function mahasiswa(): BelongsTo
     {

@@ -7,6 +7,7 @@ use App\Models\Notification;
 use App\Models\PendaftaranSempro;
 use App\Models\PendaftaranSidang;
 use App\Models\PengajuanJudul;
+use App\Models\Penilaian;
 use App\Models\Penjadwalan;
 use App\Models\RescheduleRequest;
 use App\Models\SchedulePeriod;
@@ -85,15 +86,7 @@ class PersetujuanController extends Controller
 
                 if ($penilaian->isNotEmpty()) {
                     $nilaiAvg = round($penilaian->avg('nilai'), 2);
-                    $nilaiHuruf = match (true) {
-                        $nilaiAvg >= 85 => 'A',
-                        $nilaiAvg >= 80 => 'AB',
-                        $nilaiAvg >= 75 => 'B',
-                        $nilaiAvg >= 70 => 'BC',
-                        $nilaiAvg >= 65 => 'C',
-                        $nilaiAvg >= 50 => 'D',
-                        default => 'E',
-                    };
+                    $nilaiHuruf = Penilaian::huruf($nilaiAvg);
                 }
 
                 $sidangArr = $sidang->toArray();
@@ -135,7 +128,9 @@ class PersetujuanController extends Controller
 
                 $dosenRole = 'Penguji 1';
                 if ($exam && $pemohon) {
-                    if ($pemohon->id === $exam->pembimbing_1_id) {
+                    if ($pemohon->id === $exam->mahasiswa_id) {
+                        $dosenRole = 'Mahasiswa';
+                    } elseif ($pemohon->id === $exam->pembimbing_1_id) {
                         $dosenRole = 'Pembimbing 1';
                     } elseif ($pemohon->id === $exam->pembimbing_2_id) {
                         $dosenRole = 'Pembimbing 2';
@@ -149,10 +144,13 @@ class PersetujuanController extends Controller
                     $angkatan = '20'.substr((string) $mahasiswa->nim_nip, 2, 2);
                 }
 
-                $jadwalLamaHari = $exam?->tanggal?->translatedFormat('l');
-                $jadwalLamaTgl = $exam?->tanggal?->translatedFormat('d M Y');
-                $jadwalLamaMulai = $exam?->jam_mulai ? substr($exam->jam_mulai, 0, 5) : null;
-                $jadwalLamaSelesai = $exam?->jam_selesai ? substr($exam->jam_selesai, 0, 5) : null;
+                $tanggalLama = $req->tanggal_semula ?? $exam?->tanggal;
+                $mulaiLama = $req->jam_mulai_semula ?? $exam?->jam_mulai;
+                $selesaiLama = $req->jam_selesai_semula ?? $exam?->jam_selesai;
+                $jadwalLamaHari = $tanggalLama?->translatedFormat('l');
+                $jadwalLamaTgl = $tanggalLama?->translatedFormat('d M Y');
+                $jadwalLamaMulai = $mulaiLama ? substr($mulaiLama, 0, 5) : null;
+                $jadwalLamaSelesai = $selesaiLama ? substr($selesaiLama, 0, 5) : null;
 
                 $usulanHari = $req->tanggal_usulan?->translatedFormat('l');
                 $usulanTgl = $req->tanggal_usulan?->translatedFormat('d M Y');
@@ -230,7 +228,9 @@ class PersetujuanController extends Controller
                     }
                 }
                 $slots = collect(array_merge($period?->slots ?? [], $after))
-                    ->filter(fn ($slot) => $slot['tanggal'] >= $today && ! ($slot['tanggal'] === $base['tanggal'] && $slot['jam_mulai'] === $base['jam_mulai']))
+                    ->unique(fn ($slot) => $slot['tanggal'].$slot['jam_mulai'])
+                    ->filter(fn ($slot) => $slot['tanggal'] >= $today && ! ($slot['tanggal'] === $base['tanggal'] && $slot['jam_mulai'] === $base['jam_mulai'])
+                        && ! ($slot['tanggal'] === $req->tanggal_usulan?->format('Y-m-d') && $slot['jam_mulai'] === $req->jam_mulai_usulan))
                     ->filter(fn ($slot) => ! $optimizer->conflicts(array_merge($base, $slot), $others) && ! $optimizer->slotTaken(array_merge($base, $slot), $others))
                     ->sortBy(fn ($slot) => $slot['tanggal'].$slot['jam_mulai'])
                     ->take(5)->values()->all();

@@ -111,7 +111,7 @@ const sidebarCollapsed = ref(false);
                 <main
                     id="main-content"
                     tabindex="-1"
-                    class="min-w-0 flex-1 p-4 lg:p-8"
+                    class="min-w-0 flex-1 p-4 pb-24 lg:p-8 lg:pb-24"
                 >
                     <slot />
                 </main>

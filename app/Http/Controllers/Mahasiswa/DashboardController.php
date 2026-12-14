@@ -7,6 +7,7 @@ use App\Models\Bimbingan;
 use App\Models\PendaftaranSempro;
 use App\Models\PendaftaranSidang;
 use App\Models\PengajuanJudul;
+use App\Models\Penilaian;
 use App\Models\Penjadwalan;
 use App\Models\SchedulePeriod;
 use Carbon\Carbon;
@@ -42,8 +43,8 @@ class DashboardController extends Controller
                     'id' => (string) $period->id,
                     'type' => $period->tipe,
                     'title' => $period->name,
-                    'semester' => 'Genap',
-                    'academicYear' => '2025/2026',
+                    'semester' => $period->semester,
+                    'academicYear' => $period->start_date->month >= 7 ? $period->start_date->year.'/'.($period->start_date->year + 1) : ($period->start_date->year - 1).'/'.$period->start_date->year,
                     'gelombang' => (string) $period->gelombang,
                     'startDate' => $start,
                     'endDate' => $end,
@@ -71,12 +72,34 @@ class DashboardController extends Controller
             ->count();
 
         // Only this student's published exams belong in the personal agenda.
-        $jadwalList = Penjadwalan::with(['pembimbing1:id,name', 'pembimbing2:id,name', 'penguji1:id,name', 'penguji2:id,name'])
+        $jadwalList = Penjadwalan::with(['pembimbing1:id,name', 'pembimbing2:id,name', 'penguji1:id,name', 'penguji2:id,name', 'penilaian.dosen:id,name'])
             ->where('mahasiswa_id', $user->id)
-            ->where('status', 'terpublikasi')
+            ->whereIn('status', ['terpublikasi', 'selesai'])
             ->orderBy('tanggal')->orderBy('jam_mulai')->orderBy('id')
             ->get();
         $jadwalAktif = $jadwalList->last();
+
+        $assessments = $jadwalList->map(function (Penjadwalan $exam) {
+            $scores = $exam->penilaian->whereIn('dosen_id', $exam->examinerIds());
+            if ($scores->count() < 2) {
+                return null;
+            }
+            $nilai = round($scores->avg('nilai'), 2);
+
+            return [
+                'id' => (string) $exam->id,
+                'tipe' => $exam->tipe,
+                'title' => $exam->tipe === 'sempro' ? 'Seminar Proposal' : 'Sidang Tugas Akhir',
+                'period' => 'Gelombang '.$exam->gelombang.' · '.$exam->tanggal->translatedFormat('d M Y'),
+                'pembimbing' => collect([$exam->pembimbing1?->name, $exam->pembimbing2?->name])->filter()->join(', '),
+                'penguji' => collect([$exam->penguji1?->name, $exam->penguji2?->name])->filter()->values(),
+                'status' => $nilai >= 50 ? 'Lulus' : 'Tidak Lulus',
+                'finalScore' => $nilai,
+                'grade' => Penilaian::huruf($nilai),
+                'examinerNotes' => $scores->map(fn (Penilaian $p) => ['by' => $p->dosen?->name ?? 'Dosen Penguji', 'nilai' => $p->nilai, 'note' => $p->catatan ?: '-'])->values(),
+            ];
+        })->filter()->values();
+        $nilaiAkhir = fn (string $tipe) => $assessments->firstWhere('tipe', $tipe)['finalScore'] ?? null;
 
         // 4. Hitung Roadmap Sempro
         $semproSteps = [
@@ -106,7 +129,7 @@ class DashboardController extends Controller
                     default => 'pending',
                 },
                 'date' => match ($sempro?->status) {
-                    'selesai' => 'Selesai (nilai belum tersedia)',
+                    'selesai' => ($n = $nilaiAkhir('sempro')) !== null ? 'Nilai akhir '.$n : 'Selesai (nilai belum tersedia)',
                     'terjadwal' => 'Terjadwal',
                     default => 'Belum seminar',
                 },
@@ -146,7 +169,7 @@ class DashboardController extends Controller
                     default => 'pending',
                 },
                 'date' => match ($sidang?->status) {
-                    'selesai' => 'Selesai (nilai belum tersedia)',
+                    'selesai' => ($n = $nilaiAkhir('sidang')) !== null ? 'Nilai akhir '.$n : 'Selesai (nilai belum tersedia)',
                     'terjadwal' => 'Terjadwal',
                     default => 'Belum sidang',
                 },
@@ -169,6 +192,7 @@ class DashboardController extends Controller
             'dbJadwalList' => $jadwalList,
             'dbSemproSteps' => $semproSteps,
             'dbSidangSteps' => $sidangSteps,
+            'assessments' => $assessments,
         ]);
     }
 }

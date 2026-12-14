@@ -221,6 +221,7 @@ class WorkflowFixesTest extends TestCase
                 'gelombang' => 1,
                 'status' => $status,
                 'status_akademik' => $statusAkademik,
+                'diverifikasi_tendik_at' => $status === 'verifikasi_tendik' ? now() : null,
             ]);
         };
 

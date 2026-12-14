@@ -196,6 +196,16 @@ class R4SchedulingTest extends TestCase
         $this->post('/kaprodi/penjadwalan/periods', ['name' => 'Early', 'tipe' => 'sempro', 'gelombang' => 5, 'tutup_pendaftaran' => '2026-12-11', 'start_date' => '2026-12-11', 'end_date' => '2026-12-20'])->assertSessionHasErrors('start_date');
     }
 
+    public function test_open_period_with_past_close_date_is_rejected_instead_of_staying_open_forever(): void
+    {
+        [$period] = $this->fixture();
+        $data = $period->only(['name', 'tipe', 'gelombang']) + ['start_date' => $period->start_date->format('Y-m-d'), 'end_date' => $period->end_date->format('Y-m-d')];
+
+        $this->patch('/kaprodi/penjadwalan/periods/'.$period->id, $data + ['is_open' => true, 'tutup_pendaftaran' => '2026-09-30'])->assertSessionHasErrors('tutup_pendaftaran');
+        $this->patch('/kaprodi/penjadwalan/periods/'.$period->id, $data + ['is_open' => false, 'tutup_pendaftaran' => '2026-09-30'])->assertSessionHas('success');
+        $this->assertSame('2026-09-30', $period->fresh()->tutup_pendaftaran->format('Y-m-d'));
+    }
+
     public function test_editing_period_without_slots_keeps_existing_slots(): void
     {
         [$period] = $this->fixture();

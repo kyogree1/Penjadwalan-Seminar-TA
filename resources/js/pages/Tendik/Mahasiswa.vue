@@ -38,7 +38,7 @@ import type {
 const props = defineProps<TendikStudentProps>();
 const managementMode = ref<'create' | 'edit' | 'delete' | null>(null);
 const managementId = ref<number | null>(null);
-const accountForm = ref({ name: '', email: '' });
+const accountForm = ref({ name: '', email: '', nim: '', angkatan: '' });
 const managing = ref(false);
 const managementError = ref('');
 const managementSuccess = ref('');
@@ -55,6 +55,8 @@ const openManagement = (
     accountForm.value = {
         name: student?.name ?? '',
         email: student?.email ?? '',
+        nim: '',
+        angkatan: '',
     };
     managementError.value = '';
     managementSuccess.value = '';
@@ -104,7 +106,7 @@ const submitManagement = () => {
     else if (managementMode.value === 'edit')
         router.put(
             `/tendik/mahasiswa/${managementId.value}`,
-            { ...accountForm.value },
+            { name: accountForm.value.name, email: accountForm.value.email },
             options,
         );
     else router.delete(`/tendik/mahasiswa/${managementId.value}`, options);
@@ -665,7 +667,9 @@ const executeResetPassword = () => {
                 {{
                     managementMode === 'delete'
                         ? 'Konfirmasi penghapusan akun mahasiswa dari direktori prodi.'
-                        : 'Hanya nama dan email dapat dikelola. Username/NIM login terikat akun akademik.'
+                        : managementMode === 'create'
+                          ? 'NIM menjadi username dan password awal untuk login.'
+                          : 'Hanya nama dan email dapat dikelola. Username/NIM login terikat akun akademik.'
                 }}
             </p>
 
@@ -732,6 +736,38 @@ const executeResetPassword = () => {
                                 :disabled="managing"
                                 maxlength="255"
                                 placeholder="Masukkan nama lengkap mahasiswa..."
+                                class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-xs text-slate-900 placeholder:text-slate-500 focus:border-blue-500 focus:bg-white focus:outline-hidden dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+                            />
+                        </label>
+                    </div>
+
+                    <div
+                        v-if="managementMode === 'create'"
+                        class="grid grid-cols-2 gap-3"
+                    >
+                        <label
+                            class="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                            NIM
+                            <input
+                                v-model="accountForm.nim"
+                                :disabled="managing"
+                                inputmode="numeric"
+                                maxlength="50"
+                                placeholder="11231036"
+                                class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-xs text-slate-900 placeholder:text-slate-500 focus:border-blue-500 focus:bg-white focus:outline-hidden dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+                            />
+                        </label>
+                        <label
+                            class="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                            Angkatan
+                            <input
+                                v-model="accountForm.angkatan"
+                                :disabled="managing"
+                                inputmode="numeric"
+                                maxlength="4"
+                                placeholder="2023"
                                 class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-xs text-slate-900 placeholder:text-slate-500 focus:border-blue-500 focus:bg-white focus:outline-hidden dark:border-slate-800 dark:bg-slate-900 dark:text-white"
                             />
                         </label>

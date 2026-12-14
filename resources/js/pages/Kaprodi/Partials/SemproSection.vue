@@ -43,7 +43,6 @@ export interface SemproStudentItem {
     penguji1: string;
     penguji1MatchScore: number;
     penguji2: string;
-    hari: string;
     tanggal: string;
     mulai: string;
     selesai: string;
@@ -171,11 +170,9 @@ watch(
                                 return 'Ditolak oleh Kaprodi';
                             if (item.status_akademik === 'revisi')
                                 return 'Revisi oleh Kaprodi';
-                            const byTendik = [
-                                'verifikasi_tendik',
-                                'terjadwal',
-                                'selesai',
-                            ].includes(item.status);
+                            const byTendik = Boolean(
+                                item.diverifikasi_tendik_at,
+                            );
                             const byKoor = item.status_akademik === 'disetujui';
                             if (byTendik && byKoor)
                                 return 'Disetujui oleh Tendik & Kaprodi';
@@ -194,16 +191,9 @@ watch(
                         penguji1: item.penguji1 || '-',
                         penguji1MatchScore: 50,
                         penguji2: item.penguji2 || '-',
-                        hari: item.tanggal
-                            ? item.tanggal.split(',')[0]
-                            : 'Senin',
                         tanggal: item.tanggal || '—',
-                        mulai: item.waktu
-                            ? item.waktu.split(' - ')[0]
-                            : '09:00',
-                        selesai: item.waktu
-                            ? item.waktu.split(' - ')[1]
-                            : '10:30',
+                        mulai: item.waktu ? item.waktu.split(' - ')[0] : '',
+                        selesai: item.waktu ? item.waktu.split(' - ')[1] : '',
                         files: [
                             item.proposal_file
                                 ? {
@@ -259,32 +249,7 @@ watch(
 );
 
 // Guarantee current logged-in user is one of the examiners in Mahasiswa Uji
-const displayStudentsList = computed(() => {
-    return studentsList.value.map((s) => {
-        if (s.roleTab === 'uji') {
-            if (s.id % 2 === 0) {
-                return {
-                    ...s,
-                    penguji1: currentUserName.value,
-                    penguji2:
-                        s.penguji2 === currentUserName.value
-                            ? 'Dian Permata Sari, S.Kom., M.Kom.'
-                            : s.penguji2,
-                };
-            } else {
-                return {
-                    ...s,
-                    penguji1:
-                        s.penguji1 === currentUserName.value
-                            ? 'Dr. Budi Wicaksono, M.Kom.'
-                            : s.penguji1,
-                    penguji2: currentUserName.value,
-                };
-            }
-        }
-        return s;
-    });
-});
+const displayStudentsList = studentsList;
 
 // Tab Counts
 const bimbinganCount = computed(
@@ -295,12 +260,6 @@ const bimbinganCount = computed(
 const ujiCount = computed(
     () => displayStudentsList.value.filter((s) => s.roleTab === 'uji').length,
 );
-
-// Attendance confirmation per student ID (grounding the Dosen Penguji status)
-const confirmedAttendance = ref<Record<number, boolean>>({});
-
-// Active reschedule requests per student ID
-const rescheduledStudents = ref<Record<number, boolean>>({});
 
 // 4 KPI Summary Counts (Harmonized with Sidang TA)
 const totalSemproCount = computed(() => displayStudentsList.value.length);
@@ -319,32 +278,6 @@ const selesaiDinilaiCount = computed(
             (s) => s.nilai && s.nilai !== '-' && s.nilai !== '',
         ).length,
 );
-const konfirmasiHadirCount = computed(
-    () =>
-        displayStudentsList.value.filter(
-            (s) => !!confirmedAttendance.value[s.id],
-        ).length,
-);
-const ajuanRescheduleCount = computed(
-    () =>
-        displayStudentsList.value.filter(
-            (s) => !!rescheduledStudents.value[s.id],
-        ).length,
-);
-const bimbinganRescheduleCount = computed(
-    () =>
-        displayStudentsList.value.filter(
-            (s) =>
-                s.roleTab === 'bimbingan' && !!rescheduledStudents.value[s.id],
-        ).length,
-);
-const ujiRescheduleCount = computed(
-    () =>
-        displayStudentsList.value.filter(
-            (s) => s.roleTab === 'uji' && !!rescheduledStudents.value[s.id],
-        ).length,
-);
-
 // Unique Angkatan list for filter dropdown
 const angkatanOptions = computed(() => {
     const set = new Set<string>();
@@ -596,91 +529,6 @@ const submitNilaiSempro = () => {
     );
 };
 
-// Modal Reschedule Jadwal (Dosen: "Melihat Jadwal Seminar extend mengajukan reschedule")
-const isModalRescheduleOpen = ref(false);
-const formReschedule = ref({
-    alasan: 'Bentrok Jadwal Mengajar / Kuliah',
-    catatan: '',
-    usulanHari: 'Rabu',
-    usulanWaktu: '13:00 - 14:30 WITA',
-});
-
-const openModalReschedule = (student: SemproStudentItem) => {
-    if (!student) return;
-    formReschedule.value = {
-        alasan: 'Bentrok Jadwal Mengajar / Kuliah',
-        catatan: '',
-        usulanHari: 'Rabu',
-        usulanWaktu: '13:00 - 14:30 WITA',
-    };
-    isModalRescheduleOpen.value = true;
-};
-
-const submitReschedule = () => {
-    if (!selectedStudent.value) return;
-    const target = selectedStudent.value;
-    if (!target.penjadwalan_id) {
-        rescheduledStudents.value[target.id] = true;
-        showToast(
-            `Permohonan reschedule untuk "${target.nama}" berhasil dikirimkan ke Koorprodi.`,
-        );
-        isModalRescheduleOpen.value = false;
-        return;
-    }
-    router.post(
-        '/pengajuan/reschedule',
-        {
-            penjadwalan_id: target.penjadwalan_id,
-            alasan: formReschedule.value.alasan,
-            catatan: formReschedule.value.catatan || undefined,
-        },
-        {
-            preserveScroll: true,
-            onSuccess: () => {
-                rescheduledStudents.value[target.id] = true;
-                showToast(
-                    `Permohonan reschedule untuk "${target.nama}" berhasil dikirimkan ke Koorprodi.`,
-                );
-                isModalRescheduleOpen.value = false;
-            },
-            onError: (errs) => {
-                const msg =
-                    Object.values(errs).join(' ') ||
-                    'Gagal mengajukan reschedule.';
-                showToast(msg, true);
-            },
-        },
-    );
-};
-
-const cancelReschedule = (student: SemproStudentItem) => {
-    if (!student) return;
-    delete rescheduledStudents.value[student.id];
-    showToast(
-        `Pengajuan reschedule untuk "${student.nama}" berhasil dibatalkan.`,
-    );
-};
-
-const toggleKonfirmasiHadir = (studentId: number) => {
-    confirmedAttendance.value[studentId] =
-        !confirmedAttendance.value[studentId];
-    if (confirmedAttendance.value[studentId]) {
-        showToast('Kehadiran seminar proposal berhasil dikonfirmasi!');
-    } else {
-        showToast('Konfirmasi kehadiran dibatalkan.');
-    }
-};
-
-const isPengujiConfirmed = (
-    student: SemproStudentItem,
-    pengujiName: string,
-) => {
-    if (pengujiName === currentUserName.value) {
-        return !!confirmedAttendance.value[student.id];
-    }
-    return student.id % 2 === 1;
-};
-
 // Badge helper classes (Strictly NO DOTS beside text!)
 const getStatusBerkasClass = (status: string) => {
     const s = status.toLowerCase();
@@ -753,37 +601,19 @@ const getPersetujuanClass = (persetujuan: string) => {
         <!-- 4 KPI SUMMARY CARDS -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
-                :title="
-                    isKoorprodi
-                        ? 'Total Pendaftar Sempro'
-                        : 'Total Mahasiswa Sempro'
-                "
+                title="Total Pendaftar Sempro"
                 :value="`${totalSemproCount} mhs`"
                 :icon="GraduationCap"
             />
             <StatCard
-                :title="
-                    isKoorprodi ? 'Jadwal Tervalidasi' : 'Konfirmasi Kehadiran'
-                "
-                :value="
-                    isKoorprodi
-                        ? `${terjadwalCount} mhs`
-                        : `${konfirmasiHadirCount} mhs`
-                "
-                :icon="isKoorprodi ? Calendar : CheckCircle2"
+                title="Jadwal Tervalidasi"
+                :value="`${terjadwalCount} mhs`"
+                :icon="Calendar"
             />
             <StatCard
-                :title="
-                    isKoorprodi
-                        ? 'Menunggu Validasi'
-                        : 'Ajuan Reschedule Jadwal'
-                "
-                :value="
-                    isKoorprodi
-                        ? `${pendingValidationCount} mhs`
-                        : `${ajuanRescheduleCount} pengajuan`
-                "
-                :icon="isKoorprodi ? Clock : CalendarClock"
+                title="Menunggu Validasi"
+                :value="`${pendingValidationCount} mhs`"
+                :icon="Clock"
             />
             <StatCard
                 title="Selesai Dinilai"
@@ -877,17 +707,6 @@ const getPersetujuanClass = (persetujuan: string) => {
                             >
                                 {{ bimbinganCount }}
                             </span>
-                            <span
-                                v-if="bimbinganRescheduleCount > 0"
-                                class="rounded-full px-1.5 py-0.5 text-[9px] font-bold"
-                                :class="
-                                    activeTab === 'bimbingan'
-                                        ? 'bg-amber-400 text-amber-950'
-                                        : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                                "
-                            >
-                                {{ bimbinganRescheduleCount }} Reschedule
-                            </span>
                         </button>
                         <button
                             type="button"
@@ -909,17 +728,6 @@ const getPersetujuanClass = (persetujuan: string) => {
                                 "
                             >
                                 {{ ujiCount }}
-                            </span>
-                            <span
-                                v-if="ujiRescheduleCount > 0"
-                                class="rounded-full px-1.5 py-0.5 text-[9px] font-bold"
-                                :class="
-                                    activeTab === 'uji'
-                                        ? 'bg-amber-400 text-amber-950'
-                                        : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                                "
-                            >
-                                {{ ujiRescheduleCount }} Reschedule
                             </span>
                         </button>
                     </div>
@@ -1269,10 +1077,10 @@ const getPersetujuanClass = (persetujuan: string) => {
                             <span>Dosen Penguji</span>
                         </h3>
                         <span
-                            v-if="selectedStudent"
+                            v-if="selectedStudent?.mulai"
                             class="rounded-md border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
                         >
-                            Terjadwal (GA)
+                            Terjadwal
                         </span>
                     </div>
 
@@ -1290,37 +1098,11 @@ const getPersetujuanClass = (persetujuan: string) => {
                                 >
                                     Penguji 1 (Ketua)
                                 </span>
-                                <span
-                                    class="rounded bg-blue-50 px-1.5 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-300"
-                                >
-                                    {{ selectedStudent.penguji1MatchScore }}%
-                                    Match KBK
-                                </span>
                             </div>
                             <p
                                 class="text-xs font-bold text-black dark:text-white"
                             >
                                 {{ selectedStudent.penguji1 }}
-                            </p>
-                            <p
-                                class="text-[11px] font-bold"
-                                :class="
-                                    isPengujiConfirmed(
-                                        selectedStudent,
-                                        selectedStudent.penguji1,
-                                    )
-                                        ? 'text-emerald-600 dark:text-emerald-400'
-                                        : 'text-amber-600 dark:text-amber-400'
-                                "
-                            >
-                                {{
-                                    isPengujiConfirmed(
-                                        selectedStudent,
-                                        selectedStudent.penguji1,
-                                    )
-                                        ? '✓ Konfirmasi Hadir'
-                                        : 'Menunggu Konfirmasi'
-                                }}
                             </p>
                         </div>
 
@@ -1336,26 +1118,6 @@ const getPersetujuanClass = (persetujuan: string) => {
                                 class="text-xs font-bold text-black dark:text-white"
                             >
                                 {{ selectedStudent.penguji2 }}
-                            </p>
-                            <p
-                                class="text-[11px] font-bold"
-                                :class="
-                                    isPengujiConfirmed(
-                                        selectedStudent,
-                                        selectedStudent.penguji2,
-                                    )
-                                        ? 'text-emerald-600 dark:text-emerald-400'
-                                        : 'text-amber-600 dark:text-amber-400'
-                                "
-                            >
-                                {{
-                                    isPengujiConfirmed(
-                                        selectedStudent,
-                                        selectedStudent.penguji2,
-                                    )
-                                        ? '✓ Konfirmasi Hadir'
-                                        : 'Menunggu Konfirmasi'
-                                }}
                             </p>
                         </div>
                     </div>
@@ -1404,7 +1166,6 @@ const getPersetujuanClass = (persetujuan: string) => {
                                 <strong
                                     class="font-bold text-black dark:text-white"
                                 >
-                                    {{ selectedStudent.hari }},
                                     {{ selectedStudent.tanggal }}
                                 </strong>
                             </div>
@@ -1416,100 +1177,12 @@ const getPersetujuanClass = (persetujuan: string) => {
                                 <strong
                                     class="font-bold text-blue-700 dark:text-blue-400"
                                 >
-                                    {{ selectedStudent.mulai }} -
-                                    {{ selectedStudent.selesai }} WITA
+                                    {{
+                                        selectedStudent.mulai
+                                            ? `${selectedStudent.mulai} - ${selectedStudent.selesai} WITA`
+                                            : '—'
+                                    }}
                                 </strong>
-                            </div>
-                            <div
-                                class="border-t border-slate-200/50 pt-2 text-[11px] font-bold text-emerald-700 dark:border-slate-700/50 dark:text-emerald-400"
-                            >
-                                <span>✓ Bebas kendala ruangan</span>
-                            </div>
-
-                            <!-- Status Pengajuan Reschedule Banner -->
-                            <div
-                                v-if="rescheduledStudents[selectedStudent.id]"
-                                class="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/80 p-2.5 text-[11px] font-medium text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300"
-                            >
-                                <Clock
-                                    class="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
-                                />
-                                <span v-if="!isKoorprodi"
-                                    >Pengajuan reschedule telah dikirimkan ke
-                                    Koorprodi (Menunggu persetujuan).</span
-                                >
-                                <span v-else
-                                    >Dosen mengajukan permohonan reschedule
-                                    untuk seminar ini. Silakan tinjau pada menu
-                                    <Link
-                                        href="/kaprodi/persetujuan?section=reschedule"
-                                        class="font-bold text-amber-800 underline hover:text-amber-950 dark:text-amber-200 dark:hover:text-amber-100"
-                                        >Reschedule</Link
-                                    >.
-                                </span>
-                            </div>
-
-                            <!-- Actions Jadwal Dosen (Bisa diajukan baik pada Bimbingan maupun Uji) -->
-                            <div
-                                v-if="
-                                    !isKoorprodi ||
-                                    selectedStudent.roleTab === 'uji'
-                                "
-                                class="space-y-2 border-t border-slate-200/50 pt-2 dark:border-slate-700/50"
-                            >
-                                <!-- Toggle Reschedule / Batalkan Reschedule (Hanya Dosen yang minta reschedule, Koorprodi menyetujui di menu Reschedule) -->
-                                <template v-if="!isKoorprodi">
-                                    <button
-                                        v-if="
-                                            rescheduledStudents[
-                                                selectedStudent.id
-                                            ]
-                                        "
-                                        type="button"
-                                        @click="
-                                            cancelReschedule(selectedStudent)
-                                        "
-                                        class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300"
-                                    >
-                                        <X class="h-3.5 w-3.5" />
-                                        <span>Batalkan Reschedule</span>
-                                    </button>
-                                    <button
-                                        v-else
-                                        type="button"
-                                        @click="
-                                            openModalReschedule(selectedStudent)
-                                        "
-                                        class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 py-2 text-xs font-bold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300"
-                                    >
-                                        <CalendarClock class="h-3.5 w-3.5" />
-                                        <span>Ajukan Reschedule Jadwal</span>
-                                    </button>
-                                </template>
-
-                                <!-- Konfirmasi Hadir hanya jika dosen penguji di tab uji -->
-                                <button
-                                    v-if="selectedStudent.roleTab === 'uji'"
-                                    type="button"
-                                    @click="
-                                        toggleKonfirmasiHadir(
-                                            selectedStudent.id,
-                                        )
-                                    "
-                                    class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition-all"
-                                    :class="[
-                                        confirmedAttendance[selectedStudent.id]
-                                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                            : 'border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100 dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-300',
-                                    ]"
-                                >
-                                    <CheckCircle2 class="h-3.5 w-3.5" />
-                                    <span>{{
-                                        confirmedAttendance[selectedStudent.id]
-                                            ? 'Kehadiran Terkonfirmasi'
-                                            : 'Konfirmasi Hadir'
-                                    }}</span>
-                                </button>
                             </div>
                         </div>
                     </div>
@@ -1827,135 +1500,6 @@ const getPersetujuanClass = (persetujuan: string) => {
                         class="cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-blue-700 active:scale-95"
                     >
                         Simpan Nilai
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- MODAL FORM: PENGAJUAN RESCHEDULE JADWAL (Proposal: "Dosen: Melihat Jadwal Seminar extend mengajukan reschedule") -->
-        <div
-            v-if="isModalRescheduleOpen"
-            class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4 backdrop-blur-xs"
-        >
-            <div
-                class="w-full max-w-md space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
-            >
-                <div
-                    class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800"
-                >
-                    <h3
-                        class="text-base font-extrabold text-black dark:text-white"
-                    >
-                        Pengajuan Reschedule Seminar
-                    </h3>
-                    <button
-                        type="button"
-                        @click="isModalRescheduleOpen = false"
-                        class="cursor-pointer text-black hover:text-slate-600 dark:text-slate-400 dark:hover:text-white"
-                    >
-                        ✕
-                    </button>
-                </div>
-
-                <div v-if="selectedStudent" class="space-y-4 text-xs">
-                    <div
-                        class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700/60 dark:bg-slate-800/50"
-                    >
-                        <p class="font-bold text-black dark:text-white">
-                            Mahasiswa: {{ selectedStudent.nama }}
-                        </p>
-                        <p
-                            class="text-[11px] font-normal text-black dark:text-slate-300"
-                        >
-                            Jadwal Saat Ini: {{ selectedStudent.hari }},
-                            {{ selectedStudent.tanggal }} ({{
-                                selectedStudent.mulai
-                            }}
-                            - {{ selectedStudent.selesai }} WITA)
-                        </p>
-                    </div>
-
-                    <!-- Alasan Reschedule -->
-                    <div class="space-y-1">
-                        <label class="font-bold text-black dark:text-slate-300">
-                            Alasan Berhalangan / Reschedule
-                            <span class="text-rose-500">*</span>
-                        </label>
-                        <select
-                            v-model="formReschedule.alasan"
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs font-semibold text-black focus:border-blue-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                        >
-                            <option value="Bentrok Jadwal Mengajar / Kuliah">
-                                Bentrok Jadwal Mengajar / Kuliah
-                            </option>
-                            <option value="Tugas Dinas Luar / Konferensi">
-                                Tugas Dinas Luar / Konferensi
-                            </option>
-                            <option value="Keperluan Akademik Lain">
-                                Keperluan Akademik Lain
-                            </option>
-                            <option value="Izin / Sakit">Izin / Sakit</option>
-                        </select>
-                    </div>
-
-                    <!-- Usulan Hari & Waktu -->
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="space-y-1">
-                            <label
-                                class="font-bold text-black dark:text-slate-300"
-                                >Usulan Hari</label
-                            >
-                            <input
-                                v-model="formReschedule.usulanHari"
-                                type="text"
-                                placeholder="Contoh: Rabu"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-black focus:border-blue-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                            />
-                        </div>
-                        <div class="space-y-1">
-                            <label
-                                class="font-bold text-black dark:text-slate-300"
-                                >Usulan Jam</label
-                            >
-                            <input
-                                v-model="formReschedule.usulanWaktu"
-                                type="text"
-                                placeholder="Contoh: 13:00 - 14:30"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-black focus:border-blue-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                            />
-                        </div>
-                    </div>
-
-                    <!-- Catatan Tambahan -->
-                    <div class="space-y-1">
-                        <label class="font-bold text-black dark:text-slate-300"
-                            >Catatan Tambahan untuk Koorprodi</label
-                        >
-                        <textarea
-                            v-model="formReschedule.catatan"
-                            rows="2"
-                            placeholder="Tuliskan keterangan detail bentrok jadwal..."
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-black focus:border-blue-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                        ></textarea>
-                    </div>
-                </div>
-
-                <div
-                    class="flex items-center justify-end gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"
-                >
-                    <button
-                        type="button"
-                        @click="isModalRescheduleOpen = false"
-                        class="cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-black hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-                    >
-                        Batal
-                    </button>
-                    <button
-                        type="button"
-                        @click="submitReschedule"
-                        class="cursor-pointer rounded-xl bg-amber-600 px-5 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-amber-700 active:scale-95"
-                    >
-                        Kirim Permohonan Reschedule
                     </button>
                 </div>
             </div>

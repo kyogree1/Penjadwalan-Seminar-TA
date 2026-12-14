@@ -36,12 +36,12 @@ class MahasiswaController extends Controller
                 return [
                     'id' => $user->id,
                     'nama' => $user->name,
-                    'nim' => $cleanNim ?: '—',
+                    'nim' => $cleanNim,
                     'angkatan' => $angkatan ?: '2023',
                     'jurusan' => $user->jurusan ?: 'Teknik Elektro, Informatika, dan Bisnis',
                     'prodi' => $user->prodi ?: 'Informatika',
                     'email' => $user->email,
-                    'noTelpon' => $user->no_telpon ?: '—',
+                    'noTelpon' => $user->no_telpon ?? '',
                     'statusTa' => $user->status_ta ?: 'Aktif TA',
                 ];
             });
@@ -114,7 +114,7 @@ class MahasiswaController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'nim' => ['required', 'string', 'max:50', Rule::unique('users', 'username'), Rule::unique('users', 'nim_nip')],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
-            'noTelpon' => ['required', 'string', 'max:50'],
+            'noTelpon' => ['nullable', 'string', 'max:50'],
             'angkatan' => ['required', 'string', 'max:10'],
             'statusTa' => ['nullable', 'string', 'max:50'],
             'jurusan' => ['nullable', 'string', 'max:255'],
@@ -126,13 +126,13 @@ class MahasiswaController extends Controller
             'email' => $validated['email'],
             'username' => $validated['nim'],
             'nim_nip' => $validated['nim'],
-            'no_telpon' => $validated['noTelpon'],
+            'no_telpon' => $validated['noTelpon'] ?? null,
             'jurusan' => $validated['jurusan'] ?? 'Teknik Elektro, Informatika, dan Bisnis',
             'prodi' => $validated['prodi'] ?? 'Informatika',
             'angkatan' => $validated['angkatan'],
             'status_ta' => $validated['statusTa'] ?? 'Aktif TA',
             'role' => 'mahasiswa',
-            'password' => bcrypt('password'),
+            'password' => bcrypt($validated['nim']),
         ]);
 
         return redirect()->back()->with('success', 'Mahasiswa baru "'.$validated['nama'].'" berhasil ditambahkan!');
@@ -146,7 +146,7 @@ class MahasiswaController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'nim' => ['required', 'string', 'max:50', Rule::unique('users', 'username')->ignore($student->id), Rule::unique('users', 'nim_nip')->ignore($student->id)],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($student->id)],
-            'noTelpon' => ['required', 'string', 'max:50'],
+            'noTelpon' => ['nullable', 'string', 'max:50'],
             'angkatan' => ['required', 'string', 'max:10'],
             'statusTa' => ['nullable', 'string', 'max:50'],
             'jurusan' => ['nullable', 'string', 'max:255'],
@@ -158,7 +158,7 @@ class MahasiswaController extends Controller
             'email' => $validated['email'],
             'username' => $validated['nim'],
             'nim_nip' => $validated['nim'],
-            'no_telpon' => $validated['noTelpon'],
+            'no_telpon' => $validated['noTelpon'] ?? null,
             'jurusan' => $validated['jurusan'] ?? $student->jurusan ?? 'Teknik Elektro, Informatika, dan Bisnis',
             'prodi' => $validated['prodi'] ?? $student->prodi ?? 'Informatika',
             'angkatan' => $validated['angkatan'],

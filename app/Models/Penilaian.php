@@ -13,6 +13,19 @@ class Penilaian extends Model
 
     protected $casts = ['nilai' => 'float'];
 
+    public static function huruf(float $nilai): string
+    {
+        return match (true) {
+            $nilai >= 85 => 'A',
+            $nilai >= 80 => 'AB',
+            $nilai >= 75 => 'B',
+            $nilai >= 70 => 'BC',
+            $nilai >= 65 => 'C',
+            $nilai >= 50 => 'D',
+            default => 'E',
+        };
+    }
+
     /**
      * Jadwal ujian yang dinilai (Sempro / Sidang).
      */

@@ -33,7 +33,6 @@ const {
     close,
     toFullscreen,
     minimize,
-    selectSuggestion,
     submitMessage,
     retry,
     requestNewConversation,
@@ -99,7 +98,8 @@ function onGuidance() {
 }
 
 function onSelectSuggestion(label: string) {
-    selectSuggestion(label);
+    draft.value = label;
+    submitMessage();
 }
 
 watch(userKey, () => {

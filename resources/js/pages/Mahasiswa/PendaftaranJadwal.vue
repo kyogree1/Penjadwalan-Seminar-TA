@@ -16,12 +16,14 @@ const selectedSchedule = ref<ScheduleDetail | null>(null);
 const showDetail = ref(false);
 
 const tabs = [
-    { id: 'registrants', label: 'Pendaftar Sempro' },
+    { id: 'registrants', label: 'Pendaftar' },
     { id: 'sempro', label: 'Jadwal Sempro' },
     { id: 'sidang', label: 'Jadwal Sidang TA' },
 ];
 
 type Registrant = {
+    key: string;
+    jenis: string;
     name: string;
     nim: string;
     registered: string;
@@ -46,11 +48,13 @@ interface Props {
 const props = defineProps<Props>();
 
 type ScheduleList = (ScheduleDetail & {
+    key: string;
     type: 'sempro' | 'sidang';
     period: string;
     wave: string;
     own?: boolean;
     name?: string;
+    jenis?: string;
     registered?: string;
 })[];
 
@@ -58,58 +62,45 @@ const activeRegistrants = computed<Registrant[]>(
     () => props.registrantsData ?? [],
 );
 
-const schedules = computed(() => {
-    const list: ScheduleList = [];
-    if (props.jadwalSempro && props.jadwalSempro.length > 0) {
-        for (const item of props.jadwalSempro) {
-            list.push({
-                type: 'sempro',
-                period: 'Periode belum tersedia',
-                wave: String(item.gelombang),
-                studentName: item.mahasiswa?.name || 'Mahasiswa',
-                nim: item.mahasiswa?.nim_nip || '-',
-                title: 'Seminar Proposal Tugas Akhir',
-                date: item.tanggal || 'TBA',
-                time: item.jam_mulai
-                    ? `${item.jam_mulai} - ${item.jam_selesai}`
-                    : 'Waktu belum tersedia',
-                supervisors: [
-                    item.pembimbing1?.name,
-                    item.pembimbing2?.name,
-                ].filter((name): name is string => Boolean(name)),
-                examiners: [item.penguji1?.name, item.penguji2?.name].filter(
-                    (name): name is string => Boolean(name),
-                ),
-                status: 'Terjadwal',
-            });
-        }
-    }
-    if (props.jadwalSidang && props.jadwalSidang.length > 0) {
-        for (const item of props.jadwalSidang) {
-            list.push({
-                type: 'sidang',
-                period: 'Periode belum tersedia',
-                wave: String(item.gelombang),
-                studentName: item.mahasiswa?.name || 'Mahasiswa',
-                nim: item.mahasiswa?.nim_nip || '-',
-                title: 'Sidang Tugas Akhir',
-                date: item.tanggal || 'TBA',
-                time: item.jam_mulai
-                    ? `${item.jam_mulai} - ${item.jam_selesai}`
-                    : 'Waktu belum tersedia',
-                supervisors: [
-                    item.pembimbing1?.name,
-                    item.pembimbing2?.name,
-                ].filter((name): name is string => Boolean(name)),
-                examiners: [item.penguji1?.name, item.penguji2?.name].filter(
-                    (name): name is string => Boolean(name),
-                ),
-                status: 'Terjadwal',
-            });
-        }
-    }
-    return list;
+const formatDate = (value: string) =>
+    new Date(value).toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
+
+const toSchedule = (
+    item: ScheduleRecord,
+    type: 'sempro' | 'sidang',
+): ScheduleList[number] => ({
+    key: `${type}-${item.id}`,
+    type,
+    period: `Gelombang ${item.gelombang}`,
+    wave: String(item.gelombang),
+    studentName: item.mahasiswa?.name || 'Mahasiswa',
+    nim: item.mahasiswa?.nim_nip || '-',
+    title:
+        type === 'sempro'
+            ? 'Seminar Proposal Tugas Akhir'
+            : 'Sidang Tugas Akhir',
+    date: item.tanggal ? formatDate(item.tanggal) : 'TBA',
+    time: item.jam_mulai
+        ? `${item.jam_mulai.slice(0, 5)} - ${item.jam_selesai.slice(0, 5)}`
+        : 'Waktu belum tersedia',
+    supervisors: [item.pembimbing1?.name, item.pembimbing2?.name].filter(
+        (name): name is string => Boolean(name),
+    ),
+    examiners: [item.penguji1?.name, item.penguji2?.name].filter(
+        (name): name is string => Boolean(name),
+    ),
+    status: item.status === 'selesai' ? 'Selesai' : 'Terjadwal',
 });
+
+const schedules = computed<ScheduleList>(() => [
+    ...props.jadwalSempro.map((item) => toSchedule(item, 'sempro')),
+    ...props.jadwalSidang.map((item) => toSchedule(item, 'sidang')),
+]);
 
 const filteredRegistrants = computed(() => {
     const query = search.value.toLowerCase().trim();
@@ -187,7 +178,7 @@ const openDetail = (item: ScheduleDetail) => {
                         v-for="item in activeTab === 'registrants'
                             ? filteredRegistrants
                             : filteredSchedules"
-                        :key="item.nim"
+                        :key="item.key"
                         :class="[
                             'transition-colors',
                             activeTab !== 'registrants'
@@ -213,7 +204,9 @@ const openDetail = (item: ScheduleDetail) => {
                                 <p class="text-slate-500">{{ item.nim }}</p>
                             </td>
                             <td class="p-4">{{ item.registered }}</td>
-                            <td class="p-4">Gelombang {{ item.wave }}</td>
+                            <td class="p-4">
+                                {{ item.jenis }} · Gelombang {{ item.wave }}
+                            </td>
                             <td class="p-4">
                                 <span
                                     class="rounded-md bg-emerald-100 px-2 py-1 text-[11px] font-bold text-emerald-700"

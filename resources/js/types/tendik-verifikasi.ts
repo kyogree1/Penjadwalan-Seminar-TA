@@ -18,7 +18,12 @@ export interface VerificationApplicant {
     rejection_actor?: string | null;
     catatan: string | null;
     catatan_kaprodi?: string | null;
-    dokumen: { label: string; path: string | null; url?: string | null }[];
+    dokumen: {
+        label: string;
+        path: string | null;
+        url?: string | null;
+        skor?: number | null;
+    }[];
 }
 
 export interface TendikVerificationProps {

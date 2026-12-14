@@ -8,7 +8,6 @@ import {
     Check,
     CheckCircle2,
     Clock,
-    Download,
     Eye,
     FileCheck,
     FileSpreadsheet,
@@ -82,6 +81,7 @@ interface Props {
     dbApprovedTitle?: RegistrationRecord | null;
     dbSemproSteps?: RoadmapStep[];
     dbSidangSteps?: RoadmapStep[];
+    assessments?: AssessmentDetail[];
 }
 
 const props = defineProps<Props>();
@@ -225,15 +225,13 @@ interface AssessmentDetail {
     period: string;
     pembimbing: string;
     penguji: string[];
-    status: 'Lulus dengan Revisi' | 'Lulus Murni' | 'Tidak Lulus';
-    variant: 'neutral' | 'success' | 'danger';
+    status: 'Lulus' | 'Tidak Lulus';
     finalScore: number;
     grade: string;
-    revisionDeadline: string;
-    examinerNotes: { by: string; note: string }[];
+    examinerNotes: { by: string; nilai: number; note: string }[];
 }
 
-const assessments = computed<AssessmentDetail[]>(() => []);
+const assessments = computed<AssessmentDetail[]>(() => props.assessments ?? []);
 
 const selectedAssessment = ref<AssessmentDetail | null>(null);
 const showAssessmentModal = ref(false);
@@ -647,6 +645,12 @@ const openAssessmentModal = (item: AssessmentDetail) => {
             </div>
 
             <div class="space-y-3">
+                <p
+                    v-if="!assessments.length"
+                    class="text-xs text-slate-500 dark:text-slate-400"
+                >
+                    Nilai tampil setelah kedua penguji mengisi penilaian.
+                </p>
                 <div
                     v-for="item in assessments"
                     :key="item.id"
@@ -680,9 +684,7 @@ const openAssessmentModal = (item: AssessmentDetail) => {
                             :class="[
                                 item.status === 'Tidak Lulus'
                                     ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                                    : item.status.includes('Revisi')
-                                      ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
-                                      : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
+                                    : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
                             ]"
                         >
                             {{ item.status }}
@@ -740,7 +742,7 @@ const openAssessmentModal = (item: AssessmentDetail) => {
                         :class="[
                             selectedAssessment.status === 'Tidak Lulus'
                                 ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
-                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+                                : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
                         ]"
                     >
                         {{ selectedAssessment.status }}
@@ -754,19 +756,6 @@ const openAssessmentModal = (item: AssessmentDetail) => {
                         >
                     </p>
                 </div>
-            </div>
-
-            <!-- Info Batas Revisi -->
-            <div
-                class="rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-xs dark:border-blue-900/40 dark:bg-blue-950/20"
-            >
-                <span class="font-bold text-blue-900 dark:text-blue-300"
-                    >Tenggat Waktu Revisi:</span
-                >
-                <span
-                    class="ml-1 font-semibold text-blue-800 dark:text-blue-400"
-                    >{{ selectedAssessment.revisionDeadline }}</span
-                >
             </div>
 
             <!-- Catatan Revisi Dari Dewan Penguji -->
@@ -785,7 +774,7 @@ const openAssessmentModal = (item: AssessmentDetail) => {
                         class="rounded-xl border border-slate-200/80 bg-white p-3 text-xs shadow-2xs dark:border-slate-800 dark:bg-slate-900"
                     >
                         <p class="font-bold text-slate-800 dark:text-slate-200">
-                            {{ catatan.by }}
+                            {{ catatan.by }} · {{ catatan.nilai }}
                         </p>
                         <p
                             class="mt-1 leading-relaxed text-slate-600 dark:text-slate-400"
@@ -798,15 +787,7 @@ const openAssessmentModal = (item: AssessmentDetail) => {
         </div>
 
         <template #footer>
-            <div class="flex w-full items-center justify-between">
-                <button
-                    type="button"
-                    class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                    title="Unduh Lembar Berita Acara Sementara"
-                >
-                    <Download class="h-3.5 w-3.5" /> Unduh Berita Acara
-                </button>
-
+            <div class="flex w-full items-center justify-end">
                 <button
                     type="button"
                     class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-700"

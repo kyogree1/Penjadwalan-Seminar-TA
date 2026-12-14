@@ -35,6 +35,7 @@ export type AcademicReview = {
     status: RegistrationLifecycleStatus;
     catatan: string | null;
     status_akademik: AcademicReviewStatus;
+    diverifikasi_tendik_at?: string | null;
     catatan_kaprodi: string | null;
     proposal_file?: string | null;
     lembar_kehadiran_file?: string | null;

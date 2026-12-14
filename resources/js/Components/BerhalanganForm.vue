@@ -4,7 +4,9 @@ import { useForm } from '@inertiajs/vue3';
 import Button from '@/Components/Button.vue';
 import type { ScheduleRecord } from '@/types/r2-read-contracts';
 
-const props = defineProps<{ schedule: ScheduleRecord }>();
+const props = defineProps<{
+    schedule: Pick<ScheduleRecord, 'id' | 'peran_saya'>;
+}>();
 
 const open = ref(false);
 const form = useForm({

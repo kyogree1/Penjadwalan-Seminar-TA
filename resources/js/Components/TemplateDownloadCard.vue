@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue';
-import { Download } from 'lucide-vue-next';
+import { Download, FileText } from 'lucide-vue-next';
 
 const availabilityId = useId();
 
@@ -46,16 +46,13 @@ withDefaults(defineProps<Props>(), {
             </div>
         </div>
 
-        <div class="mt-4 space-y-2">
-            <button
+        <ul class="mt-4 space-y-2" :aria-describedby="availabilityId">
+            <li
                 v-for="template in templates"
                 :key="template.code || template.label"
-                type="button"
-                disabled
-                class="flex min-h-12 w-full cursor-not-allowed items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400"
-                :aria-describedby="availabilityId"
+                class="flex min-h-12 items-center gap-3 rounded-xl border border-dashed border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400"
             >
-                <Download class="h-4 w-4 shrink-0" aria-hidden="true" />
+                <FileText class="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span class="min-w-0 flex-1 break-words">{{
                     template.label
                 }}</span>
@@ -65,8 +62,8 @@ withDefaults(defineProps<Props>(), {
                 >
                     {{ template.code }}
                 </span>
-            </button>
-        </div>
+            </li>
+        </ul>
 
         <p
             :id="availabilityId"

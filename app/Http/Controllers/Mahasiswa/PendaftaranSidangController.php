@@ -7,6 +7,7 @@ use App\Models\PendaftaranSidang;
 use App\Models\PengajuanJudul;
 use App\Models\Penilaian;
 use App\Models\Penjadwalan;
+use App\Models\RescheduleRequest;
 use App\Models\SchedulePeriod;
 use App\Support\BimbinganProgress;
 use Carbon\Carbon;
@@ -77,6 +78,8 @@ class PendaftaranSidangController extends Controller
             $rataRata = $penilaianList->isNotEmpty() ? round($penilaianList->avg('nilai'), 2) : null;
 
             $pelaksanaan = [
+                'id' => $jadwal->id,
+                'reschedule' => RescheduleRequest::where('penjadwalan_id', $jadwal->id)->where('diminta_oleh', $user->id)->latest('id')->first(['status', 'catatan_kaprodi']),
                 'tanggal' => $jadwal->tanggal ? Carbon::parse($jadwal->tanggal)->translatedFormat('d M Y') : null,
                 'jam' => $jadwal->jam_mulai && $jadwal->jam_selesai ? substr($jadwal->jam_mulai, 0, 5).' - '.substr($jadwal->jam_selesai, 0, 5) : null,
                 'mode' => ucfirst($jadwal->mode ?? 'offline'),

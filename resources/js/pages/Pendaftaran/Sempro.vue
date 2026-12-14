@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BerhalanganForm from '@/Components/BerhalanganForm.vue';
 import type { Auth } from '@/types/auth';
 import { computed, nextTick, ref, watch } from 'vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
@@ -38,6 +39,7 @@ interface Props {
         catatan?: string | null;
         catatan_kaprodi?: string | null;
         status_akademik?: string;
+        diverifikasi_tendik_at?: string | null;
         created_at?: string;
         judul_ta?: string;
         bentuk_ta?: string;
@@ -68,6 +70,11 @@ interface Props {
         status?: string | null;
         nilai_akhir?: number | null;
         catatan?: string | null;
+        id?: number;
+        reschedule?: {
+            status: 'menunggu' | 'disetujui' | 'ditolak';
+            catatan_kaprodi: string | null;
+        } | null;
     } | null;
     bimbinganProgress?: BimbinganProgressData | null;
 }
@@ -204,9 +211,7 @@ const statusLabel = computed(() => {
 });
 
 const validatorActorLabel = computed(() => {
-    const byTendik = ['verifikasi_tendik', 'terjadwal', 'selesai'].includes(
-        props.sempro?.status ?? '',
-    );
+    const byTendik = Boolean(props.sempro?.diverifikasi_tendik_at);
     const byKoor = props.sempro?.status_akademik === 'disetujui';
     if (byTendik && byKoor) return 'Tendik & Kaprodi';
     if (byTendik) return 'Tendik';
@@ -755,6 +760,39 @@ const submitSempro = () => {
                     empty-text="Belum ada pelaksanaan"
                     empty-subtext="Jadwal dan hasil Seminar Proposal akan muncul di sini."
                 />
+                <section
+                    v-if="
+                        pelaksanaan?.id && pelaksanaan.status === 'terpublikasi'
+                    "
+                    class="dark:bg-navy-surface space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800"
+                >
+                    <h3
+                        class="text-sm font-bold text-slate-900 dark:text-white"
+                    >
+                        Perubahan jadwal
+                    </h3>
+                    <p
+                        v-if="pelaksanaan.reschedule?.status === 'menunggu'"
+                        class="text-xs text-amber-700 dark:text-amber-300"
+                    >
+                        Pengajuan perubahan jadwal menunggu keputusan Kaprodi.
+                    </p>
+                    <p
+                        v-else-if="pelaksanaan.reschedule?.status === 'ditolak'"
+                        class="text-xs text-rose-700 dark:text-rose-300"
+                    >
+                        Pengajuan sebelumnya ditolak{{
+                            pelaksanaan.reschedule.catatan_kaprodi
+                                ? `: ${pelaksanaan.reschedule.catatan_kaprodi}`
+                                : '.'
+                        }}
+                    </p>
+                    <BerhalanganForm
+                        v-if="pelaksanaan.reschedule?.status !== 'menunggu'"
+                        :key="`reschedule-${pelaksanaan.reschedule?.status ?? 'baru'}`"
+                        :schedule="{ id: pelaksanaan.id }"
+                    />
+                </section>
             </div>
         </div>
     </div>

@@ -35,7 +35,7 @@ class VerifikasiController extends Controller
             ? ['lembar_kehadiran_file' => 'Lembar Kehadiran', 'proposal_file' => 'Proposal', 'turnitin_file' => 'Turnitin', 'iaet_file' => 'Skor IAET']
             : ['skor_iaet_file' => 'Skor IAET', 'draft_laporan_file' => 'Draft Laporan', 'turnitin_file' => 'Turnitin'];
 
-        $byTendik = in_array($row->status, ['verifikasi_tendik', 'terjadwal', 'selesai'], true);
+        $byTendik = $row->diverifikasi_tendik_at !== null;
         $byKoor = $row->status_akademik === 'disetujui';
         $validatorLabel = match (true) {
             $byTendik && $byKoor => 'Tendik & Kaprodi',
@@ -70,6 +70,7 @@ class VerifikasiController extends Controller
                 'label' => $label,
                 'path' => $row->{$field},
                 'url' => $row->{$field} ? "/dokumen/{$type}/{$row->id}/{$field}" : null,
+                'skor' => str_contains($field, 'iaet') ? $row->skor_iaet : null,
             ])->values()->all(),
         ];
     }
@@ -110,8 +111,11 @@ class VerifikasiController extends Controller
         if ($validated['status'] === 'verifikasi_tendik' && $row->status_akademik === 'ditolak') {
             throw ValidationException::withMessages(['status' => 'Berkas sudah ditolak oleh Kaprodi. Tunggu mahasiswa mengajukan ulang.']);
         }
+        if ($row->status_akademik === 'disetujui') {
+            throw ValidationException::withMessages(['status' => 'Berkas sudah disetujui Kaprodi dan tidak dapat diubah Tendik.']);
+        }
 
-        $row->update($validated);
+        $row->update([...$validated, 'diverifikasi_tendik_at' => $validated['status'] === 'verifikasi_tendik' ? now() : null]);
 
         $statusLabel = match ($validated['status']) {
             'verifikasi_tendik' => 'diverifikasi dan dinyatakan lengkap oleh Tendik',

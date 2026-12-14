@@ -40,30 +40,39 @@ const isRejectedApplicant = (app: VerificationApplicant) =>
 const isApprovedApplicant = (app: VerificationApplicant) =>
     !isRejectedApplicant(app) &&
     (isVerifiedStatus(app.status) || app.status_akademik === 'disetujui');
-const isLockedStatus = (app: VerificationApplicant) =>
-    ['terjadwal', 'selesai'].includes(app.status) || isRejectedApplicant(app);
+const canReject = (app: VerificationApplicant) =>
+    !['terjadwal', 'selesai'].includes(app.status) &&
+    !isRejectedApplicant(app) &&
+    app.status_akademik !== 'disetujui';
 const currentTypeApplicants = computed(() =>
     applicants.value.filter((a) => a.tipe === activeTab.value),
 );
-const statusCounts = computed(() => ({
-    all: currentTypeApplicants.value.length,
-    menunggu: currentTypeApplicants.value.filter((a) => a.status === 'menunggu')
-        .length,
-    terverifikasi: currentTypeApplicants.value.filter((a) =>
-        isVerifiedStatus(a.status),
-    ).length,
-    ditolak: currentTypeApplicants.value.filter((a) => a.status === 'ditolak')
-        .length,
-}));
+const bucketOf = (app: VerificationApplicant) =>
+    isRejectedApplicant(app)
+        ? 'ditolak'
+        : isApprovedApplicant(app)
+          ? 'terverifikasi'
+          : 'menunggu';
+const statusCounts = computed(() => {
+    const counts = { all: 0, menunggu: 0, terverifikasi: 0, ditolak: 0 };
+    for (const app of currentTypeApplicants.value) {
+        counts.all++;
+        counts[bucketOf(app)]++;
+    }
+    return counts;
+});
+const statusLabel = (app: VerificationApplicant) =>
+    isRejectedApplicant(app)
+        ? 'Ditolak'
+        : isApprovedApplicant(app)
+          ? 'Terverifikasi'
+          : 'Menunggu verifikasi';
 const filteredApplicants = computed(() => {
     const query = searchQuery.value.trim().toLowerCase();
     return currentTypeApplicants.value.filter((app) => {
         const matchesStatus =
             statusFilter.value === 'all' ||
-            (statusFilter.value === 'menunggu' && app.status === 'menunggu') ||
-            (statusFilter.value === 'terverifikasi' &&
-                isVerifiedStatus(app.status)) ||
-            (statusFilter.value === 'ditolak' && app.status === 'ditolak');
+            statusFilter.value === bucketOf(app);
         const matchesQuery = [app.nama, app.nim, app.judul].some((value) =>
             value?.toLowerCase().includes(query),
         );
@@ -112,8 +121,8 @@ const openVerification = (app: VerificationApplicant) => {
 const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
     const app = activeApplicant.value;
     if (!app || saving.value) return;
-    if (status === 'verifikasi_tendik' && isVerifiedStatus(app.status)) return;
-    if (isLockedStatus(app)) return;
+    if (status === 'verifikasi_tendik' && isApprovedApplicant(app)) return;
+    if (status === 'ditolak' && !canReject(app)) return;
     if (status === 'ditolak' && !tendikNotes.value.trim()) {
         error.value = 'Alasan penolakan wajib diisi sebelum menolak berkas.';
         return;
@@ -483,9 +492,7 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                     >
                     <span
                         >Status:
-                        <strong class="capitalize">{{
-                            activeApplicant.status.replace('_', ' ')
-                        }}</strong>
+                        <strong>{{ statusLabel(activeApplicant) }}</strong>
                         <template v-if="activeApplicant.validator_label">
                             · Divalidasi oleh:
                             <strong>{{
@@ -530,6 +537,9 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                                 :title="item.path || 'Berkas belum diunggah'"
                             >
                                 {{ item.path || 'Berkas belum diunggah' }}
+                                <template v-if="item.skor">
+                                    · Skor {{ item.skor }}</template
+                                >
                             </p>
                         </div>
                     </div>
@@ -550,12 +560,12 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                         <span
                             class="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold"
                             :class="
-                                item.path
+                                item.path || item.skor
                                     ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                                     : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
                             "
                         >
-                            {{ item.path ? 'Tersedia' : 'Kosong' }}
+                            {{ item.path || item.skor ? 'Tersedia' : 'Kosong' }}
                         </span>
                     </div>
                 </div>
@@ -616,7 +626,7 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                 <div class="flex items-center gap-2">
                     <Button
                         v-if="activeApplicant"
-                        :disabled="saving || isLockedStatus(activeApplicant)"
+                        :disabled="saving || !canReject(activeApplicant)"
                         variant="danger"
                         size="sm"
                         @click="submitVerification('ditolak')"
@@ -626,16 +636,14 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                     <Button
                         v-if="activeApplicant"
                         :disabled="
-                            saving ||
-                            isVerifiedStatus(activeApplicant.status) ||
-                            isRejectedApplicant(activeApplicant)
+                            saving || bucketOf(activeApplicant) !== 'menunggu'
                         "
                         variant="primary"
                         size="sm"
                         @click="submitVerification('verifikasi_tendik')"
                     >
                         {{
-                            isVerifiedStatus(activeApplicant.status)
+                            isApprovedApplicant(activeApplicant)
                                 ? 'Sudah Terverifikasi'
                                 : 'Verifikasi Berkas'
                         }}

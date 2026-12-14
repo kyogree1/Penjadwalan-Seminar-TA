@@ -231,7 +231,7 @@ const closeModalForm = () => {
 };
 
 const isFormValid = computed(() =>
-    ['nama', 'nim', 'email', 'noTelpon', 'angkatan'].every((k) =>
+    ['nama', 'nim', 'email', 'angkatan'].every((k) =>
         formMhs.value[k as keyof typeof formMhs.value].trim(),
     ),
 );
@@ -514,7 +514,7 @@ const executeDeleteMahasiswa = () => {
                             <td
                                 class="px-3 py-3.5 whitespace-nowrap text-slate-900 dark:text-white"
                             >
-                                {{ mhs.nim }}
+                                {{ mhs.nim || '—' }}
                             </td>
                             <td
                                 class="px-3 py-3.5 text-center text-slate-900 dark:text-white"
@@ -548,7 +548,7 @@ const executeDeleteMahasiswa = () => {
                             <td
                                 class="px-3 py-3.5 whitespace-nowrap text-slate-900 dark:text-white"
                             >
-                                {{ mhs.noTelpon }}
+                                {{ mhs.noTelpon || '—' }}
                             </td>
                             <td
                                 class="px-3 py-3.5 text-center whitespace-nowrap"

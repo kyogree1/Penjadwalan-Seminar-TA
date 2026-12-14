@@ -349,7 +349,7 @@ const resetDecision = (item: RescheduleRequestItem) => {
                         >
                             Kelola dan berikan persetujuan atas permohonan
                             perubahan jadwal seminar proposal dan sidang tugas
-                            akhir dari dosen.
+                            akhir dari dosen dan mahasiswa.
                         </p>
                     </div>
                 </div>
@@ -596,7 +596,7 @@ const resetDecision = (item: RescheduleRequestItem) => {
                                 <p
                                     class="text-[11px] font-bold tracking-wider text-slate-500 uppercase"
                                 >
-                                    Dosen Pemohon Reschedule
+                                    Pemohon Reschedule
                                 </p>
                                 <div class="mt-2 flex items-start gap-3">
                                     <div

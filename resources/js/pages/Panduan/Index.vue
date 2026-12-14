@@ -33,19 +33,18 @@ interface GuideItem {
 
 const mahasiswaGuides: GuideItem[] = [
     {
-        title: 'Masuk & Melengkapi Profil',
-        menu: 'User Profile & Unggah e-TTD',
+        title: 'Masuk ke Akun',
+        menu: 'Halaman Login & User Profile',
         link: '/profile',
         content: [
-            'Masuk memakai username (alamat email kampus Anda) dengan password berupa NIM. Percobaan login dibatasi 5 kali per menit.',
-            'Buka menu User Profile untuk melengkapi data diri dan mengunggah tanda tangan digital (e-TTD).',
+            'Masuk memakai NIM (atau email kampus) sebagai username. Password awal akun mahasiswa adalah NIM. Percobaan login dibatasi 5 kali per menit.',
+            'Buka menu User Profile untuk memeriksa data diri Anda.',
         ],
         warning: {
-            title: 'Perhatian Penting!',
+            title: 'Perhatian',
             notes: [
-                'Password mahasiswa tetap NIM dan tidak bisa diganti sendiri. Kalau tidak bisa masuk, hubungi Tendik — halaman login sengaja tidak menyediakan tautan lupa password.',
-                'Selama tanda tangan belum diunggah, semua menu pendaftaran terkunci dan Anda akan selalu dikembalikan ke halaman User Profile. Tanda tangan dipakai untuk membubuhkan paraf Anda di formulir TA yang dicetak sistem.',
-                'Data Prodi Anda diisi oleh Tendik/Koorprodi. Prodi wajib terisi karena periode pendaftaran Sempro dan Sidang TA dibuka per prodi — kalau kosong, pendaftaran akan ditolak dengan pesan "Prodi Anda belum diatur".',
+                'Lupa password: pakai tautan "Akses pertama / Lupa password?" di halaman login untuk menerima tautan reset lewat email kampus. Jika email tidak masuk, minta Tendik mereset password Anda.',
+                'Data Prodi diisi oleh Tendik/Kaprodi. Periode Sempro dan Sidang TA dibuka per prodi, jadi pendaftaran ditolak dengan pesan "Prodi Anda belum diatur" bila prodi kosong.',
             ],
         },
     },
@@ -65,9 +64,9 @@ const mahasiswaGuides: GuideItem[] = [
         menu: 'Menu: Bimbingan',
         link: '/pendaftaran/bimbingan',
         content: [
-            'Wajib melakukan bimbingan minimal 8 kali per semester untuk masing-masing pembimbing.',
+            'Lakukan bimbingan minimal 5 kali yang sudah diparaf untuk tiap pembimbing sebelum mendaftar Sempro atau Sidang TA.',
             'Input logbook setiap selesai bimbingan (tanggal, rangkuman materi, dan keterangan tempat online/offline).',
-            'Unduh Lembar Monitoring Bimbingan (Form TA-04) saat hendak mendaftar Sempro atau Sidang.',
+            'Pantau jumlah sesi yang sudah diparaf pembimbing pada halaman Bimbingan.',
         ],
     },
     {
@@ -77,7 +76,8 @@ const mahasiswaGuides: GuideItem[] = [
         content: [
             'Buka formulir pendaftaran Sempro saat status periode gelombang aktif dibuka.',
             'Unggah berkas: Lembar Kehadiran Sempro (Form TA-03D min. 5 kali), Proposal BAB 1-3, dan Bukti Cek Plagiasi Turnitin (maks 20%).',
-            'Tunggu verifikasi berkas dari tim akademik sebelum jadwal seminar diterbitkan oleh sistem penjadwalan.',
+            'Tunggu verifikasi berkas oleh Tendik dan persetujuan Kaprodi. Jadwal tampil setelah Kaprodi mempublikasikan hasil penjadwalan.',
+            'Jika berhalangan pada jadwal yang sudah terbit, ajukan perubahan jadwal dari halaman yang sama. Kaprodi yang memutuskan.',
         ],
     },
     {
@@ -87,7 +87,7 @@ const mahasiswaGuides: GuideItem[] = [
         content: [
             'Prasyarat: Telah dinyatakan LULUS seminar proposal dan menyelesaikan revisi proposal.',
             'Unggah Draft Laporan TA (BAB 1-5), Skor IAET (ITK Academic English Test) berupa angka (opsional), dan Bukti Turnitin terbaru.',
-            'Setelah sidang dan revisi di-ACC semua dosen, Lembar Pengesahan Tugas Akhir resmi akan otomatis terbit.',
+            'Nilai akhir tampil di Dashboard setelah kedua penguji mengisi penilaian.',
         ],
     },
 ];
@@ -163,7 +163,7 @@ const tendikGuides: GuideItem[] = [
             title: 'Kebijakan Keamanan Akun',
             notes: [
                 'Demi alasan keamanan, nilai password default tidak ditampilkan secara terbuka di layar petugas.',
-                'Halaman login publik sengaja menonaktifkan fitur lupa password mandiri bagi mahasiswa; segala reset akun wajib melalui wewenang petugas Tendik.',
+                'Mahasiswa juga dapat meminta tautan reset lewat email dari halaman login. Reset oleh Tendik dipakai bila email tidak dapat diakses.',
             ],
         },
     },
@@ -178,11 +178,68 @@ const tendikGuides: GuideItem[] = [
     },
 ];
 
+const dosenGuides: GuideItem[] = [
+    {
+        title: 'Paraf Logbook Bimbingan',
+        menu: 'Menu: Bimbingan',
+        link: '/dosen/bimbingan',
+        content: [
+            'Pilih mahasiswa bimbingan untuk melihat logbook yang diisi mahasiswa.',
+            'Klik "Beri Paraf" untuk menyetujui sesi, atau buka sesi untuk menulis catatan dan menandai perlu revisi.',
+            'Mahasiswa butuh minimal 5 sesi terparaf dari tiap pembimbing sebelum dapat mendaftar seminar.',
+        ],
+    },
+    {
+        title: 'Jadwal Menguji & Penilaian',
+        menu: 'Menu: Penilaian',
+        link: '/dosen/penilaian',
+        content: [
+            'Daftar penugasan menampilkan jadwal Sempro dan Sidang TA yang sudah dipublikasikan beserta berkas mahasiswa.',
+            'Klik "Isi nilai" setelah seminar berlangsung. Nilai akhir adalah rata-rata nilai kedua penguji.',
+            'Jika berhalangan, klik "Saya berhalangan" untuk meminta pindah jadwal atau penguji pengganti. Kaprodi yang memutuskan.',
+        ],
+    },
+];
+
+const kaprodiGuides: GuideItem[] = [
+    {
+        title: 'Persetujuan Judul, Berkas, dan Reschedule',
+        menu: 'Menu: Persetujuan',
+        link: '/kaprodi/persetujuan',
+        content: [
+            'Tinjau usulan judul beserta pembimbingnya, lalu setujui, minta revisi, atau tolak.',
+            'Setujui berkas Sempro/Sidang TA yang sudah diverifikasi Tendik agar mahasiswa masuk antrean penjadwalan.',
+            'Pengajuan perubahan jadwal dari dosen atau mahasiswa diputuskan di bagian Reschedule; sistem menyarankan slot yang tidak bentrok.',
+        ],
+    },
+    {
+        title: 'Periode dan Penjadwalan Otomatis',
+        menu: 'Menu: Penjadwalan',
+        link: '/kaprodi/penjadwalan',
+        content: [
+            'Buat periode gelombang dengan tanggal pelaksanaan dan tanggal tutup pendaftaran. Periode yang sudah memiliki jadwal terpublikasi tidak dapat dibuka ulang; buat gelombang baru.',
+            'Setelah pendaftaran ditutup, jalankan penjadwalan otomatis (algoritma genetika) pada halaman plotting, periksa hasilnya, lalu publikasikan.',
+            'Unduh berkas .ics bila jadwal ingin diimpor ke Google Calendar.',
+        ],
+    },
+    ...dosenGuides,
+];
+
 const isTendik = computed(() => role.value === 'tendik');
 
-const currentGuides = computed(() =>
-    isTendik.value ? tendikGuides : mahasiswaGuides,
-);
+const audience = computed(() => {
+    if (isTendik.value) return 'Petugas Tendik';
+    if (role.value === 'dosen') return 'Dosen';
+    if (role.value === 'kaprodi') return 'Kaprodi';
+    return 'Mahasiswa';
+});
+
+const currentGuides = computed(() => {
+    if (isTendik.value) return tendikGuides;
+    if (role.value === 'dosen') return dosenGuides;
+    if (role.value === 'kaprodi') return kaprodiGuides;
+    return mahasiswaGuides;
+});
 
 const filteredGuideItems = computed(() => {
     const query = searchQuery.value.trim().toLowerCase();
@@ -219,7 +276,7 @@ const filteredGuideItems = computed(() => {
                             : 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
                     "
                 >
-                    {{ isTendik ? 'Petugas Tendik' : 'Mahasiswa' }}
+                    {{ audience }}
                 </span>
             </div>
             <h1
@@ -228,7 +285,7 @@ const filteredGuideItems = computed(() => {
                 {{
                     isTendik
                         ? 'Panduan Operasional Tendik'
-                        : 'Panduan Layanan Mahasiswa'
+                        : `Panduan Layanan ${audience}`
                 }}
             </h1>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -247,7 +304,9 @@ const filteredGuideItems = computed(() => {
             <div>
                 <h2 class="text-base font-bold text-slate-900 dark:text-white">
                     {{
-                        isTendik ? 'Prosedur & SOP Tendik' : 'Panduan Mahasiswa'
+                        isTendik
+                            ? 'Prosedur & SOP Tendik'
+                            : `Panduan ${audience}`
                     }}
                 </h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400">

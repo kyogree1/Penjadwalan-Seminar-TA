@@ -8,6 +8,7 @@ use App\Models\Notification;
 use App\Models\PendaftaranSempro;
 use App\Models\PendaftaranSidang;
 use App\Models\PengajuanJudul;
+use App\Models\Penilaian;
 use App\Models\Penjadwalan;
 use App\Models\SchedulePeriod;
 use App\Models\User;
@@ -444,7 +445,9 @@ class PenjadwalanController extends Controller
         $data['start_date'] = $data['start_date'] ?? ($tutup ? Carbon::parse($tutup)->addDays(7) : now())->format('Y-m-d');
         $data['end_date'] = $data['end_date'] ?? ($tutup ? Carbon::parse($tutup)->addDays(10) : now()->addDays(30))->format('Y-m-d');
         $data['is_open'] = (bool) ($data['is_open'] ?? false);
-        $data['tutup_pendaftaran'] = $data['is_open'] && $tutup && $tutup < now()->format('Y-m-d') ? null : $tutup;
+        if ($data['is_open'] && $tutup && $tutup < now()->format('Y-m-d')) {
+            throw ValidationException::withMessages(['tutup_pendaftaran' => 'Tanggal tutup pendaftaran sudah lewat. Pilih hari ini atau setelahnya, atau nonaktifkan periode.']);
+        }
 
         if ($data['end_date'] < $data['start_date']) {
             throw ValidationException::withMessages([
@@ -579,7 +582,7 @@ class PenjadwalanController extends Controller
 
         $tipeLabel = $period->tipe === 'sempro' ? 'Seminar Proposal' : 'Sidang Tugas Akhir';
 
-        return back()->with('success', "Jadwal {$tipeLabel} Gelombang {$period->gelombang} berhasil disinkronkan ke Google Calendar Informatika.");
+        return back()->with('success', "Jadwal {$tipeLabel} Gelombang {$period->gelombang} ditandai sudah diimpor ke Google Calendar.");
     }
 
     public function exportIcs(int $id)
@@ -1028,7 +1031,7 @@ class PenjadwalanController extends Controller
             if ($s->penilaian && $s->penilaian->isNotEmpty()) {
                 $avgScore = $s->penilaian->avg('nilai');
                 if ($avgScore !== null) {
-                    $nilaiHuruf = $avgScore >= 85 ? 'A' : ($avgScore >= 80 ? 'AB' : ($avgScore >= 75 ? 'B' : ($avgScore >= 70 ? 'BC' : ($avgScore >= 65 ? 'C' : ($avgScore >= 50 ? 'D' : 'E')))));
+                    $nilaiHuruf = Penilaian::huruf($avgScore);
                 }
             }
 
@@ -1058,7 +1061,7 @@ class PenjadwalanController extends Controller
                 'selesai' => $s->jam_selesai ? substr($s->jam_selesai, 0, 5) : '10:30',
                 'ruangan' => $s->link_online ?? '-',
                 'nilai' => $nilaiHuruf,
-                'validator_label' => $this->validatorLabelFromStatuses($regRecord?->status, $regRecord?->status_akademik),
+                'validator_label' => $this->validatorLabelFromStatuses($regRecord),
                 'is_scheduled' => true,
             ];
         })->all();
@@ -1114,7 +1117,7 @@ class PenjadwalanController extends Controller
                     'selesai' => '-',
                     'ruangan' => '-',
                     'nilai' => null,
-                    'validator_label' => $this->validatorLabelFromStatuses($reg->status, $reg->status_akademik),
+                    'validator_label' => $this->validatorLabelFromStatuses($reg),
                     'is_scheduled' => false,
                 ];
             }
@@ -1155,10 +1158,10 @@ class PenjadwalanController extends Controller
         return in_array($reg->status, $allowedStatuses, true) || $reg->status_akademik === 'disetujui';
     }
 
-    private function validatorLabelFromStatuses(?string $status, ?string $statusAkademik): ?string
+    private function validatorLabelFromStatuses(PendaftaranSempro|PendaftaranSidang|null $reg): ?string
     {
-        $byTendik = in_array($status, ['verifikasi_tendik', 'terjadwal', 'selesai'], true);
-        $byKoor = $statusAkademik === 'disetujui';
+        $byTendik = $reg?->diverifikasi_tendik_at !== null;
+        $byKoor = $reg?->status_akademik === 'disetujui';
 
         if ($byTendik && $byKoor) {
             return 'Tendik & Kaprodi';

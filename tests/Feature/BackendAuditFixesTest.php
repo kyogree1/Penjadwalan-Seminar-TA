@@ -57,6 +57,32 @@ class BackendAuditFixesTest extends TestCase
         ]);
     }
 
+    public function test_student_reschedule_keeps_original_slot_after_approval(): void
+    {
+        $this->travelTo('2026-11-01');
+        $student = User::factory()->create(['role' => 'mahasiswa']);
+        [$dosen1, $dosen2] = User::factory()->count(2)->create(['role' => 'dosen']);
+        $kaprodi = User::factory()->create(['role' => 'kaprodi']);
+        $schedule = Penjadwalan::create([
+            'tipe' => 'sempro', 'pendaftaran_id' => 1, 'mahasiswa_id' => $student->id,
+            'penguji_1_id' => $dosen1->id, 'penguji_2_id' => $dosen2->id,
+            'tanggal' => '2026-11-20', 'jam_mulai' => '08:00:00', 'jam_selesai' => '10:00:00', 'status' => 'terpublikasi',
+        ]);
+
+        $this->actingAs($student)->post('/pengajuan/reschedule', [
+            'penjadwalan_id' => $schedule->id, 'alasan' => 'Sakit',
+            'tanggal_usulan' => '2026-11-23', 'jam_mulai_usulan' => '10:20', 'jam_selesai_usulan' => '12:20',
+        ])->assertSessionHas('success');
+        $req = RescheduleRequest::firstOrFail();
+        $this->actingAs($kaprodi)->patch("/persetujuan/reschedule/{$req->id}", ['status' => 'disetujui'])->assertSessionHasNoErrors();
+
+        $this->assertSame('2026-11-23', $schedule->fresh()->tanggal->format('Y-m-d'));
+        $this->get('/kaprodi/persetujuan')->assertInertia(fn (Assert $page) => $page
+            ->where('dbReschedule.0.dosenRole', 'Mahasiswa')
+            ->where('dbReschedule.0.jadwalAsli.jamMulai', '08:00')
+            ->where('dbReschedule.0.jadwalAsli.tanggal', '20 Nov 2026'));
+    }
+
     public function test_dosen_cannot_approve_reschedule_and_kaprodi_cannot_approve_conflicting_slot(): void
     {
         $student1 = User::factory()->create(['role' => 'mahasiswa']);

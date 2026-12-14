@@ -14,7 +14,9 @@ const supervisors = computed(() =>
     props.approvedTitle?.status === 'disetujui' ? props.approvedTitle : null,
 );
 const exams = computed(() =>
-    props.schedules.filter((row) => row.status === 'terpublikasi'),
+    props.schedules.filter((row) =>
+        ['terpublikasi', 'selesai'].includes(row.status),
+    ),
 );
 </script>
 

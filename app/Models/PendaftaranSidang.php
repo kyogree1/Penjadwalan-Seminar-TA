@@ -24,10 +24,13 @@ class PendaftaranSidang extends Model
         'turnitin_file',
         'gelombang',
         'status',
+        'diverifikasi_tendik_at',
         'catatan',
         'status_akademik',
         'catatan_kaprodi',
     ];
+
+    protected $casts = ['diverifikasi_tendik_at' => 'datetime'];
 
     public function mahasiswa(): BelongsTo
     {

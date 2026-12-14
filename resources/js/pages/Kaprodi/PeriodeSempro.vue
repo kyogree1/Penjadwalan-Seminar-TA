@@ -320,7 +320,7 @@ const handleSyncCalendar = () => {
             preserveScroll: true,
             onSuccess: () => {
                 showToast(
-                    `Jadwal Sempro Gelombang ${selectedPeriodForCalendar.value?.gelombang} berhasil ditandai tersinkron.`,
+                    `Jadwal Sempro Gelombang ${selectedPeriodForCalendar.value?.gelombang} ditandai sudah diimpor.`,
                 );
                 if (selectedPeriodForCalendar.value) {
                     selectedPeriodForCalendar.value.google_calendar_synced = true;
@@ -328,8 +328,7 @@ const handleSyncCalendar = () => {
             },
             onError: (errs) => {
                 const msg =
-                    Object.values(errs)[0] ||
-                    'Gagal menyinkronkan ke Google Calendar.';
+                    Object.values(errs)[0] || 'Gagal menyimpan status impor.';
                 showToast(String(msg), true);
             },
             onFinish: () => {
@@ -340,7 +339,10 @@ const handleSyncCalendar = () => {
 };
 
 const openGoogleCalendar = () => {
-    window.open('https://calendar.google.com/calendar/u/0/r', '_blank');
+    window.open(
+        'https://calendar.google.com/calendar/r/settings/export',
+        '_blank',
+    );
 };
 
 // Modal Lihat Mahasiswa
@@ -633,8 +635,8 @@ const handleDelete = () => {
                                         ]"
                                         :title="
                                             item.google_calendar_synced
-                                                ? 'Tersinkronkan ke Google Calendar Informatika (Klik untuk kelola)'
-                                                : 'Sinkronkan Jadwal ke Google Calendar Informatika'
+                                                ? 'Sudah diimpor ke Google Calendar (klik untuk kelola)'
+                                                : 'Ekspor jadwal ke Google Calendar'
                                         "
                                         @click="openCalendarModal(item)"
                                     >
@@ -992,7 +994,7 @@ const handleDelete = () => {
         <!-- MODAL: GOOGLE CALENDAR SYNC -->
         <Modal
             :show="showCalendarModal"
-            title="Integrasi Google Calendar Informatika"
+            title="Ekspor ke Google Calendar"
             max-width="lg"
             @close="showCalendarModal = false"
         >
@@ -1012,16 +1014,13 @@ const handleDelete = () => {
                                 <h3
                                     class="text-sm font-bold text-slate-900 dark:text-white"
                                 >
-                                    Google Calendar Program Studi Informatika
+                                    Google Calendar
                                 </h3>
                                 <p
                                     class="text-xs text-slate-500 dark:text-slate-400"
                                 >
-                                    Kalender Resmi:
-                                    <span
-                                        class="font-semibold text-blue-600 dark:text-blue-400"
-                                        >informatika@itk.ac.id</span
-                                    >
+                                    Unduh berkas .ics, lalu impor lewat menu
+                                    Setelan &gt; Impor di Google Calendar.
                                 </p>
                             </div>
                         </div>
@@ -1034,13 +1033,13 @@ const handleDelete = () => {
                             <span
                                 class="h-1.5 w-1.5 rounded-full bg-emerald-500"
                             ></span>
-                            Tersinkron
+                            Sudah Diimpor
                         </span>
                         <span
                             v-else
                             class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                         >
-                            Belum Sinkron
+                            Belum Diimpor
                         </span>
                     </div>
 
@@ -1061,7 +1060,7 @@ const handleDelete = () => {
                             </span>
                         </div>
                         <div>
-                            <span class="text-slate-400">Terakhir Sync:</span>
+                            <span class="text-slate-400">Ditandai:</span>
                             <span
                                 class="ml-1 font-medium text-slate-700 dark:text-slate-300"
                             >
@@ -1174,9 +1173,8 @@ const handleDelete = () => {
                                             ter-plotting di gelombang ini.
                                         </p>
                                         <p class="mt-0.5 text-[11px]">
-                                            Sinkronisasi akan mendaftarkan slot
-                                            periode gelombang ke Google
-                                            Calendar.
+                                            Berkas .ics akan berisi rentang
+                                            tanggal periode gelombang ini.
                                         </p>
                                     </td>
                                 </tr>
@@ -1192,7 +1190,7 @@ const handleDelete = () => {
                     <div class="flex items-center gap-2">
                         <a
                             :href="`/kaprodi/penjadwalan/periods/${selectedPeriodForCalendar?.id}/export-ics`"
-                            target="_blank"
+                            download
                             class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                             title="Download format berkas iCalendar standar"
                         >
@@ -1206,7 +1204,7 @@ const handleDelete = () => {
                             @click="openGoogleCalendar"
                         >
                             <ExternalLink class="h-3.5 w-3.5" />
-                            <span>Buka Google Calendar</span>
+                            <span>Buka Impor Google Calendar</span>
                         </button>
                     </div>
 
@@ -1236,8 +1234,8 @@ const handleDelete = () => {
                                 syncCalendarLoading
                                     ? 'Memproses...'
                                     : selectedPeriodForCalendar?.google_calendar_synced
-                                      ? 'Tandai Tersinkron (Ulang)'
-                                      : 'Tandai Tersinkron'
+                                      ? 'Tandai Ulang Sudah Diimpor'
+                                      : 'Tandai Sudah Diimpor'
                             }}</span>
                         </button>
                     </div>
