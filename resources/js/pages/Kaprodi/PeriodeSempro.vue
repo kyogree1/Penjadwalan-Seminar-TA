@@ -548,13 +548,13 @@ const handleDelete = () => {
                                     v-if="item.is_open"
                                     class="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
                                 >
-                                    Active
+                                    Aktif
                                 </span>
                                 <span
                                     v-else
                                     class="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300"
                                 >
-                                    Nonactive
+                                    Nonaktif
                                 </span>
                             </td>
 

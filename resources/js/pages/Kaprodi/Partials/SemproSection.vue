@@ -785,36 +785,38 @@ const getPersetujuanClass = (persetujuan: string) => {
                                 class="border-b border-slate-100 bg-slate-50/90 font-black tracking-wider text-black uppercase dark:border-slate-800 dark:bg-slate-800/60 dark:text-white"
                             >
                                 <tr>
-                                    <th class="w-8 px-2.5 py-3 text-center">
+                                    <th class="w-8 px-2 py-2.5 text-center">
                                         NO
                                     </th>
-                                    <th class="min-w-[120px] px-2.5 py-3">
+                                    <th class="min-w-[100px] px-2 py-2.5">
                                         NAMA
                                     </th>
-                                    <th class="min-w-[85px] px-2 py-3">NIM</th>
-                                    <th class="min-w-[200px] px-2.5 py-3">
+                                    <th class="px-2 py-2.5 whitespace-nowrap">
+                                        NIM
+                                    </th>
+                                    <th class="min-w-[130px] px-2 py-2.5">
                                         JUDUL
                                     </th>
                                     <th
-                                        class="min-w-[100px] px-2 py-3 text-center"
+                                        class="px-2 py-2.5 text-center whitespace-nowrap"
                                     >
                                         STATUS
                                     </th>
                                     <th
-                                        class="min-w-[120px] px-2 py-3 text-center"
+                                        class="px-2 py-2.5 text-center whitespace-nowrap"
                                     >
                                         PERSETUJUAN
                                     </th>
                                     <th
-                                        class="min-w-[80px] px-2 py-3 text-center"
+                                        class="px-2 py-2.5 text-center whitespace-nowrap"
                                     >
                                         BENTUK
                                     </th>
-                                    <th class="w-12 px-2 py-3 text-center">
+                                    <th class="w-12 px-2 py-2.5 text-center">
                                         NILAI
                                     </th>
                                     <th
-                                        class="min-w-[90px] px-2 py-3 text-center"
+                                        class="px-2 py-2.5 text-center whitespace-nowrap"
                                     >
                                         REVISI
                                     </th>

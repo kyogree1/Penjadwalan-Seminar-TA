@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import {
     BookOpen,
     CheckCircle2,
@@ -9,6 +10,22 @@ import {
     FileText,
     Lock,
 } from 'lucide-vue-next';
+
+const page = usePage();
+const userRole = computed(
+    () =>
+        (page.props.auth as { user?: { role?: string } } | undefined)?.user
+            ?.role,
+);
+const stageBadgeText = computed(() => {
+    if (userRole.value === 'mahasiswa') return 'Tahap berjalan: Bimbingan';
+    if (userRole.value === 'dosen') return 'Referensi Alur • Dosen';
+    if (userRole.value === 'tendik') return 'Referensi Alur • Tendik';
+    if (userRole.value === 'kaprodi' || userRole.value === 'koordinator') {
+        return 'Referensi Alur • Kaprodi';
+    }
+    return 'Referensi Alur Tugas Akhir';
+});
 
 const stages = [
     { label: 'Pengajuan Judul', state: 'done' },
@@ -116,7 +133,7 @@ const documents: {
                 <span
                     class="shrink-0 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300"
                 >
-                    Tahap berjalan: Bimbingan
+                    {{ stageBadgeText }}
                 </span>
             </div>
 

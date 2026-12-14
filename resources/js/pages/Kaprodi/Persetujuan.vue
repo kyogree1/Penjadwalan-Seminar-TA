@@ -612,7 +612,17 @@ const submitAcademicReview = (
 </script>
 
 <template>
-    <Head title="Daftar & Pengajuan Judul TA • SIPTA IF" />
+    <Head
+        :title="
+            activeSection === 'sempro'
+                ? 'Persetujuan Sempro • SIPTA IF'
+                : activeSection === 'sidang'
+                  ? 'Persetujuan Sidang TA • SIPTA IF'
+                  : activeSection === 'reschedule'
+                    ? 'Permohonan Reschedule • SIPTA IF'
+                    : 'Persetujuan Judul TA • SIPTA IF'
+        "
+    />
 
     <!-- TOAST NOTIFICATION POPUP -->
     <div
@@ -637,13 +647,13 @@ const submitAcademicReview = (
                 <h1
                     class="text-2xl font-black tracking-tight text-black dark:text-white"
                 >
-                    Daftar & Pengajuan Judul TA
+                    Persetujuan Pengajuan Judul TA
                 </h1>
                 <p
                     class="mt-0.5 text-xs font-normal text-black dark:text-slate-400"
                 >
-                    Pendaftaran topik penelitian, verifikasi orisinalitas, dan
-                    alokasi calon pembimbing tugas akhir.
+                    Peninjauan topik penelitian, kelayakan judul, dan
+                    persetujuan calon pembimbing tugas akhir.
                 </p>
             </div>
         </div>
@@ -807,28 +817,32 @@ const submitAcademicReview = (
                                 class="border-b border-slate-200 bg-slate-50 font-black tracking-wider text-black uppercase dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-400"
                             >
                                 <tr>
-                                    <th class="w-12 px-3 py-3 text-center">
+                                    <th class="w-10 px-2 py-3 text-center">
                                         NO
                                     </th>
-                                    <th class="min-w-[140px] px-3 py-3">
+                                    <th class="min-w-[110px] px-2 py-3">
                                         NAMA
                                     </th>
-                                    <th class="min-w-[90px] px-3 py-3">NIM</th>
-                                    <th class="min-w-[260px] px-3 py-3">
+                                    <th class="px-2 py-3 whitespace-nowrap">
+                                        NIM
+                                    </th>
+                                    <th class="min-w-[160px] px-2 py-3">
                                         JUDUL TA
                                     </th>
-                                    <th class="min-w-[160px] px-3 py-3">
+                                    <th class="min-w-[115px] px-2 py-3">
                                         PEMBIMBING 1
                                     </th>
-                                    <th class="min-w-[160px] px-3 py-3">
+                                    <th class="min-w-[115px] px-2 py-3">
                                         PEMBIMBING 2
                                     </th>
                                     <th
-                                        class="min-w-[110px] px-3 py-3 text-center"
+                                        class="px-2 py-3 text-center whitespace-nowrap"
                                     >
                                         STATUS
                                     </th>
-                                    <th class="w-16 px-3 py-3 text-center">
+                                    <th
+                                        class="w-12 px-2 py-3 text-center whitespace-nowrap"
+                                    >
                                         AKSI
                                     </th>
                                 </tr>

@@ -698,7 +698,12 @@ const quickParafSesi = (sesi: LiveBimbinganSession) =>
                         class="border-t border-slate-100 bg-slate-50/50 px-4 py-2 text-[11px] font-normal text-slate-500 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400"
                     >
                         Standar akademik ITK: Minimal 5 kali bimbingan per dosen
-                        pembimbing tervalidasi untuk mengajukan Seminar Proposal
+                        pembimbing tervalidasi untuk mengajukan
+                        {{
+                            activeDetailTahap === 'sidang'
+                                ? 'Sidang Tugas Akhir'
+                                : 'Seminar Proposal / Sidang Tugas Akhir'
+                        }}
                     </div>
                 </div>
             </div>

@@ -120,10 +120,10 @@ const submitLogin = () => {
                     <p
                         class="max-w-md text-xs leading-relaxed text-slate-500 sm:text-sm dark:text-slate-400"
                     >
-                        Program Studi Informatika, Jurusan Sains dan Teknologi
-                        Informasi, Institut Teknologi Kalimantan. Kelola seluruh
-                        proses pendaftaran Sempro, Sidang, hingga logbook
-                        bimbingan secara terpadu.
+                        Program Studi Informatika, Jurusan Teknik Elektro,
+                        Informatika, dan Bisnis Informasi, Institut Teknologi
+                        Kalimantan. Kelola seluruh proses pendaftaran Sempro,
+                        Sidang, hingga logbook bimbingan secara terpadu.
                     </p>
                 </div>
 

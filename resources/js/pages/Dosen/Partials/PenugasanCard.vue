@@ -110,12 +110,27 @@ const submit = () => {
                 </span>
             </header>
 
-            <dl class="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
+            <dl
+                class="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-4"
+            >
                 <div>
                     <dt class="text-slate-500 dark:text-slate-400">Waktu</dt>
                     <dd class="font-medium text-slate-900 dark:text-slate-100">
                         {{ fullDate }}, {{ time(schedule.jam_mulai) }}–{{
                             time(schedule.jam_selesai)
+                        }}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-slate-500 dark:text-slate-400">
+                        Ruangan / Lokasi
+                    </dt>
+                    <dd class="font-medium text-slate-900 dark:text-slate-100">
+                        {{
+                            schedule.link_online ||
+                            (schedule.mode === 'online'
+                                ? 'Online (Tautan menyusul)'
+                                : 'Ruang Ujian Informatika')
                         }}
                     </dd>
                 </div>

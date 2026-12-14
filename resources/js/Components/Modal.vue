@@ -72,13 +72,13 @@ const maxWidthClass = {
                 <!-- Dialog Box -->
                 <div
                     v-dialog="title || 'Dialog akademik'"
-                    class="relative max-h-[calc(100dvh-3rem)] w-full transform overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-xl transition-all sm:w-full dark:border-slate-800 dark:bg-slate-900"
+                    class="relative flex max-h-[calc(100dvh-3rem)] w-full transform flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-xl transition-all sm:w-full dark:border-slate-800 dark:bg-slate-900"
                     :class="maxWidthClass"
                 >
                     <!-- Header -->
                     <div
                         v-if="title || $slots.header || closeable"
-                        class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800"
+                        class="mb-4 flex shrink-0 items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800"
                     >
                         <slot name="header">
                             <h3
@@ -101,7 +101,7 @@ const maxWidthClass = {
 
                     <!-- Content -->
                     <div
-                        class="mt-2 text-sm text-slate-600 dark:text-slate-300"
+                        class="mt-2 min-h-0 flex-1 overflow-y-auto pr-1 text-sm text-slate-600 dark:text-slate-300"
                     >
                         <slot />
                     </div>
@@ -109,7 +109,7 @@ const maxWidthClass = {
                     <!-- Actions -->
                     <div
                         v-if="$slots.footer"
-                        class="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800"
+                        class="mt-6 flex shrink-0 items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800"
                     >
                         <slot name="footer" />
                     </div>

@@ -727,20 +727,27 @@ const executeDeleteDosen = () => {
                         class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-900 uppercase dark:border-slate-800 dark:bg-slate-900/60 dark:text-white"
                     >
                         <tr>
-                            <th class="w-12 px-3 py-3.5 text-center">NO</th>
-                            <th class="min-w-[200px] px-3 py-3.5">NAMA</th>
-                            <th class="min-w-[140px] px-3 py-3.5">NIP</th>
-                            <th class="min-w-[150px] px-3 py-3.5 text-center">
+                            <th class="w-10 px-2.5 py-3 text-center">NO</th>
+                            <th class="min-w-[140px] px-2.5 py-3">NAMA</th>
+                            <th class="px-2.5 py-3 whitespace-nowrap">NIP</th>
+                            <th class="min-w-[130px] px-2.5 py-3">
+                                TAG KEAHLIAN
+                            </th>
+                            <th
+                                class="px-2.5 py-3 text-center whitespace-nowrap"
+                            >
                                 PRODI / INSTANSI
                             </th>
-                            <th class="min-w-[120px] px-3 py-3.5 text-center">
+                            <th
+                                class="px-2.5 py-3 text-center whitespace-nowrap"
+                            >
                                 ROLE
                             </th>
-                            <th class="min-w-[140px] px-3 py-3.5">
-                                BEBAN MENGUJI (GA)
+                            <th class="px-2.5 py-3 whitespace-nowrap">
+                                BEBAN MENGUJI
                             </th>
-                            <th class="min-w-[180px] px-3 py-3.5">EMAIL</th>
-                            <th class="w-24 px-3 py-3.5 text-center">AKSI</th>
+                            <th class="max-w-[140px] px-2.5 py-3">EMAIL</th>
+                            <th class="w-20 px-2.5 py-3 text-center">AKSI</th>
                         </tr>
                     </thead>
                     <tbody
@@ -758,27 +765,49 @@ const executeDeleteDosen = () => {
                                 {{ (currentPage - 1) * pageSize + idx + 1 }}
                             </td>
 
-                            <!-- Nama & Bidang Keahlian -->
+                            <!-- Nama -->
                             <td
-                                class="px-3 py-3.5 text-slate-900 dark:text-white"
+                                class="px-2.5 py-3 text-slate-900 dark:text-white"
                             >
                                 <p class="leading-snug font-bold">
                                     {{ dosen.name }}
-                                </p>
-                                <p
-                                    v-if="dosen.keahlian.length"
-                                    class="mt-0.5 max-w-[220px] truncate text-[11px] font-medium text-blue-600 dark:text-blue-400"
-                                    :title="dosen.keahlian.join(', ')"
-                                >
-                                    {{ dosen.keahlian.join(', ') }}
                                 </p>
                             </td>
 
                             <!-- NIP -->
                             <td
-                                class="px-3 py-3.5 whitespace-nowrap text-slate-900 dark:text-white"
+                                class="px-2.5 py-3 whitespace-nowrap text-slate-900 dark:text-white"
                             >
                                 {{ dosen.nip ?? 'Belum tersedia' }}
+                            </td>
+
+                            <!-- Tag Keahlian -->
+                            <td class="px-2.5 py-3">
+                                <div
+                                    v-if="dosen.keahlian.length"
+                                    class="flex max-w-[170px] flex-wrap gap-1"
+                                    :title="dosen.keahlian.join(', ')"
+                                >
+                                    <span
+                                        v-for="tag in dosen.keahlian.slice(
+                                            0,
+                                            2,
+                                        )"
+                                        :key="tag"
+                                        class="rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
+                                    >
+                                        {{ tag }}
+                                    </span>
+                                    <span
+                                        v-if="dosen.keahlian.length > 2"
+                                        class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                                    >
+                                        +{{ dosen.keahlian.length - 2 }}
+                                    </span>
+                                </div>
+                                <span v-else class="text-[11px] text-slate-400"
+                                    >—</span
+                                >
                             </td>
 
                             <!-- Prodi / Instansi (Plain Text, Centered, Bold) -->
@@ -835,11 +864,11 @@ const executeDeleteDosen = () => {
 
                             <!-- Email -->
                             <td
-                                class="px-3 py-3.5 text-slate-900 dark:text-white"
+                                class="px-2.5 py-3 text-slate-900 dark:text-white"
                             >
                                 <a
                                     :href="`mailto:${dosen.email}`"
-                                    class="block max-w-[180px] truncate text-[11px] text-slate-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400"
+                                    class="block max-w-[140px] truncate text-[11px] text-slate-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400"
                                     :title="dosen.email"
                                 >
                                     {{ dosen.email }}
@@ -848,7 +877,7 @@ const executeDeleteDosen = () => {
 
                             <!-- Aksi -->
                             <td
-                                class="px-3 py-3.5 text-center whitespace-nowrap"
+                                class="px-2.5 py-3 text-center whitespace-nowrap"
                             >
                                 <div
                                     class="flex items-center justify-center gap-1.5"
@@ -877,7 +906,7 @@ const executeDeleteDosen = () => {
 
                         <!-- Empty State -->
                         <tr v-if="filteredDosenList.length === 0">
-                            <td colspan="8" class="py-14 text-center">
+                            <td colspan="9" class="py-14 text-center">
                                 <div
                                     class="flex flex-col items-center justify-center space-y-3"
                                 >

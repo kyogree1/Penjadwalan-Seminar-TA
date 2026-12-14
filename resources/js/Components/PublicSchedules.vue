@@ -49,19 +49,28 @@ const props = withDefaults(
 );
 
 const today = new Date();
-const getInitialMonth = () => {
-    if (props.schedules && props.schedules.length > 0) {
-        const first = props.schedules[0].date;
-        if (first && first.length >= 7) {
-            const parts = first.split('-');
-            const y = Number(parts[0]);
-            const m = Number(parts[1]);
-            if (!Number.isNaN(y) && !Number.isNaN(m)) {
-                return new Date(y, m - 1, 1);
-            }
-        }
+const todayYm = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+const parseMonthDate = (dateStr?: string | null): Date | null => {
+    if (!dateStr || dateStr.length < 7) return null;
+    const [yStr, mStr] = dateStr.split('-');
+    const y = Number(yStr);
+    const m = Number(mStr);
+    if (Number.isNaN(y) || Number.isNaN(m)) return null;
+    return new Date(y, m - 1, 1);
+};
+const getInitialMonth = (schedulesList: ScheduleItem[] = props.schedules) => {
+    const hasCurrentMonth = schedulesList.some((s) =>
+        s.date?.startsWith(todayYm),
+    );
+    if (hasCurrentMonth) {
+        return new Date(today.getFullYear(), today.getMonth(), 1);
     }
-    return new Date(today.getFullYear(), today.getMonth(), 1);
+    const todayIso = `${todayYm}-${String(today.getDate()).padStart(2, '0')}`;
+    const upcoming = schedulesList.find((s) => s.date && s.date >= todayIso);
+    return (
+        parseMonthDate(upcoming?.date) ??
+        new Date(today.getFullYear(), today.getMonth(), 1)
+    );
 };
 
 const currentMonthDate = ref(getInitialMonth());
@@ -69,17 +78,7 @@ const currentMonthDate = ref(getInitialMonth());
 watch(
     () => props.schedules,
     (newSchedules) => {
-        if (newSchedules && newSchedules.length > 0) {
-            const first = newSchedules[0].date;
-            if (first && first.length >= 7) {
-                const parts = first.split('-');
-                const y = Number(parts[0]);
-                const m = Number(parts[1]);
-                if (!Number.isNaN(y) && !Number.isNaN(m)) {
-                    currentMonthDate.value = new Date(y, m - 1, 1);
-                }
-            }
-        }
+        currentMonthDate.value = getInitialMonth(newSchedules);
     },
 );
 

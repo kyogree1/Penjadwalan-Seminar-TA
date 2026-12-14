@@ -292,20 +292,26 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
             <div class="mt-4 overflow-x-auto">
                 <table
                     v-if="filteredApplicants.length"
-                    class="w-full min-w-[760px] table-fixed text-left text-xs text-slate-600 dark:text-slate-300"
+                    class="w-full text-left text-xs text-slate-600 dark:text-slate-300"
                 >
                     <thead
                         class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-600 uppercase dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400"
                     >
                         <tr>
-                            <th class="w-48 px-4 py-3">Nama Mahasiswa</th>
-                            <th class="w-36 px-4 py-3">Tipe</th>
-                            <th class="min-w-[240px] px-4 py-3">
+                            <th class="min-w-[140px] px-3 py-3">
+                                Nama Mahasiswa
+                            </th>
+                            <th class="px-3 py-3 whitespace-nowrap">Tipe</th>
+                            <th class="min-w-[180px] px-3 py-3">
                                 Judul Tugas Akhir
                             </th>
-                            <th class="w-32 px-4 py-3">Tanggal Unggah</th>
-                            <th class="w-36 px-4 py-3">Status</th>
-                            <th class="w-32 px-4 py-3 text-right">Aksi</th>
+                            <th class="px-3 py-3 whitespace-nowrap">
+                                Tgl. Unggah
+                            </th>
+                            <th class="px-3 py-3 whitespace-nowrap">Status</th>
+                            <th class="px-3 py-3 text-right whitespace-nowrap">
+                                Aksi
+                            </th>
                         </tr>
                     </thead>
                     <tbody

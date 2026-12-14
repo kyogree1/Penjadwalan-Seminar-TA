@@ -16,6 +16,8 @@ export interface ScheduleRecord {
     jam_selesai: string;
     gelombang: number;
     status: string;
+    mode?: string | null;
+    link_online?: string | null;
     catatan: string | null;
     penilaian_saya?: { nilai: number; catatan: string | null } | null;
     penilaian_penguji?: {

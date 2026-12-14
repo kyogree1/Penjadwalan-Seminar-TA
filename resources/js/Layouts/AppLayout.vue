@@ -36,14 +36,36 @@ const pageTitle = computed(() => {
     }
     if (
         component.startsWith('Dosen/Bimbingan') ||
+        page.url.startsWith('/dosen/bimbingan') ||
+        page.url.startsWith('/kaprodi/bimbingan')
+    ) {
+        return 'Bimbingan Tugas Akhir';
+    }
+    if (
         component.startsWith('Kaprodi/Persetujuan') ||
         component.startsWith('Dosen/Persetujuan') ||
-        page.url.startsWith('/dosen/bimbingan') ||
-        page.url.startsWith('/kaprodi/bimbingan') ||
         page.url.startsWith('/kaprodi/persetujuan') ||
         page.url.startsWith('/dosen/persetujuan')
     ) {
-        return 'Data Pengajuan';
+        if (
+            page.url.includes('section=sempro') ||
+            page.url.startsWith('/kaprodi/sempro')
+        ) {
+            return 'Persetujuan Sempro';
+        }
+        if (
+            page.url.includes('section=sidang') ||
+            page.url.startsWith('/kaprodi/sidang')
+        ) {
+            return 'Persetujuan Sidang TA';
+        }
+        if (
+            page.url.includes('section=reschedule') ||
+            page.url.startsWith('/kaprodi/reschedule')
+        ) {
+            return 'Permohonan Reschedule';
+        }
+        return 'Persetujuan Judul TA';
     }
     if (
         component.startsWith('Kaprodi/Plotting') ||

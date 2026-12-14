@@ -401,7 +401,15 @@ const submitSempro = () => {
         >
             <AlertCircle class="mt-0.5 h-5 w-5 shrink-0" />
             <div>
-                <p class="font-bold">Catatan administrasi</p>
+                <p class="font-bold">
+                    {{
+                        props.sempro?.status_akademik === 'ditolak'
+                            ? 'Ditolak oleh Kaprodi'
+                            : props.sempro?.status === 'ditolak'
+                              ? 'Ditolak oleh Tendik'
+                              : 'Catatan administrasi'
+                    }}
+                </p>
                 <p class="mt-1">{{ revisionNote }}</p>
             </div>
         </div>

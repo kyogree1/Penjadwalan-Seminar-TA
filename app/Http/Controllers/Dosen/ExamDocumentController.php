@@ -40,8 +40,17 @@ class ExamDocumentController extends Controller
             return [];
         }
 
+        $labels = [
+            'proposal_file' => 'Naskah Proposal',
+            'lembar_kehadiran_file' => 'Lembar Kehadiran',
+            'turnitin_file' => 'Hasil Turnitin',
+            'iaet_file' => 'Sertifikat / Skor IAET',
+            'draft_laporan_file' => 'Draft Laporan TA',
+            'skor_iaet_file' => 'Sertifikat / Skor IAET',
+        ];
+
         return collect($fields)->filter(fn ($field) => self::privatePath($registration->{$field}, $exam))
-            ->map(fn ($field) => ['label' => str_replace('_', ' ', $field), 'url' => "/dosen/penilaian/{$exam->id}/dokumen/{$field}"])->values()->all();
+            ->map(fn ($field) => ['label' => $labels[$field] ?? ucwords(str_replace('_', ' ', $field)), 'url' => "/dosen/penilaian/{$exam->id}/dokumen/{$field}"])->values()->all();
     }
 
     public function __invoke(Request $request, int $id, string $field)

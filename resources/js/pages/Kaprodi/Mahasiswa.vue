@@ -477,20 +477,24 @@ const executeDeleteMahasiswa = () => {
                         class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-900 uppercase dark:border-slate-800 dark:bg-slate-900/60 dark:text-white"
                     >
                         <tr>
-                            <th class="w-12 px-3 py-3.5 text-center">NO</th>
-                            <th class="min-w-[190px] px-3 py-3.5">NAMA</th>
-                            <th class="min-w-[110px] px-3 py-3.5">NIM</th>
-                            <th class="min-w-[90px] px-3 py-3.5 text-center">
-                                ANGKATAN
+                            <th class="w-10 px-2.5 py-3 text-center">NO</th>
+                            <th class="min-w-[130px] px-2.5 py-3">NAMA</th>
+                            <th class="px-2.5 py-3 whitespace-nowrap">NIM</th>
+                            <th class="px-2 py-3 text-center whitespace-nowrap">
+                                ANGK.
                             </th>
-                            <th class="min-w-[210px] px-3 py-3.5">JURUSAN</th>
-                            <th class="min-w-[120px] px-3 py-3.5">PRODI</th>
-                            <th class="min-w-[180px] px-3 py-3.5">EMAIL</th>
-                            <th class="min-w-[130px] px-3 py-3.5">NO TELPON</th>
-                            <th class="min-w-[110px] px-3 py-3.5 text-center">
+                            <th class="max-w-[130px] px-2.5 py-3">JURUSAN</th>
+                            <th class="px-2.5 py-3 whitespace-nowrap">PRODI</th>
+                            <th class="max-w-[140px] px-2.5 py-3">EMAIL</th>
+                            <th class="px-2.5 py-3 whitespace-nowrap">
+                                NO TELPON
+                            </th>
+                            <th
+                                class="px-2.5 py-3 text-center whitespace-nowrap"
+                            >
                                 STATUS TA
                             </th>
-                            <th class="w-24 px-3 py-3.5 text-center">AKSI</th>
+                            <th class="w-20 px-2.5 py-3 text-center">AKSI</th>
                         </tr>
                     </thead>
                     <tbody
@@ -522,12 +526,12 @@ const executeDeleteMahasiswa = () => {
                                 {{ mhs.angkatan }}
                             </td>
                             <td
-                                class="max-w-[210px] truncate px-3 py-3.5 text-slate-900 dark:text-white"
+                                class="max-w-[130px] truncate px-2.5 py-3 text-slate-900 dark:text-white"
                                 :title="mhs.jurusan"
                             >
                                 {{ mhs.jurusan }}
                             </td>
-                            <td class="px-3 py-3.5">
+                            <td class="px-2.5 py-3 whitespace-nowrap">
                                 <span
                                     class="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/60 dark:text-blue-300"
                                 >
@@ -535,11 +539,11 @@ const executeDeleteMahasiswa = () => {
                                 </span>
                             </td>
                             <td
-                                class="px-3 py-3.5 text-slate-900 dark:text-white"
+                                class="px-2.5 py-3 text-slate-900 dark:text-white"
                             >
                                 <a
                                     :href="`mailto:${mhs.email}`"
-                                    class="block max-w-[180px] truncate text-slate-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400"
+                                    class="block max-w-[140px] truncate text-slate-900 hover:text-blue-600 dark:text-white dark:hover:text-blue-400"
                                     :title="mhs.email"
                                 >
                                     {{ mhs.email }}
