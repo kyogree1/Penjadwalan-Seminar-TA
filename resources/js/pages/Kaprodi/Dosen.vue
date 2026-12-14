@@ -734,27 +734,19 @@ const executeDeleteDosen = () => {
                         class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-900 uppercase dark:border-slate-800 dark:bg-slate-900/60 dark:text-white"
                     >
                         <tr>
-                            <th class="w-10 px-2.5 py-3 text-center">NO</th>
-                            <th class="min-w-[140px] px-2.5 py-3">NAMA</th>
-                            <th class="px-2.5 py-3 whitespace-nowrap">NIP</th>
-                            <th class="min-w-[130px] px-2.5 py-3">
+                            <th class="w-9 px-2 py-3 text-center">NO</th>
+                            <th class="min-w-[120px] px-2 py-3">NAMA</th>
+                            <th class="px-2 py-3 whitespace-nowrap">NIP</th>
+                            <th class="min-w-[105px] px-2 py-3">
                                 TAG KEAHLIAN
                             </th>
-                            <th
-                                class="px-2.5 py-3 text-center whitespace-nowrap"
-                            >
+                            <th class="px-2 py-3 text-center">
                                 PRODI / INSTANSI
                             </th>
-                            <th
-                                class="px-2.5 py-3 text-center whitespace-nowrap"
-                            >
-                                ROLE
-                            </th>
-                            <th class="px-2.5 py-3 whitespace-nowrap">
-                                BEBAN MENGUJI
-                            </th>
-                            <th class="max-w-[140px] px-2.5 py-3">EMAIL</th>
-                            <th class="w-20 px-2.5 py-3 text-center">AKSI</th>
+                            <th class="px-2 py-3 text-center">ROLE</th>
+                            <th class="px-2 py-3">BEBAN MENGUJI</th>
+                            <th class="max-w-[115px] px-2 py-3">EMAIL</th>
+                            <th class="w-16 px-2 py-3 text-center">AKSI</th>
                         </tr>
                     </thead>
                     <tbody

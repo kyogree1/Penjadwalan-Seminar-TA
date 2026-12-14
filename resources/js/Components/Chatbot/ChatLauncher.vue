@@ -19,14 +19,14 @@ defineExpose({ focus });
     <button
         ref="launcherRef"
         type="button"
-        class="fixed right-6 bottom-6 z-40 inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border border-transparent bg-blue-600 text-white shadow-lg transition-colors hover:bg-blue-700 active:bg-blue-800"
+        class="fixed right-4 bottom-4 z-40 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-transparent bg-blue-600 text-white shadow-lg transition-colors hover:bg-blue-700 active:bg-blue-800"
         aria-label="Butuh bantuan?"
         aria-controls="chatbot-panel"
         aria-expanded="false"
         title="Butuh bantuan?"
         :style="{
-            right: 'max(1.5rem, env(safe-area-inset-right))',
-            bottom: 'max(1.5rem, env(safe-area-inset-bottom))',
+            right: 'max(1rem, env(safe-area-inset-right))',
+            bottom: 'max(1rem, env(safe-area-inset-bottom))',
         }"
         @click="emit('open')"
     >

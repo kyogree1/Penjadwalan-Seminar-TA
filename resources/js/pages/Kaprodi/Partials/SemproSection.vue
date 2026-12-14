@@ -65,8 +65,10 @@ const currentUserName = computed(
 );
 const currentUserNip = computed(
     () =>
-        authUser.value?.nim_nip?.replace(/^NIP:\s*/i, '') ??
-        '198804102019032020',
+        authUser.value?.nip ||
+        authUser.value?.nim_nip?.replace(/^NIP:\s*/i, '') ||
+        authUser.value?.username ||
+        '-',
 );
 const currentUserEmail = computed(
     () => authUser.value?.email ?? 'nisafadhliana@lecturer.itk.ac.id',
@@ -692,7 +694,7 @@ const getPersetujuanClass = (persetujuan: string) => {
                                     : 'bg-slate-100 font-bold text-black hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700',
                             ]"
                         >
-                            <span>Mahasiswa Bimbingan</span>
+                            <span>Pendaftar Sempro</span>
                             <span
                                 class="py-0.2 rounded-full px-1.5 text-[11px] font-black"
                                 :class="

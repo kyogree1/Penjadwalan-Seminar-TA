@@ -817,31 +817,31 @@ const submitAcademicReview = (
                                 class="border-b border-slate-200 bg-slate-50 font-black tracking-wider text-black uppercase dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-400"
                             >
                                 <tr>
-                                    <th class="w-10 px-2 py-3 text-center">
+                                    <th class="w-8 px-1.5 py-3 text-center">
                                         NO
                                     </th>
-                                    <th class="min-w-[110px] px-2 py-3">
+                                    <th class="min-w-[95px] px-1.5 py-3">
                                         NAMA
                                     </th>
-                                    <th class="px-2 py-3 whitespace-nowrap">
+                                    <th class="px-1.5 py-3 whitespace-nowrap">
                                         NIM
                                     </th>
-                                    <th class="min-w-[160px] px-2 py-3">
+                                    <th class="min-w-[130px] px-1.5 py-3">
                                         JUDUL TA
                                     </th>
-                                    <th class="min-w-[115px] px-2 py-3">
+                                    <th class="min-w-[95px] px-1.5 py-3">
                                         PEMBIMBING 1
                                     </th>
-                                    <th class="min-w-[115px] px-2 py-3">
+                                    <th class="min-w-[95px] px-1.5 py-3">
                                         PEMBIMBING 2
                                     </th>
                                     <th
-                                        class="px-2 py-3 text-center whitespace-nowrap"
+                                        class="px-1.5 py-3 text-center whitespace-nowrap"
                                     >
                                         STATUS
                                     </th>
                                     <th
-                                        class="w-12 px-2 py-3 text-center whitespace-nowrap"
+                                        class="w-10 px-1.5 py-3 text-center whitespace-nowrap"
                                     >
                                         AKSI
                                     </th>

@@ -344,7 +344,7 @@ const runSimilarityCheck = () => {
                             v-model="searchQuery"
                             type="text"
                             placeholder="Cari judul, penulis, NIM, atau kata kunci..."
-                            class="h-9 w-full rounded-xl border border-slate-200 bg-slate-50/80 pr-4 pl-10 text-xs text-slate-800 transition-colors placeholder:text-slate-500 focus:border-blue-500 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                            class="h-9 w-full rounded-xl border border-slate-200 bg-slate-50/80 pr-4 pl-10 text-xs text-slate-800 transition-colors placeholder:text-slate-500 focus:border-blue-500 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:bg-slate-900"
                         />
                     </div>
                 </div>

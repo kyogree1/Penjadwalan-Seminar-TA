@@ -244,7 +244,9 @@ const validationErrors = computed(() => ({
     turnitin_file: fileError(
         form.turnitin_file,
         5,
-        Boolean(props.sidang?.turnitin_file),
+        Boolean(
+            props.sidang?.turnitin_file || props.sidang?.status === 'ditolak',
+        ),
     ),
     skor_iaet:
         form.skor_iaet === '' || form.skor_iaet === null
@@ -588,7 +590,10 @@ const submitSidang = () => {
                             >
                                 <input
                                     type="file"
-                                    :required="!props.sidang?.turnitin_file"
+                                    :required="
+                                        !props.sidang?.turnitin_file &&
+                                        props.sidang?.status !== 'ditolak'
+                                    "
                                     accept=".pdf"
                                     class="w-full min-w-0 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-100"
                                     @change="

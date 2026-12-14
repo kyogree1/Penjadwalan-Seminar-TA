@@ -13,7 +13,6 @@ use App\Models\SchedulePeriod;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -31,11 +30,32 @@ class DashboardController extends Controller
         $sempro = PendaftaranSempro::where('mahasiswa_id', $user->id)->latest()->first();
         $sidang = PendaftaranSidang::where('mahasiswa_id', $user->id)->latest()->first();
 
-        // 1b. Periode Aktif Pendaftaran
-        $activePeriods = SchedulePeriod::whereTerbuka(DB::table('schedule_periods'))
-            ->get()
-            ->map(function ($period) {
+        // 1b. Periode Aktif / Berjalan (Opsi A: tetap tampilkan periode berjalan/terbaru meski pendaftaran tutup)
+        $today = now()->toDateString();
+        $periodsByType = collect(['sempro', 'sidang'])
+            ->map(function (string $tipe) use ($today) {
+                $open = SchedulePeriod::where('tipe', $tipe)
+                    ->terbuka()
+                    ->orderByDesc('id')
+                    ->first();
+
+                if ($open) {
+                    return $open;
+                }
+
+                return SchedulePeriod::where('tipe', $tipe)
+                    ->whereDate('end_date', '>=', $today)
+                    ->orderBy('start_date')
+                    ->first()
+                    ?? SchedulePeriod::where('tipe', $tipe)->orderByDesc('end_date')->orderByDesc('id')->first();
+            })
+            ->filter();
+
+        $activePeriods = $periodsByType
+            ->map(function ($period) use ($today) {
                 $isSempro = $period->tipe === 'sempro';
+                $isOpen = $period->pendaftaranTerbuka();
+                $isOngoing = $period->end_date->toDateString() >= $today;
                 $start = Carbon::parse($period->start_date)->translatedFormat('d M');
                 $end = Carbon::parse($period->end_date)->translatedFormat('d M Y');
 
@@ -48,6 +68,8 @@ class DashboardController extends Controller
                     'gelombang' => (string) $period->gelombang,
                     'startDate' => $start,
                     'endDate' => $end,
+                    'isOpen' => $isOpen,
+                    'statusLabel' => $isOpen ? 'Pendaftaran Dibuka' : ($isOngoing ? 'Berlangsung' : 'Pendaftaran Ditutup'),
                     'colorTheme' => $isSempro
                         ? [
                             'bg' => 'bg-emerald-50/70 dark:bg-emerald-950/20',

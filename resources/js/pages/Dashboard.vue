@@ -49,6 +49,8 @@ interface ActivePeriod {
     gelombang: string;
     startDate: string;
     endDate: string;
+    isOpen?: boolean;
+    statusLabel?: string;
     colorTheme: {
         bg: string;
         badgeBg: string;
@@ -324,12 +326,25 @@ const openAssessmentModal = (item: AssessmentDetail) => {
                     </div>
 
                     <div class="min-w-0 flex-1">
-                        <p
-                            class="truncate text-xs font-extrabold"
-                            :class="period.colorTheme.text"
-                        >
-                            {{ period.title }}
-                        </p>
+                        <div class="flex items-center justify-between gap-2">
+                            <p
+                                class="truncate text-xs font-extrabold"
+                                :class="period.colorTheme.text"
+                            >
+                                {{ period.title }}
+                            </p>
+                            <span
+                                v-if="period.statusLabel"
+                                class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold"
+                                :class="
+                                    period.colorTheme.badgeBg +
+                                    ' ' +
+                                    period.colorTheme.accentText
+                                "
+                            >
+                                {{ period.statusLabel }}
+                            </span>
+                        </div>
                         <p
                             class="mt-0.5 truncate text-[11px]"
                             :class="period.colorTheme.text"

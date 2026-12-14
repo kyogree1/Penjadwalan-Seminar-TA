@@ -298,18 +298,22 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                         class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-600 uppercase dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400"
                     >
                         <tr>
-                            <th class="min-w-[140px] px-3 py-3">
+                            <th class="min-w-[120px] px-2.5 py-3">
                                 Nama Mahasiswa
                             </th>
-                            <th class="px-3 py-3 whitespace-nowrap">Tipe</th>
-                            <th class="min-w-[180px] px-3 py-3">
+                            <th class="px-2.5 py-3 whitespace-nowrap">Tipe</th>
+                            <th class="min-w-[140px] px-2.5 py-3">
                                 Judul Tugas Akhir
                             </th>
-                            <th class="px-3 py-3 whitespace-nowrap">
+                            <th class="px-2.5 py-3 whitespace-nowrap">
                                 Tgl. Unggah
                             </th>
-                            <th class="px-3 py-3 whitespace-nowrap">Status</th>
-                            <th class="px-3 py-3 text-right whitespace-nowrap">
+                            <th class="px-2.5 py-3 whitespace-nowrap">
+                                Status
+                            </th>
+                            <th
+                                class="px-2.5 py-3 text-right whitespace-nowrap"
+                            >
                                 Aksi
                             </th>
                         </tr>
@@ -323,7 +327,7 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                             class="cursor-pointer transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
                             @click="openVerification(app)"
                         >
-                            <td class="px-4 py-3.5">
+                            <td class="px-2.5 py-3">
                                 <p
                                     class="truncate font-semibold text-slate-900 dark:text-white"
                                 >
@@ -335,7 +339,7 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                                     NIM: {{ app.nim }}
                                 </p>
                             </td>
-                            <td class="px-4 py-3.5">
+                            <td class="px-2.5 py-3">
                                 <span
                                     class="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold"
                                     :class="
@@ -351,7 +355,7 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                                     }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3.5">
+                            <td class="px-2.5 py-3">
                                 <p
                                     class="line-clamp-2 leading-relaxed text-slate-800 dark:text-slate-200"
                                 >
@@ -359,11 +363,11 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                                 </p>
                             </td>
                             <td
-                                class="px-4 py-3.5 text-slate-500 tabular-nums dark:text-slate-400"
+                                class="px-2.5 py-3 text-slate-500 tabular-nums dark:text-slate-400"
                             >
                                 {{ formatTanggal(app.tanggalDaftar) }}
                             </td>
-                            <td class="px-4 py-3.5">
+                            <td class="px-2.5 py-3">
                                 <StatusBadge
                                     size="sm"
                                     :variant="
@@ -396,7 +400,7 @@ const submitVerification = (status: 'verifikasi_tendik' | 'ditolak') => {
                                     Oleh: {{ app.validator_label }}
                                 </p>
                             </td>
-                            <td class="px-4 py-3.5 text-right" @click.stop>
+                            <td class="px-2.5 py-3 text-right" @click.stop>
                                 <Button
                                     size="sm"
                                     variant="primary"

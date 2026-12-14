@@ -782,9 +782,9 @@ const handleDelete = () => {
                     >
                         Generate hanya mengisi rentang ini (usulan awal H+7
                         sampai H+10 dari tanggal tutup), dimulai dari hari
-                        paling awal, satu seminar per sesi. Sesi tiap hari
-                        kerja: 08.00, 10.20, 13.15, 16.10 (2 jam). Pemindahan
-                        jadwal boleh setelah tanggal selesai.
+                        paling awal, satu sidang per sesi. Sesi tiap hari kerja:
+                        08.00, 10.20, 13.15, 16.10 (2 jam). Pemindahan jadwal
+                        boleh setelah tanggal selesai.
                     </p>
                 </div>
 

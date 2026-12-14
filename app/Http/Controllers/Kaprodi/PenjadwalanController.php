@@ -335,12 +335,23 @@ class PenjadwalanController extends Controller
         }
 
         if ($isReschedule) {
-            $this->performResetSchedules($period);
+            $this->performResetSchedules($period, true);
             $period->refresh();
         }
-        $slots = array_values(array_filter($period->slots ?? [], fn ($slot) => $slot['tanggal'] >= now()->format('Y-m-d')));
+        $rawSlots = $period->slots ?: [];
+        if ($rawSlots === [] && $period->start_date && $period->end_date) {
+            $rawSlots = $this->defaultSlots(
+                $period->start_date->format('Y-m-d'),
+                $period->end_date->format('Y-m-d'),
+            );
+        }
+        $slots = array_values(array_filter($rawSlots, fn ($slot) => $slot['tanggal'] >= now()->format('Y-m-d')));
         if (! $slots) {
-            throw ValidationException::withMessages(['period_id' => 'Semua slot periode sudah lewat. Ubah rentang seminar di form periode.']);
+            $message = $rawSlots === []
+                ? 'Slot sesi pada periode ini belum tersedia. Perbarui rentang tanggal di form periode.'
+                : 'Semua slot periode sudah lewat. Ubah rentang seminar di form periode.';
+
+            throw ValidationException::withMessages(['period_id' => $message]);
         }
 
         $class = $this->registrationClass($period->tipe);
@@ -711,9 +722,9 @@ class PenjadwalanController extends Controller
         return back()->with('success', $message);
     }
 
-    private function performResetSchedules(SchedulePeriod $period): void
+    private function performResetSchedules(SchedulePeriod $period, bool $allowSkipCompleted = false): void
     {
-        DB::transaction(function () use ($period) {
+        DB::transaction(function () use ($period, $allowSkipCompleted) {
             $schedules = Penjadwalan::where(function ($q) use ($period) {
                 $q->where('period_id', $period->id)
                     ->orWhere(function ($q2) use ($period) {
@@ -723,32 +734,41 @@ class PenjadwalanController extends Controller
                     });
             })->lockForUpdate()->get();
 
+            $resettableIds = [];
+            $completedPendaftaranIds = [];
             foreach ($schedules as $schedule) {
-                if ($schedule->status === 'selesai' || $schedule->penilaian()->exists()) {
-                    throw ValidationException::withMessages([
-                        'period' => 'Tidak dapat menjadwalkan ulang karena sebagian mahasiswa sudah selesai ujian atau memiliki nilai.',
-                    ]);
+                $isCompleted = $schedule->status === 'selesai' || $schedule->penilaian()->exists();
+                if ($isCompleted) {
+                    if (! $allowSkipCompleted) {
+                        throw ValidationException::withMessages([
+                            'period' => 'Tidak dapat menjadwalkan ulang karena sebagian mahasiswa sudah selesai ujian atau memiliki nilai.',
+                        ]);
+                    }
+                    if ($schedule->pendaftaran_id) {
+                        $completedPendaftaranIds[] = $schedule->pendaftaran_id;
+                    }
+
+                    continue;
                 }
+                $resettableIds[] = $schedule->id;
             }
 
             $class = $this->registrationClass($period->tipe);
             foreach ($schedules as $schedule) {
-                if ($schedule->pendaftaran_id) {
+                if (in_array($schedule->id, $resettableIds, true) && $schedule->pendaftaran_id) {
                     $class::where('id', $schedule->pendaftaran_id)->update(['status' => 'verifikasi_tendik']);
                 }
             }
 
-            // Reset any registrations in this wave that were marked 'terjadwal' back to 'verifikasi_tendik'
+            // Reset any non-completed registrations in this wave that were marked 'terjadwal' back to 'verifikasi_tendik'
             $class::where('gelombang', $period->gelombang)
                 ->where('status', 'terjadwal')
+                ->when($completedPendaftaranIds !== [], fn ($q) => $q->whereNotIn('id', $completedPendaftaranIds))
                 ->update(['status' => 'verifikasi_tendik']);
 
-            Penjadwalan::where('period_id', $period->id)
-                ->orWhere(function ($q2) use ($period) {
-                    $q2->whereNull('period_id')
-                        ->where('tipe', $period->tipe)
-                        ->where('gelombang', $period->gelombang);
-                })->delete();
+            if ($resettableIds !== []) {
+                Penjadwalan::whereIn('id', $resettableIds)->delete();
+            }
 
             $period->is_published = false;
             $period->google_calendar_synced = false;
