@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\LecturerAvailability;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -37,6 +39,22 @@ class ProfileController extends Controller
         $user->save();
 
         return back()->with('success', 'Profil berhasil diperbarui.');
+    }
+
+    /**
+     * Update lecturer testing availability for GA scheduling.
+     */
+    public function updateAvailability(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+        abort_unless($user && $user->isDosen(), 403);
+
+        $validated = $request->validate(LecturerAvailability::rules());
+        $user->update([
+            'ketersediaan_waktu' => LecturerAvailability::normalize($validated['ketersediaan_waktu'] ?? null),
+        ]);
+
+        return back()->with('success', 'Ketersediaan waktu menguji berhasil diperbarui.');
     }
 
     /**

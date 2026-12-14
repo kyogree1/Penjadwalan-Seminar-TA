@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\GeneticAlgorithm\ExpertiseMatcher;
 use App\Services\GeneticAlgorithm\RfCompatibilityService;
 use App\Services\GeneticAlgorithm\ScheduleOptimizer;
+use App\Support\LecturerAvailability;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -376,19 +377,24 @@ class PenjadwalanController extends Controller
             }
             $candidates = array_values($candidates);
         }
-        $lecturers = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->get(['id', 'name', 'prodi', 'jabatan', 'keahlian', 'kuota_menguji']);
+        $lecturers = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->get(['id', 'name', 'prodi', 'jabatan', 'keahlian', 'kuota_menguji', 'ketersediaan_waktu']);
         if ($lecturers->contains(fn (User $lecturer) => ! empty($lecturer->keahlian))) {
             $fixedIds = array_merge(...array_column($candidates, 'fixed_examiners'));
             $lecturers = $lecturers->filter(fn ($lecturer) => $lecturer->keahlian || in_array($lecturer->id, $fixedIds))->values();
         }
         $quota = (int) ceil(2 * (count($candidates) + $used) / max(1, $lecturers->count())) + 1;
-        $lecturers = $lecturers->map(function ($lecturer) use ($periodBookings, $quota) {
+        $lecturers = $lecturers->map(function ($lecturer) use ($periodBookings, $quota, $slots) {
             $row = $lecturer->toArray();
             $row['workload'] = count(array_filter($periodBookings, fn ($b) => in_array($lecturer->id, [$b['penguji_1_id'], $b['penguji_2_id']])));
             $row['capacity'] = $lecturer->kuota_menguji ?? $quota;
+            $availability = LecturerAvailability::forSlots($lecturer->ketersediaan_waktu, $slots);
+            if ($availability !== null) {
+                $row['availability'] = $availability;
+            }
 
             return $row;
         })->all();
+        $hasAvailability = collect($lecturers)->contains(fn (array $lecturer) => array_key_exists('availability', $lecturer));
         $sidang = $period->tipe === 'sidang';
         $rf = $sidang ? [] : app(RfCompatibilityService::class)->getCompatibility($candidates, $lecturers);
         $kbk = $sidang ? [] : app(ExpertiseMatcher::class)->score($candidates, $lecturers);
@@ -414,7 +420,9 @@ class PenjadwalanController extends Controller
             'Kandidat tanpa penguji sempro tidak dijadwalkan; isi penguji secara manual.',
         ] : [
             (! empty($rf) ? 'Skor kecocokan penguji = 80% tag keahlian + 20% Random Forest.' : 'Model RF tidak aktif; skor kecocokan penguji hanya dari tag keahlian dosen.').' Penguji dipilih dari '.ScheduleOptimizer::TOP_EXAMINERS.' dosen dengan skor tertinggi.',
-            'Ketersediaan waktu dosen belum tersimpan; semua dosen dianggap tersedia di setiap slot.',
+            $hasAvailability
+                ? 'Ketersediaan waktu dosen aktif dipakai; dosen tanpa jadwal khusus dianggap tersedia di semua slot.'
+                : 'Ketersediaan waktu dosen belum diatur; semua dosen dianggap tersedia di setiap slot.',
             "Kuota menguji mengikuti batas per dosen; dosen tanpa batas maksimal {$quota} kali pada periode ini.",
         ];
 
@@ -1224,12 +1232,21 @@ class PenjadwalanController extends Controller
         })->all();
 
         $lecturerModels = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])
-            ->get(['id', 'name', 'prodi', 'jabatan', 'keahlian', 'kuota_menguji']);
+            ->get(['id', 'name', 'prodi', 'jabatan', 'keahlian', 'kuota_menguji', 'ketersediaan_waktu']);
         $quota = (int) ceil(2 * count($evalRows) / max(1, $lecturerModels->count())) + 1;
-        $lecturers = $lecturerModels->map(function (User $lecturer) use ($quota) {
+        $evalSlots = array_map(fn (array $row) => [
+            'tanggal' => $row['tanggal'],
+            'jam_mulai' => $row['jam_mulai'],
+            'jam_selesai' => $row['jam_selesai'],
+        ], $evalRows);
+        $lecturers = $lecturerModels->map(function (User $lecturer) use ($quota, $evalSlots) {
             $row = $lecturer->toArray();
             $row['workload'] = 0;
             $row['capacity'] = $lecturer->kuota_menguji ?? $quota;
+            $availability = LecturerAvailability::forSlots($lecturer->ketersediaan_waktu, $evalSlots);
+            if ($availability !== null) {
+                $row['availability'] = $availability;
+            }
 
             return $row;
         })->all();

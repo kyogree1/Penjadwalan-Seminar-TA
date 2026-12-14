@@ -56,6 +56,7 @@ Route::middleware('auth')->group(function () {
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profile/availability', [ProfileController::class, 'updateAvailability'])->name('profile.availability');
     Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
     // Notification routes

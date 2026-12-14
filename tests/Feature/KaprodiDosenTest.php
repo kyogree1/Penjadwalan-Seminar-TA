@@ -82,7 +82,7 @@ class KaprodiDosenTest extends TestCase
         $this->get('/kaprodi/dosen')->assertInertia(fn (Assert $page) => $page->where('dosenList', [[
             'id' => $dosen->id, 'name' => $dosen->name, 'email' => $dosen->email,
             'nip' => null, 'prodi' => 'S1 Informatika', 'jabatan' => null, 'keahlian' => [],
-            'role' => 'Dosen', 'kuota_menguji' => null, 'beban_menguji' => 0,
+            'role' => 'Dosen', 'kuota_menguji' => null, 'beban_menguji' => 0, 'ketersediaan_waktu' => null,
         ]]));
     }
 }

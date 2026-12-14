@@ -14,6 +14,7 @@ use App\Models\SchedulePeriod;
 use App\Models\User;
 use App\Services\GeneticAlgorithm\ExpertiseMatcher;
 use App\Services\GeneticAlgorithm\ScheduleOptimizer;
+use App\Support\LecturerAvailability;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -208,16 +209,19 @@ class PersetujuanController extends Controller
     {
         $bookings = Penjadwalan::whereIn('status', ['draft', 'terpublikasi', 'selesai'])->get()
             ->map(fn ($row) => array_merge($row->toArray(), ['tanggal' => $row->tanggal->format('Y-m-d')]));
-        $lecturers = User::whereNotNull('keahlian')->get(['id', 'name', 'keahlian', 'kuota_menguji']);
+        $allLecturers = User::whereIn('role', ['dosen', 'kaprodi', 'koordinator'])->get(['id', 'name', 'keahlian', 'kuota_menguji', 'ketersediaan_waktu'])->keyBy('id');
+        $lecturers = $allLecturers->filter(fn (User $lecturer) => ! empty($lecturer->keahlian))->values();
         $optimizer = new ScheduleOptimizer;
         $matcher = new ExpertiseMatcher;
         $today = now()->format('Y-m-d');
 
-        return function (RescheduleRequest $req, Penjadwalan $exam) use ($bookings, $lecturers, $optimizer, $matcher, $today) {
+        return function (RescheduleRequest $req, Penjadwalan $exam) use ($bookings, $allLecturers, $lecturers, $optimizer, $matcher, $today) {
             $others = $bookings->where('id', '!=', $exam->id)->values()->all();
             $base = $exam->only(['mahasiswa_id', 'pembimbing_1_id', 'pembimbing_2_id', 'penguji_1_id', 'penguji_2_id', 'jam_mulai', 'jam_selesai']) + ['tanggal' => $exam->tanggal->format('Y-m-d')];
 
             if ($req->jenis !== 'ganti_penguji') {
+                $p1 = $allLecturers->get($exam->penguji_1_id);
+                $p2 = $allLecturers->get($exam->penguji_2_id);
                 $period = SchedulePeriod::find($exam->period_id);
                 $after = [];
                 for ($day = $period?->end_date->addDay(); $day && count($after) < 40; $day = $day->addDay()) {
@@ -231,7 +235,10 @@ class PersetujuanController extends Controller
                     ->unique(fn ($slot) => $slot['tanggal'].$slot['jam_mulai'])
                     ->filter(fn ($slot) => $slot['tanggal'] >= $today && ! ($slot['tanggal'] === $base['tanggal'] && $slot['jam_mulai'] === $base['jam_mulai'])
                         && ! ($slot['tanggal'] === $req->tanggal_usulan?->format('Y-m-d') && $slot['jam_mulai'] === $req->jam_mulai_usulan))
-                    ->filter(fn ($slot) => ! $optimizer->conflicts(array_merge($base, $slot), $others) && ! $optimizer->slotTaken(array_merge($base, $slot), $others))
+                    ->filter(fn ($slot) => ! $optimizer->conflicts(array_merge($base, $slot), $others)
+                        && ! $optimizer->slotTaken(array_merge($base, $slot), $others)
+                        && LecturerAvailability::isAvailableForSlot($p1?->ketersediaan_waktu, $slot)
+                        && LecturerAvailability::isAvailableForSlot($p2?->ketersediaan_waktu, $slot))
                     ->sortBy(fn ($slot) => $slot['tanggal'].$slot['jam_mulai'])
                     ->take(5)->values()->all();
 
@@ -241,7 +248,9 @@ class PersetujuanController extends Controller
             $slot = (int) $exam->penguji_1_id === (int) $req->diminta_oleh ? 'penguji_1_id' : 'penguji_2_id';
             $title = PengajuanJudul::where('mahasiswa_id', $exam->mahasiswa_id)->where('status', 'disetujui')->latest('id')->first();
             $periodLoads = collect($others)->where('period_id', $exam->period_id)->flatMap(fn ($row) => [$row['penguji_1_id'], $row['penguji_2_id']])->countBy();
+            $examSlot = ['tanggal' => $base['tanggal'], 'jam_mulai' => $base['jam_mulai'], 'jam_selesai' => $base['jam_selesai']];
             $pool = $lecturers->filter(fn (User $lecturer) => ! $optimizer->conflicts(array_merge($base, [$slot => $lecturer->id]), $others) && $lecturer->id !== (int) $req->diminta_oleh
+                && LecturerAvailability::isAvailableForSlot($lecturer->ketersediaan_waktu, $examSlot)
                 && ($lecturer->kuota_menguji === null || $periodLoads->get($lecturer->id, 0) < $lecturer->kuota_menguji));
             $scores = $matcher->score([['pendaftaran_id' => 0, 'judul' => $title?->judul_ta, 'kbk' => $title?->bidang_penelitian]], $pool->map->only(['id', 'keahlian'])->all())[0] ?? [];
             $substitutes = $pool->map(fn (User $lecturer) => ['id' => $lecturer->id, 'nama' => $lecturer->name, 'skor' => (int) round(($scores[$lecturer->id] ?? 0) * 100)])

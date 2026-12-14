@@ -1,3 +1,10 @@
+export type AvailabilityWindow = {
+    hari?: number;
+    tanggal?: string;
+    jam_mulai: string;
+    jam_selesai: string;
+};
+
 export type LecturerDirectoryEntry = {
     id: number;
     name: string;
@@ -8,6 +15,7 @@ export type LecturerDirectoryEntry = {
     role: string;
     keahlian: string[];
     kuota_menguji: number | null;
+    ketersediaan_waktu?: AvailabilityWindow[] | null;
     beban_menguji: number;
 };
 

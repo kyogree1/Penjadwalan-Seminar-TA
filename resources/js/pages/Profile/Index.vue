@@ -2,7 +2,9 @@
 import { computed, watch } from 'vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { Info, ShieldCheck } from 'lucide-vue-next';
+import LecturerAvailabilityGrid from '@/Components/LecturerAvailabilityGrid.vue';
 import PageHeaderBox from '@/Components/PageHeaderBox.vue';
+import type { AvailabilityWindow } from '@/types/kaprodi-dosen';
 interface ProfileUser {
     id: number;
     name: string;
@@ -10,6 +12,7 @@ interface ProfileUser {
     role: string;
     nim_nip?: string | null;
     prodi?: string | null;
+    ketersediaan_waktu?: AvailabilityWindow[] | null;
 }
 const props = defineProps<{ user: ProfileUser }>();
 const profile = computed(() => props.user);
@@ -18,11 +21,23 @@ const feedback = computed(
     () => (page.props.flash as { success?: string; error?: string }) ?? {},
 );
 const form = useForm({ name: props.user.name, email: props.user.email });
+const availabilityForm = useForm<{
+    ketersediaan_waktu: AvailabilityWindow[] | null;
+}>({
+    ketersediaan_waktu: Array.isArray(props.user.ketersediaan_waktu)
+        ? props.user.ketersediaan_waktu.map((w) => ({ ...w }))
+        : null,
+});
 watch(
     () => props.user,
     (user) => {
         form.name = user.name;
         form.email = user.email;
+        availabilityForm.ketersediaan_waktu = Array.isArray(
+            user.ketersediaan_waktu,
+        )
+            ? user.ketersediaan_waktu.map((w) => ({ ...w }))
+            : null;
     },
 );
 const userRoleBadge = computed(() =>
@@ -38,6 +53,16 @@ const userInitials = computed(() =>
 );
 const submit = () => {
     if (!form.processing) form.patch('/profile', { preserveScroll: true });
+};
+const isLecturerRole = computed(() =>
+    ['dosen', 'kaprodi', 'koordinator'].includes(props.user.role),
+);
+const submitAvailability = () => {
+    if (!availabilityForm.processing) {
+        availabilityForm.patch('/profile/availability', {
+            preserveScroll: true,
+        });
+    }
 };
 </script>
 
@@ -184,6 +209,49 @@ const submit = () => {
                         Simpan Nama &amp; Email
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- Ketersediaan Waktu Menguji (Khusus Dosen & Kaprodi) -->
+        <div
+            v-if="isLecturerRole"
+            class="dark:bg-navy-surface rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800"
+        >
+            <div
+                class="flex flex-col justify-between gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center dark:border-slate-800"
+            >
+                <div>
+                    <h3
+                        class="text-base font-bold text-slate-900 dark:text-white"
+                    >
+                        Ketersediaan Waktu Menguji (GA)
+                    </h3>
+                    <p
+                        class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+                    >
+                        Atur jam yang tersedia per hari agar penjadwalan
+                        otomatis tidak menempatkan ujian pada jadwal mengajar
+                        atau agenda rutin Anda.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    :disabled="availabilityForm.processing"
+                    @click="submitAvailability"
+                    class="shrink-0 cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                    {{
+                        availabilityForm.processing
+                            ? 'Menyimpan...'
+                            : 'Simpan Ketersediaan'
+                    }}
+                </button>
+            </div>
+            <div class="mt-4">
+                <LecturerAvailabilityGrid
+                    v-model="availabilityForm.ketersediaan_waktu"
+                    :disabled="availabilityForm.processing"
+                />
             </div>
         </div>
     </div>

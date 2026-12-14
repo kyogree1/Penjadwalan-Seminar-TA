@@ -48,15 +48,26 @@ class ScheduleOptimizer
         }
         $schedulable = [];
         $pools = [];
+        $hasSlotFor = function (array $lecturer) use ($slots): bool {
+            foreach ($slots as $slot) {
+                if ($this->available($lecturer, $slot)) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
         foreach (array_values($candidates) as $candidate) {
             $supervisors = $this->supervisors($candidate);
-            $pool = array_keys(array_filter($lecturers, fn ($lecturer) => ! in_array($lecturer['id'], $supervisors)));
+            $pool = array_keys(array_filter($lecturers, fn ($lecturer) => ! in_array($lecturer['id'], $supervisors) && $hasSlotFor($lecturer)));
             if ($scores = $compatibility[$candidate['pendaftaran_id']] ?? []) {
                 $score = fn ($index) => $scores[$lecturers[$index]['id']] ?? self::NEUTRAL_SCORE;
-                $ranked = array_keys($lecturers);
+                $ranked = $pool;
                 usort($ranked, fn ($a, $b) => $score($b) <=> $score($a));
-                $cutoff = $score($ranked[min(self::TOP_EXAMINERS, count($ranked)) - 1]);
-                $pool = array_values(array_filter($pool, fn ($index) => $score($index) >= $cutoff));
+                if ($ranked !== []) {
+                    $cutoff = $score($ranked[min(self::TOP_EXAMINERS, count($ranked)) - 1]);
+                    $pool = array_values(array_filter($pool, fn ($index) => $score($index) >= $cutoff));
+                }
             }
             $fixed = array_values(array_intersect_key(array_flip(array_column($lecturers, 'id')), array_flip($candidate['fixed_examiners'] ?? [])));
             if (count($fixed) === 2 && ! array_intersect($candidate['fixed_examiners'], $supervisors)) {

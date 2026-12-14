@@ -14,10 +14,12 @@ import {
 import { computed, ref, watch } from 'vue';
 import Button from '@/Components/Button.vue';
 import DeleteConfirmModal from '@/Components/DeleteConfirmModal.vue';
+import LecturerAvailabilityGrid from '@/Components/LecturerAvailabilityGrid.vue';
 import LecturerCsvImport from '@/Components/LecturerCsvImport.vue';
 import Modal from '@/Components/Modal.vue';
 import Toast from '@/Components/Toast.vue';
 import type {
+    AvailabilityWindow,
     LecturerDirectoryEntry,
     LecturerDirectoryProps,
 } from '@/types/kaprodi-dosen';
@@ -252,6 +254,7 @@ const blankForm = () => ({
     asalInstansi: '',
     keahlian: '',
     kuotaMenguji: null as number | null,
+    ketersediaanWaktu: null as AvailabilityWindow[] | null,
 });
 
 const formDosen = ref(blankForm());
@@ -290,6 +293,9 @@ const openModalEdit = (dosen: LecturerDirectoryEntry) => {
         asalInstansi: isExternal ? cleanProdi : '',
         keahlian: dosen.keahlian.join('; '),
         kuotaMenguji: dosen.kuota_menguji,
+        ketersediaanWaktu: Array.isArray(dosen.ketersediaan_waktu)
+            ? dosen.ketersediaan_waktu.map((w) => ({ ...w }))
+            : null,
     };
     errors.value = {};
     feedback.value = '';
@@ -378,6 +384,7 @@ const saveDosen = () => {
             .map((tag) => tag.trim().toLowerCase())
             .filter(Boolean),
         kuota_menguji: formDosen.value.kuotaMenguji || null,
+        ketersediaan_waktu: formDosen.value.ketersediaanWaktu,
     };
 
     if (editingDosenId.value !== null) {
@@ -859,6 +866,17 @@ const executeDeleteDosen = () => {
                                             }"
                                         ></div>
                                     </div>
+                                    <p
+                                        class="text-[10px] text-slate-500 dark:text-slate-400"
+                                    >
+                                        {{
+                                            Array.isArray(
+                                                dosen.ketersediaan_waktu,
+                                            )
+                                                ? `${dosen.ketersediaan_waktu.length} slot tersedia`
+                                                : 'Semua slot'
+                                        }}
+                                    </p>
                                 </div>
                             </td>
 
@@ -1311,6 +1329,19 @@ const executeDeleteDosen = () => {
                         placeholder="Contoh: computer vision; yolo; deteksi objek"
                         :disabled="processing"
                         class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-900 focus:border-blue-500 focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    />
+                </div>
+
+                <!-- Ketersediaan Waktu Menguji (GA) -->
+                <div class="space-y-1.5">
+                    <label
+                        class="block text-xs font-bold text-slate-700 dark:text-slate-300"
+                    >
+                        Ketersediaan Waktu Menguji (GA)
+                    </label>
+                    <LecturerAvailabilityGrid
+                        v-model="formDosen.ketersediaanWaktu"
+                        :disabled="processing"
                     />
                 </div>
             </form>

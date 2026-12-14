@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Penjadwalan;
 use App\Models\User;
 use App\Services\LecturerCsv;
+use App\Support\LecturerAvailability;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -22,7 +23,7 @@ class DosenController extends Controller
             ->flatMap(fn (Penjadwalan $jadwal) => [$jadwal->penguji_1_id, $jadwal->penguji_2_id])->filter()->countBy();
         $dosenList = User::whereIn('role', ['dosen', 'koordinator'])
             ->orderBy('id')
-            ->get(['id', 'name', 'email', 'nim_nip', 'prodi', 'jabatan', 'role', 'keahlian', 'kuota_menguji'])
+            ->get(['id', 'name', 'email', 'nim_nip', 'prodi', 'jabatan', 'role', 'keahlian', 'kuota_menguji', 'ketersediaan_waktu'])
             ->map(fn (User $user) => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -33,6 +34,7 @@ class DosenController extends Controller
                 'keahlian' => $user->keahlian ?? [],
                 'role' => $user->role === 'koordinator' ? 'Koorprodi' : 'Dosen',
                 'kuota_menguji' => $user->kuota_menguji,
+                'ketersediaan_waktu' => $user->ketersediaan_waktu,
                 'beban_menguji' => $beban->get($user->id, 0),
             ]);
 
@@ -90,6 +92,7 @@ class DosenController extends Controller
             'keahlian' => ['nullable', 'array', 'max:30'],
             'keahlian.*' => ['string', 'max:50'],
             'kuota_menguji' => ['nullable', 'integer', 'min:1', 'max:25'],
+            ...LecturerAvailability::rules(),
         ]);
 
         User::create([
@@ -101,6 +104,7 @@ class DosenController extends Controller
             'jabatan' => $validated['jabatan'] ?? null,
             'keahlian' => LecturerCsv::tags($validated['keahlian'] ?? []),
             'kuota_menguji' => $validated['kuota_menguji'] ?? null,
+            'ketersediaan_waktu' => LecturerAvailability::normalize($validated['ketersediaan_waktu'] ?? null),
             'role' => 'dosen',
             'password' => bcrypt(Str::random(40)),
         ]);
@@ -121,6 +125,7 @@ class DosenController extends Controller
             'keahlian' => ['nullable', 'array', 'max:30'],
             'keahlian.*' => ['string', 'max:50'],
             'kuota_menguji' => ['nullable', 'integer', 'min:1', 'max:25'],
+            ...LecturerAvailability::rules(),
         ]);
 
         $user->update([
@@ -131,7 +136,8 @@ class DosenController extends Controller
             'prodi' => $validated['prodi'],
             'jabatan' => $validated['jabatan'] ?? null,
         ] + ($request->has('keahlian') ? ['keahlian' => LecturerCsv::tags($validated['keahlian'] ?? [])] : [])
-          + ($request->has('kuota_menguji') ? ['kuota_menguji' => $validated['kuota_menguji']] : []));
+          + ($request->has('kuota_menguji') ? ['kuota_menguji' => $validated['kuota_menguji']] : [])
+          + ($request->has('ketersediaan_waktu') ? ['ketersediaan_waktu' => LecturerAvailability::normalize($validated['ketersediaan_waktu'])] : []));
 
         return redirect()->back()->with('success', 'Data dosen berhasil diperbarui!');
     }

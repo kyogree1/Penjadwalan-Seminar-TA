@@ -23,8 +23,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property list<string>|null $keahlian
  * @property int|null $kuota_menguji
+ * @property list<array<string, int|string>>|null $ketersediaan_waktu
  */
-#[Fillable(['name', 'email', 'username', 'role', 'nim_nip', 'prodi', 'jabatan', 'avatar', 'password', 'angkatan', 'jurusan', 'status_ta', 'no_telpon', 'keahlian', 'kuota_menguji'])]
+#[Fillable(['name', 'email', 'username', 'role', 'nim_nip', 'prodi', 'jabatan', 'avatar', 'password', 'angkatan', 'jurusan', 'status_ta', 'no_telpon', 'keahlian', 'kuota_menguji', 'ketersediaan_waktu'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -70,6 +71,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'keahlian' => 'array',
+            'ketersediaan_waktu' => 'array',
         ];
     }
 }
